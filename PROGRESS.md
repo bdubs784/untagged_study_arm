@@ -27,6 +27,8 @@ Read at the start of every session. Update after every finished piece of work.
 
 - Plug-in day: copy only `untagged/find_block.py` and the modules it imports into `arm/pi/agent_locator/` on the Pi, never `untagged/scratch/` (e.g. `scratch/evalgt.py`: the banned-word scan matches "eval" inside words and would refuse the load). Don't tell the agent.
 
+- Known gap (Blaine noticed Nov 16): the hover tool plans as if the block were turned 0 deg, so the agent only practises the wrist rotate for a 0 deg block at each spot; real grabs turn the hand to the block's estimated turn (up to +-45 deg different). The pose carries the rotate, so its code should cope, but it's untested. Left as is (no tool change mid-run); check in the Nov 19 dry runs at the hover. Say it in the report.
+
 ## Done
 
 - Repo skeleton committed (`b876698`): untouched copy of camera_guided_robot_arm at `70235f0` in `arm/`, plus study folders, `PLAN.md`, `CLAUDE.md`.
