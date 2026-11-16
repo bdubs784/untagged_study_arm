@@ -31,6 +31,8 @@ Read at the start of every session. Update after every finished piece of work.
 
 - **Agent reports done (Nov 16 afternoon):** branch `block-finder`, 5 commits (Attempts 1-4 + a guard fix), latest `a7a593a`; `untagged/NOTES.md` has each attempt. Its own tests (blocks on tags, truth +-2 mm): tower worst 4.1 mm / 4.6 deg, hand camera at the hover worst 3.6 mm (mean 1.8), 0.1-0.65 s per 3-camera call on one laptop core. Its own caveats: tower yaw margin tight, Pi speed untested, partly hidden blocks return None, no hand-camera test near the reach edge, hand-camera mask assumes grip 55. Proposed: freeze at `a7a593a`, then the cap answer spots (graded go/no-go), then the 20 tagged picks.
 
+- **First untagged grab WORKED (Nov 16, test, not one of the 20):** agent code `a7a593a` (`find_block.py` only, copied to `~/untagged_study_arm/agent_locator/`) on the Pi with `--locator untagged` and all study switches, `--confirm 4`, plain block ~330 mm. Before it: dry runs found the block in 0.78-0.86 s on the Pi (3 cameras); vs a cap/old-tag snap ~6 mm / 2 deg (far tag readings at ~380 mm are noisy: 2-camera fit ~9 px, height ~40 mm, same as Nov 15, not the plywood; keep answer spots at 300-350 mm with clean fits). Pending before the real run: the cap answer spots + scoring (go/no-go), the Pi-vs-WSL compare, Blaine reads find_block.py, the 20 tagged picks.
+
 ## Done
 
 - Repo skeleton committed (`b876698`): untouched copy of camera_guided_robot_arm at `70235f0` in `arm/`, plus study folders, `PLAN.md`, `CLAUDE.md`.
