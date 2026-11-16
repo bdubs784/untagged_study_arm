@@ -42,6 +42,16 @@ Read at the start of every session. Update after every finished piece of work.
 
 - `HANDOFF.md` (the arm agent's notes) is in the repo root; read before changing `arm/`. Never copied into the agent's repo. Its §3 notes that `--hunt` has no off, nothing turns off `go_watching`, and the height check only prints are out of date since step 1.
 
+- The 8/8 best show ran on the private repo's code (`17ae40c`, build `976250205d`), not the public `70235f0` in `arm/` (build `b0b214c263`; 53 of 60 armlab files differ). `~/arm2` on the Pi is the private version (pi_md5.txt). The 8/8 is background only. The study's real baseline is the 20 new tagged picks with our code.
+- The public code goes to its own Pi folder `~/untagged_study_arm`, with its own data copy `~/untagged_study_data` (every command gets `--data $HOME/untagged_study_data`; in bash, `~` inside double quotes isn't expanded, so use `$HOME` in any `G="..."` flag variable), so `~/arm2` and `~/arm_data` stay untouched. Then 5 + 5 tagged test grabs (without, then with the study switches). If it's clearly worse than normal, switch the study to the private code.
+- Step 1 deploy build at `45f2951`: armlab build `5b66d8ff0a`, zip from `git archive HEAD:arm/pi` md5 `b9695ef0bc2472a489613c86bd007a81`.
+- Best show data stamps (md5[:10]): world.json `fae1f8d5ee`, table_model.json `4dbd689387`, arm_map.npz `c1184dab52`, home_pose.json `5d1d317dad`, base_home.json `7c21e854e0`, plan_table.json `d2b0201836`. Not yet compared: `./arm_data` holds only film/ and a tipgrid npz.
+
+- Code check (Nov 15, against `../arm_private`, read-only): `~/arm2` = private `grasp-fixes-1022` at `53d75c7` (all 63 `.py` match pi_md5.txt). `arm/` has the same logic as `~/arm2`: the 28 differing files only drop comments, dead code used by the 26 removed modules, printed text, and rename a doubly defined constant (same value). `~/arm2` vs the 8/8's `17ae40c`: logging/demo page only, plus the search's still looks waiting for base cameras only. So if the 5 + 5 public grabs come out worse, look at deployment, data and hardware before code.
+- `HANDOFF.md` §9 added from the private notes (reseat numbers, trim, power-on pose, fingertip fix, gripper usable rows, camera height bias, table step, reach range 270–375 mm for trial spots, rest rhythm, SD card).
+
+- Cap tag PDF: `groundtruth/cap_tag7_30mm.pdf` from `groundtruth/make_cap_tag.py` (vector, Letter, 6 copies of tag36h11 id 7 at 30.0 mm, cut line, 100 mm ruler; `--check` decodes all 6 as id 7). No code change needed: tag 7 at 30 mm is already in `config.py`. The new cubes stay plain.
+
 ## Open questions
 
 - The brief says "Put it in `untagged/`" but the loader needs the file named `find_block.py` (copied into `arm/pi/agent_locator/`). Name the file in the brief?

@@ -364,3 +364,84 @@ like a code problem.
   commands: PowerShell for the laptop and bash for the Pi, each with its `cd`. Keep the paths exact.
 - He makes the commits and pushes. Edits should read like his own code: plain comments, no AI phrasing.
 - Report numbers, say where each came from (a replay, the arm, a guess), and say what you're unsure of.
+
+## 9. From the private repo's notes (added Nov 15)
+
+Taken from `../arm_private` (`docs/NOTES.md`, `docs/HANDOFF.md`, git history), which is read-only for this study.
+Dates are when the note was written; check anything physical against the arm before relying on it.
+
+### Which code is where
+
+- `~/arm2` on the Pi is the private repo's `grasp-fixes-1022` branch: every `.py` matches `53d75c7` (23 Oct
+  03:19; nothing after `cabf8e4` changed Python). The 8/8 best show (23 Oct 02:08) ran on `17ae40c`. Between the
+  two: the slack model's prediction is logged at the hover (printed and saved, never used to move), the demo page
+  got move-check and link-timing readouts, and the search's still looks wait for the base cameras only.
+- `arm/` (public `70235f0`) has the same logic as `~/arm2`, checked file by file with comments and docstrings
+  stripped (Nov 15). The 28 files that differ only drop comments, dead code that only the 26 removed modules used
+  (the old `grab`/`pick`/`demo`/`scan`/`find` paths, `fastik._solve`, `world.named_point`, `safety.path_poses`,
+  unused config constants), change printed text, and split `modes/grasp.py`'s doubly defined `LOOK_STEP_DEG`
+  (4.0 both times) into `LOOK_STEP_DEG` and `LOOK_PAN_DEG` (both 4.0). Flag defaults are the same. One printed hint
+  is wrong in the public copy: `survey`'s "copy it to the laptop" line says `pi@raspberrypi`; the user is `blaine`.
+
+### The arm as it is now
+
+- **18 Oct shoulder reseat:** the horn moved about +90 slider steps. `k1` went 0.466 → 0.398 deg per step, usable
+  shoulder commands are about 1–72 (it stalls near 66–72 depending on posture; gravity, not the range), the
+  firmware limit is `{0, 75}` (firmware 4.20), and the rest pose's shoulder is 5.8 (it was 104). Everything
+  measured before 18 Oct is void for the arm's geometry.
+- **The +30 shoulder trim is part of the baseline.** It predates the reseat and every survey was taken with it.
+  Don't clear it without re-measuring everything.
+- **Power-on:** with the servos off the ESP32 reports 90/90/90, and powering them on drives to that pose. Hold the
+  arm. `wake` refuses while the stored rest pose is still 90/90/90.
+- **Hands:** gripper slider up closes it; travel/working value 80; it closes on the block at 114 (was 112 until
+  `cc2dfeb`). Wrist rotate level is 42, capped at 112. The squeeze check needs the finger tags 31/32 (11.8 mm).
+- **Tags:** 7 is 30 mm on the block's top. Never reuse IDs 0, 7, 9, 16, 31, 32, 33. Tag sheets print about 97.5%
+  scale: measure the black square.
+- **The fingertip was 10 mm off the fingers' centre line until 22 Oct** (on finger R). That was most of the empty
+  squeezes. It is fixed in `world.json` (`tip_fix`, y +10 mm), measured by `tools/finger_center.py` from the
+  gripper camera's film. Re-run it after anything touches the hand or the gripper camera; it rewrites `world.json`,
+  which makes the plan table and `slack_gp.json` stale (§3).
+- **The gripper camera only reads tags in the top ~540 px of its 864** (`GRIPPER_USABLE_Y_PX`): lowest corner
+  above 500 px was read 48 of 49 times, below 650 px 5 of 117.
+- **Each camera reads the block's top at a different height** (31 snaps, 194–445 mm out): tower +4.2 mm, webcam
+  +9.0 mm, gripper a slope (−9 mm at 250 mm out, +11 at 450). `world.json` carries this as `cam_top_bias` and
+  `cube.locate` takes it off. This affects the cap's answer spots: a `world.json` without `cam_top_bias` gives
+  uncorrected heights.
+- **The table has a step about 6 mm high on one side.** The table model is a plane and doesn't know.
+- **The tower leans** about 0.032° per shoulder step, a bit more each day (`~/arm_data/tower_tilt.csv`).
+- `arm_map.npz` is the pre-reseat map with its shoulder axis re-labelled, not a rebuild. Above its top row the arm
+  has never been mapped.
+
+### Where grabs work
+
+- **Pickups:** 240 mm out has only the joint-space way in and held the block 0 of 9 times. From about 255 mm every
+  block plans straight. The show used radii 270/305/340/375, and 345–388 mm was the most reliable range on 21 Oct.
+  Pick the trial's marked spots inside about 270–375 mm.
+- **Set-downs land about 16 mm further out than aimed** (32 set-downs), worse for steep ones. Of 31 "NOT confirmed"
+  rounds, 24 were the camera not finding the block after a set-down, not a failed grab. That's why the study scores
+  on the raw squeeze and the video, not on `RESULT`.
+- **`--looks 1`:** the second base-camera look bought 0.3 mm (81 rounds) and costs about 5 s.
+- **The re-plan's base turn wasn't applied before 22 Oct** (16 of 98 grabs lost 3–19 mm sideways). It is now
+  (`turn_base_for`).
+- **Wrist rotate pinned at 112:** on 22 Oct 13:10 the same block at 297 mm failed the re-plan 6 times at 12.2–12.7°
+  off square. `71a1ed2`'s retry at the 17° fallback (`SQUARE_TOL_LOOSE_DEG`) re-plans all 6 offline; it is in `17ae40c`,
+  `~/arm2` and `arm/`.
+- Planning from scratch is 20–40 s on the Pi (minutes without numba). The plan table is what makes it seconds.
+
+### Heat, power and the Pi
+
+- **Rest rhythm** that worked: 10 min on, 4 min limp, plus 10 extra limp minutes after every third block. Adjust by
+  touch: barely warm 15/3, warm but holdable 10/4, too hot 6/4.
+- **Pi heat:** the dual-fan case peaked at 67.5 °C with no throttling (16 Oct). The single fan went past 80 °C.
+- **The SD card filled to 100% twice** (10 and 13 Oct; other projects' logs). Check `df -h` before a session that
+  saves photos.
+- The ESP32's base count is saved to flash when the base stands still (4.9+), and the ESP32 is not powered from the
+  Pi, so a Pi reboot doesn't lose it.
+- **Calibration:** a lens calibration is only good at the resolution and focus it was made at. The gripper camera
+  was calibrated at lens position 5.0 and runs at 3.0 (about 1% focal error, absorbed by the solve as a focal
+  factor). Calibrations live in `~/calib_<camera>.json` and `world.json` keeps its own copy.
+
+### Laptop
+
+- PowerShell has no `&&` and no `unzip` (use `Expand-Archive`). "Extract All" nests an extra folder.
+- Windows renames repeat downloads to `name (N).ext`, so give `scp` an explicit target name.
