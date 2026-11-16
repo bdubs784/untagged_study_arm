@@ -70,6 +70,8 @@ Read at the start of every session. Update after every finished piece of work.
 
 - Rule 6 lock: `arm/pi/armlab/lock.py` (OS file lock at `~/.untagged_study_arm.lock`; frees itself if the holder dies). `arm.py` takes it for every mode before talking to the ESP32; `answer_spot.py` takes it too; lab mode will. Tests `arm/pi/tests/test_lock.py`; suite 103 passed. Only the study's code checks it: the private `~/arm2` doesn't, so don't run that alongside. Needs a redeploy.
 
+- Scoring: `scoring/run_agent.py` (agent's find_block on each spot's cap-off pictures + pose, through `load_agent`'s scan) and `scoring/score.py` (kept spots only; far 15 mm + 5°, hover 5 mm; GO at 70%). `answer_spot.py --kind far|hover` records which bar applies. Tests pass; end-to-end smoke (fake spot, dummy agent) gives the expected PASS/GO. arm build now `7b784c8bfc` (lock).
+
 ## Open questions
 
 - The brief says "Put it in `untagged/`" but the loader needs the file named `find_block.py` (copied into `arm/pi/agent_locator/`). Name the file in the brief?

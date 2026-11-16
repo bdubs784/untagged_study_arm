@@ -1,0 +1,82 @@
+#!/usr/bin/env python3
+"""
+The agent's answers against the hidden ones, on the bars in PLAN.md.
+
+    python scoring/score.py <answers folder> agent_answers.json
+
+Only kept spots count (the two cap-on reads agreed). Far spots pass within 15 mm and 5 deg, hover spots within 5 mm.
+The error is the distance between the two top-face centres (sideways and height together); the turn error is
+folded for a square block. A spot where find_block returned nothing, raised, or broke the contract fails. Go if at
+least 70% of the kept spots pass (the Nov 18 go/no-go).
+"""
+import argparse
+import json
+import os
+
+import numpy as np
+
+BARS = {"far": (15.0, 5.0), "hover": (5.0, None)}
+GO_SHARE = 0.70
+
+
+def fold(d):
+    return (d + 45.0) % 90.0 - 45.0
+
+
+def grade(truth, got, kind):
+    """{pass, err_mm, side_mm, up_mm, turn_deg} for one spot; got is find_block's reply or None."""
+    if not got:
+        return {"pass": False, "err_mm": None, "side_mm": None, "up_mm": None, "turn_deg": None}
+    t, g = np.asarray(truth["xyz"], float), np.asarray(got["xyz"], float)
+    mm, deg = BARS[kind]
+    err = float(np.linalg.norm(g - t))
+    turn = abs(fold(float(got["yaw_deg"]) - float(truth["yaw_deg"])))
+    ok = err <= mm and (deg is None or turn <= deg)
+    return {"pass": ok, "err_mm": err, "side_mm": float(np.hypot(*(g - t)[:2])), "up_mm": float(g[2] - t[2]),
+            "turn_deg": turn}
+
+
+def score(answers_dir, agent):
+    man = [m for m in json.load(open(os.path.join(answers_dir, "manifest.json"))) if m.get("kept")]
+    rows = []
+    for m in man:
+        truth = json.load(open(os.path.join(answers_dir, m["folder"], "answer.json")))
+        kind = truth.get("kind", m.get("kind", "far"))
+        a = agent.get(m["folder"], {})
+        g = grade(truth, a.get("answer"), kind)
+        g.update(folder=m["folder"], spot=m["spot"], kind=kind, s=a.get("s"), error=a.get("error"))
+        rows.append(g)
+    return rows
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("answers")
+    ap.add_argument("agent_answers")
+    a = ap.parse_args()
+    rows = score(a.answers, json.load(open(a.agent_answers)))
+    for r in rows:
+        if r["err_mm"] is None:
+            what = "no answer" + (f" ({r['error']})" if r.get("error") else "")
+        else:
+            what = (f"{r['err_mm']:5.1f} mm (sideways {r['side_mm']:.1f}, height {r['up_mm']:+.1f}), "
+                    f"turn {r['turn_deg']:.1f} deg")
+        t = "" if r["s"] is None else f"  {r['s']:.2f} s"
+        print(f"{r['spot']:6s} {r['kind']:5s} {'PASS' if r['pass'] else 'fail'}  {what}{t}")
+    if not rows:
+        print("no kept spots")
+        return
+    for kind in ("far", "hover"):
+        rs = [r for r in rows if r["kind"] == kind]
+        if rs:
+            seen = sum(r["err_mm"] is not None for r in rs)
+            errs = [r["err_mm"] for r in rs if r["err_mm"] is not None]
+            print(f"{kind}: {sum(r['pass'] for r in rs)} of {len(rs)} pass, found the block in {seen} of {len(rs)}"
+                  + (f", median error {np.median(errs):.1f} mm" if errs else ""))
+    share = sum(r["pass"] for r in rows) / len(rows)
+    print(f"overall {share:.0%} of {len(rows)} kept spots pass -> " + ("GO" if share >= GO_SHARE else "NO GO")
+          + f" (needs {GO_SHARE:.0%})")
+
+
+if __name__ == "__main__":
+    main()

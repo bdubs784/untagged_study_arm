@@ -84,6 +84,9 @@ def md5(path):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--spot", required=True, help="the spot's name, e.g. A01")
+    ap.add_argument("--kind", choices=("far", "hover"), default="far",
+                    help="far: the base cameras' pictures (graded at 15 mm and 5 deg); hover: from the grab's hover "
+                         "pose (graded at 5 mm)")
     ap.add_argument("--offset-mm", type=float, required=True, help="tag face above the block's top face (calipers)")
     ap.add_argument("--block-mm", type=float, default=51.0, help="the plain block's height (calipers)")
     ap.add_argument("--looks", type=int, default=LOOKS)
@@ -175,7 +178,7 @@ def main():
     second = read_cap("cap on (2)")
     kept, side, up, turn = agree(first, second, a.agree_mm, a.agree_deg)
     ans = answer(first, second, a.offset_mm)
-    ans.update(spot=a.spot, kept=kept, agree={"sideways_mm": side, "height_mm": up, "turn_deg": turn},
+    ans.update(spot=a.spot, kind=a.kind, kept=kept, agree={"sideways_mm": side, "height_mm": up, "turn_deg": turn},
                reads=[first, second], offset_mm=a.offset_mm, block_mm=a.block_mm, out_mm=float(np.hypot(
                    ans["xyz"][0] - w.axis[0], ans["xyz"][1] - w.axis[1])))
     json.dump(ans, open(os.path.join(out, "answer.json"), "w"), indent=1)
@@ -185,7 +188,7 @@ def main():
 
     mpath = os.path.join(a.data, "answers", "manifest.json")
     man = json.load(open(mpath)) if os.path.exists(mpath) else []
-    man.append({"spot": a.spot, "folder": os.path.basename(out), "kept": kept, "cams": sorted(files),
+    man.append({"spot": a.spot, "kind": a.kind, "folder": os.path.basename(out), "kept": kept, "cams": sorted(files),
                 "files": {f: md5(os.path.join(out, f)) for f in sorted(os.listdir(out))},
                 "joints": pose["joints"], "base": pose["base"]})
     json.dump(man, open(mpath, "w"), indent=1)
