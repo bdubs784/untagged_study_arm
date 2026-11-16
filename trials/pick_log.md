@@ -8,20 +8,20 @@ Flags for every pick: `$G --hunt off --no-blind --no-watch --hand-rel --height-s
 
 | Spot | Run file (grasp_...json) | Raw squeeze | Video shows lifted | Video file | Notes |
 | --- | --- | --- | --- | --- | --- |
-| S01 | | | | | |
-| S02 | | | | | |
-| S03 | | | | | |
-| S04 | | | | | |
-| S05 | | | | | |
-| S06 | | | | | |
-| S07 | | | | | |
-| S08 | | | | | |
-| S09 | | | | | |
-| S10 | | | | | |
-| S11 | | | | | |
-| S12 | | | | | |
-| S13 | | | | | |
-| S14 | | | | | |
+| S01 | grasp_20261116_163324 | held | | |  |
+| S02 | - | - | | | skipped: square too close, to move |
+| S03 | grasp_20261116_163423 | held | | |  |
+| S04 | grasp_20261116_163541 | held | | |  |
+| S05 | grasp_20261116_163637 | held | | |  |
+| S06 | grasp_20261116_163734 | - | | | no plan, out of reach (398 mm): square to move, redo |
+| S07 | grasp_20261116_163817 | - | | | stopped before the hover: hand turn too close to the block |
+| S08 | grasp_20261116_163856 | held | | |  |
+| S09 | grasp_20261116_163959 | - | | | no plan, out of reach (202 mm): square to move, redo |
+| S10 | grasp_20261116_164027 | held | | |  |
+| S11 | grasp_20261116_164141 | - | | | no camera saw the block at the hover |
+| S12 | grasp_20261116_164241 | - | | | no camera saw the block at the hover |
+| S13 | grasp_20261116_164339 | held | | |  |
+| S14 | grasp_20261116_164426 | held | | |  |
 | S01 (2nd) | | | | | |
 | S02 (2nd) | | | | | |
 | S03 (2nd) | | | | | |
