@@ -164,6 +164,7 @@ def main():
     p.add_argument("--minutes", type=float, default=15.0, help="survey: how long to collect (rests not counted)")
     p.add_argument("--lab-minutes", type=float, default=60.0, help="lab: stop by itself after this many minutes")
     p.add_argument("--lab-port", type=int, default=8095, help="lab: the port the laptop's MCP server calls")
+    p.add_argument("--lab-motion", action="store_true", help="lab: allow /look (the arm moves; first run with --confirm)")
     p.add_argument("--lab-token", default=None, help="lab: the token file (default ~/untagged_study_lab_token.txt)")
     p.add_argument("--chunk", type=float, default=10.0, help="survey: minutes of work between rests")
     p.add_argument("--rest-min", type=float, default=4.0, help="survey: minutes to rest limp between chunks")

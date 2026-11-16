@@ -37,7 +37,7 @@ def test_every_value_is_checked():
     assert lab.handle("/photo", TOKEN)[0] == 400
     assert lab.handle("/photo?cam=torre&cam=gripper", TOKEN)[0] == 400
     assert lab.handle("/photo?cam=torre&base=90", TOKEN)[0] == 400
-    assert lab.handle("/look?base=10", TOKEN)[0] == 404                 # no motion yet
+    assert lab.handle("/hover?x=1", TOKEN)[0] == 404                    # not built yet
 
 
 def test_it_refuses_after_its_time_and_logs_everything():
@@ -70,3 +70,48 @@ def test_http_round_trip():
     assert e.value.code == 403
     t.join(5)
     srv.server_close()
+
+
+class FakeMover:
+    range = (-57.0, 90.0)
+
+    def __init__(self, why=None):
+        self.why, self.moves = why, []
+
+    def ready(self):
+        return self.why
+
+    def look(self, b):
+        self.moves.append(b)
+
+
+def test_look_checks_its_value_and_only_moves_when_ready():
+    lab = _lab()
+    assert lab.handle("/look?base=10", TOKEN)[0] == 503                  # no --lab-motion: no motion at all
+    lab.mover = FakeMover()
+    for bad in ("/look", "/look?base=x", "/look?base=nan", "/look?base=91", "/look?base=-58", "/look?base=1&base=2",
+                "/look?base=10&shoulder=40"):
+        assert lab.handle(bad, TOKEN)[0] == 400, bad
+    assert lab.mover.moves == []
+    status, reply = lab.handle("/look?base=12.5", TOKEN)
+    assert status == 200 and lab.mover.moves == [12.5] and sorted(p["cam"] for p in reply["photos"]) == sorted(lab.w.cams)
+    lab.mover = FakeMover(why="the shoulder is 60.0 C")
+    status, reply = lab.handle("/look?base=0", TOKEN)
+    assert status == 409 and "shoulder" in reply["error"] and lab.mover.moves == []
+
+
+def test_mover_rests_after_its_budget_and_needs_a_temperature(monkeypatch):
+    from armlab.modes import survey
+    m = object.__new__(L.Mover)
+    m.moving_s, m.last_move = 0.0, None
+    monkeypatch.setattr(survey, "shoulder_temp", lambda: 30.0)
+    assert m.ready() is None
+    monkeypatch.setattr(survey, "shoulder_temp", lambda: None)
+    assert "no shoulder temperature" in m.ready()
+    monkeypatch.setattr(survey, "shoulder_temp", lambda: L.SHOULDER_MAX_C + 0.1)
+    assert "shoulder" in m.ready()
+    monkeypatch.setattr(survey, "shoulder_temp", lambda: 30.0)
+    m.moving_s, m.last_move = L.MOVE_BUDGET_S, time.time()
+    assert "resting" in m.ready()
+    m.last_move = time.time() - L.REST_S - 1                             # rested: a fresh budget
+    assert m.ready() is None and m.moving_s == 0.0

@@ -15,7 +15,7 @@ from server import photo_tool                            # noqa: E402
 TOKEN = "k" * 40
 
 
-def _lab():
+def _lab(requests=3):
     from armlab.modes import lab as L
     from test_world import make_finger_world
 
@@ -24,12 +24,12 @@ def _lab():
                                 "slack": None, "table_fit_px": 9.0, "slack_tags": 1}, 1.0
     lab = L.Lab(make_finger_world(), TOKEN, tempfile.mkdtemp(), time.time() + 60, photo=photo)
     srv = L.serve(lab, "127.0.0.1", 0)
-    threading.Thread(target=lambda: [srv.handle_request() for _ in range(3)], daemon=True).start()
-    return f"http://127.0.0.1:{srv.server_address[1]}", srv
+    threading.Thread(target=lambda: [srv.handle_request() for _ in range(requests)], daemon=True).start()
+    return f"http://127.0.0.1:{srv.server_address[1]}", srv, lab
 
 
 def test_photo_saves_the_picture_and_the_find_block_pose():
-    url, srv = _lab()
+    url, srv, _ = _lab()
     data = tempfile.mkdtemp()
     got = photo_tool("gripper", url, TOKEN, data)
     assert open(got["image"], "rb").read() == b"\xff\xd8pic"
@@ -44,3 +44,26 @@ def test_photo_saves_the_picture_and_the_find_block_pose():
 
 def test_lab_mode_down_is_an_error_not_a_crash():
     assert "error" in photo_tool("torre", "http://127.0.0.1:9", TOKEN, tempfile.mkdtemp())
+
+
+def test_look_saves_every_camera_and_passes_refusals_through():
+    from server import look_tool
+    url, srv, lab_obj = _lab(requests=3)
+    data = tempfile.mkdtemp()
+    assert "error" in look_tool(10.0, url, TOKEN, data)                 # motion off: refused, nothing saved
+    assert os.listdir(data) == []
+
+    class M:
+        range = (-57.0, 90.0)
+
+        def ready(self):
+            return None
+
+        def look(self, b):
+            pass
+    lab_obj.mover = M()
+    got = look_tool(10.0, url, TOKEN, data)
+    n = len(lab_obj.w.cams)                                             # every camera in the world
+    assert got["base"] == 10.0 and len(got["photos"]) == n and len(os.listdir(data)) == 2 * n
+    assert "error" in look_tool(120.0, url, TOKEN, data)                # out of range
+    srv.server_close()

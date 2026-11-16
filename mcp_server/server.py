@@ -6,7 +6,7 @@ saves what comes back into the agent's data folder, and returns file paths and t
     LAB_URL=http://raspberrypi:8095  LAB_TOKEN_FILE=<outside the agent's folder>  AGENT_DATA=<the agent's data/>
     python mcp_server/server.py
 
-Tools so far: photo(cam). look and hover come later. This file is never copied into the agent's repo.
+Tools so far: photo(cam), look(base_angle). hover comes later. This file is never copied into the agent's repo.
 """
 import base64
 import json
@@ -18,6 +18,7 @@ import urllib.request
 
 POSE_KEYS = ("joints", "grip", "base", "base_offset", "slack")   # exactly what find_block's pose holds
 TIMEOUT_S = 20.0
+LOOK_TIMEOUT_S = 180.0           # a look moves the arm up and turns the base before its photos
 
 
 def config():
@@ -27,11 +28,11 @@ def config():
     return url, token, data
 
 
-def call_lab(url, token, path, query):
+def call_lab(url, token, path, query, timeout=TIMEOUT_S):
     """(status, reply dict) from lab mode."""
     req = urllib.request.Request(url + path + "?" + urllib.parse.urlencode(query), headers={"X-Lab-Token": token})
     try:
-        with urllib.request.urlopen(req, timeout=TIMEOUT_S) as r:
+        with urllib.request.urlopen(req, timeout=timeout) as r:
             return r.status, json.loads(r.read())
     except urllib.error.HTTPError as e:
         try:
@@ -63,6 +64,13 @@ def photo_tool(cam, url, token, data_dir):
     return save_photo(reply, data_dir)
 
 
+def look_tool(base_angle, url, token, data_dir):
+    status, reply = call_lab(url, token, "/look", {"base": f"{float(base_angle):.2f}"}, timeout=LOOK_TIMEOUT_S)
+    if status != 200:
+        return {"error": reply.get("error", f"lab mode said {status}")}
+    return {"base": reply["base"], "photos": [save_photo(p, data_dir) for p in reply["photos"]]}
+
+
 def main():
     from mcp.server.mcpserver import MCPServer
     url, token, data = config()
@@ -72,6 +80,12 @@ def main():
                           "arm's pose at that moment (also saved next to it as JSON). No motion.")
     def photo(cam: str) -> dict:
         return photo_tool(cam, url, token, data)
+
+    @srv.tool(description="Move the arm to a fixed high look pose, turn the base to base_angle (degrees, within the "
+                          "allowed range; refused outside it), then one raw photo from every camera, each saved into "
+                          "data/ with its pose. Refused while the arm has to rest.")
+    def look(base_angle: float) -> dict:
+        return look_tool(base_angle, url, token, data)
 
     srv.run("stdio")
 
