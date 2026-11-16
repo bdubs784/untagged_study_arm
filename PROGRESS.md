@@ -94,6 +94,8 @@ Read at the start of every session. Update after every finished piece of work.
 
 - Build step 4 (look tool, built, NOT yet run on the arm): `arm.py lab --lab-motion` adds `GET /look?base=` (`Mover` in `arm/pi/armlab/modes/lab.py`): up to grasp's `SEARCH_POSE` via `travel` (zone + exact table check, table margin 15) if not there, then `move_base(b, closed=False)` inside scan.json's range (-57..+90); then one photo per camera. At start it sweeps the base range in 2 deg steps: >= 60 mm to the table and fingertips >= 50 mm up at every angle (real table model: 113 mm, fingertips 375+ mm). Before each move: shoulder temp read (no reading or > 55 C: refused), 10 min moving budget then 4 min rest. `--confirm N` asks Enter on the Pi terminal before the first N arm moves. MCP `look(base_angle)` (180 s timeout) saves every camera's photo + pose. Tests: arm suite 114 passed, `mcp_server/test_server.py` 3 passed, stdio probe lists photo + look. Build `740c72188e`. First real look: Blaine's hand on the switch, blocks away from the hand's path up from home.
 
+- `mcp_server/try_look.py`: the look tool's first real test from the laptop (Enter before each look at base 0, +20, -20; checks photos from every camera, arm at SEARCH_POSE, base count, table tags; then base 120 must be refused). Photos to `arm_data/look_test/`.
+
 ## Open questions
 
 - The brief says "Put it in `untagged/`" but the loader needs the file named `find_block.py` (copied into `arm/pi/agent_locator/`). Name the file in the brief?
