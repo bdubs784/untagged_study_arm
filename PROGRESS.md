@@ -14,6 +14,13 @@ Read at the start of every session. Update after every finished piece of work.
 - Gotchas: Python heredocs with Windows backslash paths break (use the Edit tool); only one tag 7 on the table (cap and old tagged block are both id 7); hover allowed ~300-360 mm out (66 mm floor); scoring = raw squeeze + video.
 - Read-only: `../arm_private` (private repo; `~/arm2` = its `grasp-fixes-1022` @ 53d75c7). Never copy from it without asking.
 
+- Planning chat's notes: `logs/handoff_planning_chat.md` (class, deliverables, AI policy: students write the report, people, where things live, how Blaine works) and `logs/handoff_study_notes.md`. Where they differ from this file, this file wins (e.g. hover floor is 66 mm, not 100). Points from them still open:
+  - **No marks on the mat** (a detector could learn them): trial and answer spots are placed from a hidden coordinate list using the cap's live tag reading. `trials/PROTOCOL.md` still says "marked on the mat": fix it, and drop the earlier tape-outline advice.
+  - Trial and answer spots in the 300-360 mm band, bearings -45..+50, separate from anything the agent practised on.
+  - Hover truth: gripper camera with `dq=None`, cap on/off at the same joints; `answer_spot.py` currently uses all cameras with measured slack. Decide before hover answer spots.
+  - `cams`/`px` = 2.0 in the wrapper is a sigma multiplier; drop to 1.0 if hover errors come in under 5 mm.
+  - Still not done: ESP32 firmware lockdown and camera server on localhost only (second layer; the agent sandbox already blocks network).
+
 ## Done
 
 - Repo skeleton committed (`b876698`): untouched copy of camera_guided_robot_arm at `70235f0` in `arm/`, plus study folders, `PLAN.md`, `CLAUDE.md`.
