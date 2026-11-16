@@ -100,6 +100,8 @@ Read at the start of every session. Update after every finished piece of work.
 
 - Build step 5 (hover tool, built, NOT yet run on the arm). Blaine chose the 66 mm floor: `/hover?x=&y=` plans grasp's own hover for a block at (x, y) turned 0 deg with the study settings (`HOVER_CLEAR_MM` 0, depth 10, table margin 15), refuses unless every part of the arm stays 66 mm above the table at the hover and on the way across (`Mover.hover_checks`), then goes by `go_to_hover`. The look and hover now rise straight to HIGH_POSE (`Mover._up`), never by way of home; only rising from home may start below the floor. Start-up sweep also checks HIGH_POSE and the look pose stay 66 mm up at every base angle. On the Nov 15 table model hovers are allowed about 300-360 mm out (260-280 and 360-375 refused). MCP `hover(x, y)`; `mcp_server/try_hover.py` for the first real test. Tests: arm 116 passed, MCP 4 passed; build `38bea83d24`.
 
+- **Hover tool works on the real arm (Nov 15, `try_hover.py`): ALL PASSED.** 260 mm refused before moving (47 mm under the floor); hover 320 mm out (x 287 y -23): arm at [66.0, 79.0, 15.7, 39.9], grip 55, base +1.5, photos from all 3 cameras (gripper looks down between the fingers at the spot); look at base 0 brought it back up. Build steps 3-5 (photo, look, hover) done. Next: step 6 lockdown + sandbox test, step 7 the brief.
+
 ## Open questions
 
 - The brief says "Put it in `untagged/`" but the loader needs the file named `find_block.py` (copied into `arm/pi/agent_locator/`). Name the file in the brief?
