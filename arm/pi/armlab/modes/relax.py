@@ -5,7 +5,7 @@ The rest pose lives on the ESP32 (firmware 4.15+, /rest), so after a power cut t
 
     python3 arm.py relax            go home, base to 0, ease down to the rest pose, servos off
     python3 arm.py relax --teach    the pose the arm is in now becomes the rest pose (drive it there with the sliders)
-    python3 arm.py wake             servos on (shoulder first, gripper last), holding the rest pose
+    python3 arm.py wake             servos on (shoulder first, gripper last), holding the rest pose, then the base on
     python3 arm.py wake --home      ...then ease up to home
 """
 import time
@@ -96,6 +96,9 @@ def mode_wake(args):
             print(f"   {JOINT_NAMES[j]} on")
             time.sleep(0.4)
         time.sleep(0.5)
+    if len(joints) > 5 and not joints[5]["on"]:            # the base too (grasp and basehome refuse with it off);
+        http_json(S.esp_url + "/power?j=5&on=1")           # the same request as the arm page's base ON button
+        print(f"   {JOINT_NAMES[5]} on")
     if not args.home:
         print(f"Awake, holding the rest pose {pose_text(rest[:3])}.  (python3 arm.py wake --home also goes home)")
         return

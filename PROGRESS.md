@@ -52,6 +52,12 @@ Read at the start of every session. Update after every finished piece of work.
 
 - Cap tag PDF: `groundtruth/cap_tag7_30mm.pdf` from `groundtruth/make_cap_tag.py` (vector, Letter, 6 copies of tag36h11 id 7 at 30.0 mm, cut line, 100 mm ruler; `--check` decodes all 6 as id 7). No code change needed: tag 7 at 30 mm is already in `config.py`. The new cubes stay plain.
 
+- Deploy verified on the Pi (Nov 15): `~/untagged_study_arm` build `5b66d8ff0a`, 97 passed; `~/untagged_study_data` hashes all match the 8/8 stamps (world `fae1f8d5ee`, table `4dbd689387`, map `c1184dab52`, home `5d1d317dad`, base_home `7c21e854e0`, plan table `d2b0201836`); SD 50% used. `status` OK over the cable, firmware limits shoulder 0–75, trim +30. Normal table fit is 13–18 px (the 8/8's first looks: 13.4–18.1 px, 17.0 at home), not single digits; today 13.3 px. Home showing "NOT allowed, 9 mm" on the 40 mm map is the same home and map the 8/8 ran from.
+
+- Nov 15 on the Pi: `wake` OK; plain `basehome` refused at start (home 9 mm on the 40 mm map). Homed with `basehome --world-only --exact-table --table-margin 15 --confirm 2` (block off the table: basehome doesn't know the block). After: count 0, +0.08° vs the world's zero, table fit 11.5 px. Next: step 5 (`--dry` first).
+
+- `wake` now switches the base on too (after the servos, only if it was off; `/power?j=5&on=1`, same as the arm page's button). `arm/pi/armlab/modes/relax.py`, tests `arm/pi/tests/test_wake.py`; suite 100 passed; build `81652cad1e`. Needs a redeploy; first run with Blaine's hand on the switch.
+
 ## Open questions
 
 - The brief says "Put it in `untagged/`" but the loader needs the file named `find_block.py` (copied into `arm/pi/agent_locator/`). Name the file in the brief?
