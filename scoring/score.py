@@ -38,7 +38,7 @@ def grade(truth, got, kind):
             "turn_deg": turn}
 
 
-def score(answers_dir, agent):
+def score(answers_dir, agent, offset_mm=None):
     man = [m for m in json.load(open(os.path.join(answers_dir, "manifest.json"))) if m.get("kept")]
     rows = []
     for m in man:
@@ -47,6 +47,8 @@ def score(answers_dir, agent):
         if px > MAX_TRUTH_PX:
             print(f"{m['spot']} ({m['folder']}): skipped, its tag fit {px:.1f} px is over {MAX_TRUTH_PX:g}")
             continue
+        if offset_mm is not None:                  # a better-measured cap offset than the one the spot was taken with
+            truth = dict(truth, xyz=list(truth["xyz"][:2]) + [truth["xyz"][2] + truth.get("offset_mm", 0.0) - offset_mm])
         kind = truth.get("kind", m.get("kind", "far"))
         a = agent.get(m["folder"], {})
         g = grade(truth, a.get("answer"), kind)
@@ -59,8 +61,10 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("answers")
     ap.add_argument("agent_answers")
+    ap.add_argument("--offset-mm", type=float, default=None,
+                    help="the cap's tag face above the block's top, if measured better than when the spots were taken")
     a = ap.parse_args()
-    rows = score(a.answers, json.load(open(a.agent_answers)))
+    rows = score(a.answers, json.load(open(a.agent_answers)), a.offset_mm)
     for r in rows:
         if r["err_mm"] is None:
             what = "no answer" + (f" ({r['error']})" if r.get("error") else "")

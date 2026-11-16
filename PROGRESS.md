@@ -37,6 +37,8 @@ Read at the start of every session. Update after every finished piece of work.
 
 - **GO/NO-GO: GO (Nov 16 ~14:20).** Agent `a7a593a` (`find_block.py`) run on the Pi (its own mixed cv2) on the cap-off photos of the clean far answer spots (`run_agent.py --code ~/untagged_study_arm`, then `score.py`; files `~/untagged_study_data/answers/`, `pi_answers.json` on the Pi): 9 of 10 pass (90%, needs 70%), found 10 of 10, median 5.0 mm; A04 failed on turn (5.7 deg vs 5; 4.3 mm). Pi time 0.36-0.72 s per call. A05-A07 skipped (noisy truth). Every spot's height is 3.0-4.4 mm below the key: likely the cap offset (3.0 mm used; the cap read ~3 mm high earlier). Measure table-to-tag-face with the cap on, minus 51, and re-score (answers keep the reads; `answer.json` xyz is lowered by `offset_mm`). Next: hover answer spots (optional), the 20 tagged picks, the Pi-vs-WSL compare, Blaine reads find_block.py, then the 20 untagged picks.
 
+- Cap offset measured (Nov 16): block 50.5 mm, block + cap to the tag face 55.0 -> **4.5 mm** (spots were taken with 3.0). Re-scored on the Pi with `score.py --offset-mm 4.5`: still **GO, 9 of 10**, median **3.9 mm** (was 5.0), heights now -1.5 to -2.9 mm; A04 still fails on turn (5.7 deg). Use `--offset-mm 4.5` for any new answer spots.
+
 ## Done
 
 - Repo skeleton committed (`b876698`): untouched copy of camera_guided_robot_arm at `70235f0` in `arm/`, plus study folders, `PLAN.md`, `CLAUDE.md`.

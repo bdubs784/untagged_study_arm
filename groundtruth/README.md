@@ -12,7 +12,7 @@ The cap answer-spot script, the cap measurements (lid plus tag thickness, measur
 | --- | --- | --- | --- |
 | Plain block height, no cap | 51 mm (code uses `CUBE_MM` 50.8; leave it) | Blaine, Nov 15 | measured |
 | Lid thickness | 3 mm | Blaine, Nov 15 | provisional |
-| Tag face above the block's top face (what the answer spots subtract) | ~3 mm (tag sits flush in a recess) | calipers: table to tag face with the cap on, minus 51.0 | to measure |
+| Tag face above the block's top face (what the answer spots subtract) | **4.5 mm** (block 50.5, block + cap to the tag face 55.0) | calipers, Blaine, Nov 16 | measured (spots A01-A12 were taken with 3.0: score with `--offset-mm 4.5`) |
 | Tag black square | 30.0 mm target | calipers on the printed, glued tag | to measure |
 | Pocket width | ? | calipers; needs at least 37.5 mm for the white border | to measure |
 
