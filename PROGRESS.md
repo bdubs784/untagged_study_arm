@@ -21,6 +21,8 @@ Read at the start of every session. Update after every finished piece of work.
   - `cams`/`px` = 2.0 in the wrapper is a sigma multiplier; drop to 1.0 if hover errors come in under 5 mm.
   - Still not done: ESP32 firmware lockdown and camera server on localhost only (second layer; the agent sandbox already blocks network).
 
+- Nov 16: the plywood had come unclamped and the tower camera read 24-27 px. Blaine moved it until torre was back to ~12-14 px, clamped it, re-zeroed (`basehome --world-only`): base +0.49 deg, table fit 11.8, torre 13.8, webcam 11.8, gripper 17.1. basehome reported tower lean 1.68 deg (model ~0.2); Blaine: it always leans, left as is. All later runs are on this placement.
+
 ## Done
 
 - Repo skeleton committed (`b876698`): untouched copy of camera_guided_robot_arm at `70235f0` in `arm/`, plus study folders, `PLAN.md`, `CLAUDE.md`.
