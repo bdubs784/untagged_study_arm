@@ -4,7 +4,7 @@ The agent's answers against the hidden ones, on the bars in PLAN.md.
 
     python scoring/score.py <answers folder> agent_answers.json
 
-Only kept spots count (the two cap-on reads agreed). Far spots pass within 15 mm and 5 deg, hover spots within 5 mm.
+Only kept spots count (the two cap-on reads agreed), and only those whose tag fit is at most 3 px. Far spots pass within 15 mm and 5 deg, hover spots within 5 mm.
 The error is the distance between the two top-face centres (sideways and height together); the turn error is
 folded for a square block. A spot where find_block returned nothing, raised, or broke the contract fails. Go if at
 least 70% of the kept spots pass (the Nov 18 go/no-go).
@@ -17,6 +17,8 @@ import numpy as np
 
 BARS = {"far": (15.0, 5.0), "hover": (5.0, None)}
 GO_SHARE = 0.70
+MAX_TRUTH_PX = 3.0              # an answer whose own tag fit is worse than this isn't trustworthy truth (Nov 16:
+                                # both tower cameras on one far tag fit 8-9 px with the height ~10 mm off)
 
 
 def fold(d):
@@ -41,6 +43,10 @@ def score(answers_dir, agent):
     rows = []
     for m in man:
         truth = json.load(open(os.path.join(answers_dir, m["folder"], "answer.json")))
+        px = max((r.get("px", 0.0) for r in truth.get("reads", [])), default=0.0)
+        if px > MAX_TRUTH_PX:
+            print(f"{m['spot']} ({m['folder']}): skipped, its tag fit {px:.1f} px is over {MAX_TRUTH_PX:g}")
+            continue
         kind = truth.get("kind", m.get("kind", "far"))
         a = agent.get(m["folder"], {})
         g = grade(truth, a.get("answer"), kind)
