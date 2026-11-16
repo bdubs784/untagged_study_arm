@@ -72,6 +72,15 @@ Read at the start of every session. Update after every finished piece of work.
 
 - Scoring: `scoring/run_agent.py` (agent's find_block on each spot's cap-off pictures + pose, through `load_agent`'s scan) and `scoring/score.py` (kept spots only; far 15 mm + 5°, hover 5 mm; GO at 70%). `answer_spot.py --kind far|hover` records which bar applies. Tests pass; end-to-end smoke (fake spot, dummy agent) gives the expected PASS/GO. arm build now `7b784c8bfc` (lock).
 
+- 5 + 5 public-code grabs done (Nov 15 18:17-19:00; `python trials/tally_grabs.py arm_data/grasp_runs --since 20261115_180000`). Blaine copied all of `~/untagged_study_data` into `arm_data/`.
+  - Defaults: 9 runs; 3 "no plan" (389 mm +31 deg, and 307/312 mm at +59 deg: outside reach/bearing), 6 grabs: 3 squeeze held, 2 squeeze "not seen" but lifted (tag 54 and 24 mm up), 1 empty (306 mm +58 deg). Median 49 s.
+  - Study switches: 7 runs; 1 planned but no outcome (185541, 338 mm +32 deg: likely refused before the hover, asked Blaine), 6 grabs: 5 squeeze held, 1 "not seen" but lifted 51 mm. Median 54 s.
+  - Shoulder slack at the hover -2.3 to -10.9 steps, no upward trend. Plan table used every time.
+  - Verdict: the public code works about as well as normal. Keep the study on it.
+  - Shoulder temp read again: 23.2 C before, 29.0 C after the grabs. The sensor moves, so lab mode can use it as a hard stop.
+  - Raw squeeze "not seen" on 3 of 12 grabs where the block clearly lifted: under the current rule those count as failures in both runs. Proposed to Blaine: fail only on "empty" and let the video decide "not seen".
+  - Pick spots inside bearing -45..+50 deg as well as 270-375 mm.
+
 ## Open questions
 
 - The brief says "Put it in `untagged/`" but the loader needs the file named `find_block.py` (copied into `arm/pi/agent_locator/`). Name the file in the brief?
