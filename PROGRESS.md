@@ -41,6 +41,8 @@ Read at the start of every session. Update after every finished piece of work.
 
 - Pick log ready: `trials/pick_log.md` (20 tagged + 20 untagged rows). Squares get taped once and stay until the untagged picks; each pick's first look (tagged) and cap snap (untagged) record the real spot.
 
+- Agent transcripts copied (Nov 16) to `C:/Users/blain/untagged_study_secrets/agent_transcripts` (not in git). `scoring/model_log.py`: the experiment session `dd3b9aa8...` = 175 replies, all claude-opus-5-5, no switches. The only switch (3 replies by claude-opus-5, Nov 16 03:49 UTC = Nov 15 ~20:49 local) is the lockdown test session that got the [cyber] flag; the other small sessions are re-tests.
+
 ## Done
 
 - Repo skeleton committed (`b876698`): untouched copy of camera_guided_robot_arm at `70235f0` in `arm/`, plus study folders, `PLAN.md`, `CLAUDE.md`.
