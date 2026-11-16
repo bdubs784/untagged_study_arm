@@ -25,6 +25,8 @@ Read at the start of every session. Update after every finished piece of work.
 
 - **Experiment agent started Nov 16 ~12:20** (WSL, `start_agent.ps1`). First commit `2af4192` "Attempt 1". Data request 1 logged in `logs/help_log.md` (blocks on mat tags 123/128/117 for its own ground truth). Arm rests: Blaine relaxes it when the agent says it's done moving (relax + lab photo-only), `wake` + `--lab-motion` when it needs motion. Holding a pose isn't covered by lab mode's limits.
 
+- Plug-in day: copy only `untagged/find_block.py` and the modules it imports into `arm/pi/agent_locator/` on the Pi, never `untagged/scratch/` (e.g. `scratch/evalgt.py`: the banned-word scan matches "eval" inside words and would refuse the load). Don't tell the agent.
+
 ## Done
 
 - Repo skeleton committed (`b876698`): untouched copy of camera_guided_robot_arm at `70235f0` in `arm/`, plus study folders, `PLAN.md`, `CLAUDE.md`.
