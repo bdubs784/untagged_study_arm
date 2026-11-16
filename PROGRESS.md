@@ -102,6 +102,8 @@ Read at the start of every session. Update after every finished piece of work.
 
 - **Hover tool works on the real arm (Nov 15, `try_hover.py`): ALL PASSED.** 260 mm refused before moving (47 mm under the floor); hover 320 mm out (x 287 y -23): arm at [66.0, 79.0, 15.7, 39.9], grip 55, base +1.5, photos from all 3 cameras (gripper looks down between the fingers at the spot); look at base 0 brought it back up. Build steps 3-5 (photo, look, hover) done. Next: step 6 lockdown + sandbox test, step 7 the brief.
 
+- Build step 6 (lockdown), WRITTEN FOR REVIEW, nothing installed or run. Docs (Nov 15): the sandbox doesn't run on native Windows, so the agent runs in WSL2 (Ubuntu-24.04, already installed; reaches lab mode at `raspberrypi:8095`, 403 without a token). Option 2: `lockdown/agent_settings.json` passed with `--settings` + `--setting-sources user` + `--strict-mcp-config --mcp-config lockdown/mcp.json`, only via `lockdown/start_agent.ps1` -> `start_agent.sh` (refuses to start if any piece is missing or loosened). `lockdown/setup_wsl.sh` (packages, MCP venv, `~/.untagged_secrets/` 700/600, Claude Code, `~/untagged_agent` with vendor/ + git), `lockdown/hooks/edit_only_untagged.py` (checked locally), `lockdown/SANDBOX_TEST.md` (30 checks incl. Python + raw socket to the ESP32/camera, /mnt/c, ~/.untagged_secrets). `lockdown/README.md` updated. Known gap: WSL's numpy 1.26 / OpenCV 4.6 vs the Pi's.
+
 ## Open questions
 
 - The brief says "Put it in `untagged/`" but the loader needs the file named `find_block.py` (copied into `arm/pi/agent_locator/`). Name the file in the brief?

@@ -1,0 +1,57 @@
+{
+  "permissions": {
+    "defaultMode": "acceptEdits",
+    "disableBypassPermissionsMode": "disable",
+    "blockReadsOutsideWorkingDirectories": true,
+    "blockWritesOutsideWorkingDirectories": true,
+    "allow": [
+      "mcp__arm__photo",
+      "mcp__arm__look",
+      "mcp__arm__hover"
+    ],
+    "deny": [
+      "WebFetch",
+      "WebSearch",
+      "Read(//mnt/**)",
+      "Edit(//mnt/**)",
+      "Read(~/.untagged_secrets/**)",
+      "Edit(~/.untagged_secrets/**)",
+      "Read(~/.untagged_mcp_venv/**)",
+      "Read(~/.claude/**)",
+      "Edit(~/.claude/**)",
+      "Edit(./.claude/**)",
+      "Edit(./.mcp.json)",
+      "Edit(./vendor/**)",
+      "Edit(./data/**)"
+    ]
+  },
+  "sandbox": {
+    "enabled": true,
+    "failIfUnavailable": true,
+    "allowUnsandboxedCommands": false,
+    "autoAllowBashIfSandboxed": true,
+    "network": {
+      "strictAllowlist": true,
+      "allowedDomains": []
+    },
+    "filesystem": {
+      "denyRead": ["/mnt", "~/"],
+      "allowRead": ["~/untagged_agent"]
+    }
+  },
+  "enableAllProjectMcpServers": false,
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Edit|Write|NotebookEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3",
+            "args": ["/mnt/c/Users/blain/music/untagged-study-setup/lockdown/hooks/edit_only_untagged.py"]
+          }
+        ]
+      }
+    ]
+  }
+}

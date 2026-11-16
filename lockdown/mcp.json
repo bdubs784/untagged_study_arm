@@ -1,0 +1,13 @@
+{
+  "mcpServers": {
+    "arm": {
+      "command": "${HOME}/.untagged_mcp_venv/bin/python",
+      "args": ["/mnt/c/Users/blain/music/untagged-study-setup/mcp_server/server.py"],
+      "env": {
+        "LAB_URL": "http://raspberrypi:8095",
+        "LAB_TOKEN_FILE": "${HOME}/.untagged_secrets/lab_token.txt",
+        "AGENT_DATA": "${HOME}/untagged_agent/data"
+      }
+    }
+  }
+}
