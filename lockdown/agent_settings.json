@@ -53,6 +53,14 @@
   "model": "claude-opus-5-5",
   "switchModelsOnFlag": false,
   "disableBundledSkills": true,
+  "enabledPlugins": {
+    "plugin-authoring@builtin": false,
+    "cc-plugin-plugin-authoring@builtin": false,
+    "agents-md@builtin": false,
+    "cc-plugin-agents-md@builtin": false,
+    "diff@builtin": false,
+    "cc-plugin-diff@builtin": false
+  },
   "enableAllProjectMcpServers": false,
   "disableClaudeAiConnectors": true,
   "syncClaudeAiSkills": false,

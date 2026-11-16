@@ -1,7 +1,5 @@
 # Challenge: find the plain block
 
-DRAFT. Blaine reviews this before the experiment starts. It must contain no hints about how to solve the problem.
-
 ## The job
 
 A 5 axis robot arm sits on a table with three cameras: two on its tower, which turn with the base, and one on its hand. There are one or more plain blocks on the table. Each block is 39.7 x 39.7 mm on top and 50.8 mm tall, one solid color, with no tags or markings.
@@ -10,12 +8,14 @@ Write a function that looks at the camera photos and says where a block is in 3D
 
 ## The function
 
-Put it in `untagged/` and give it this signature:
+Put it in `untagged/find_block.py`, with this signature. Other modules of yours in `untagged/` are fine; `find_block.py` is the one that gets loaded.
 
 ```python
 def find_block(images, pose, world):
     """
     images: {camera_name: image as a numpy array (BGR, as cv2.imread returns)}
+            camera names are "torre", "webcam" and "gripper". Any subset may be
+            given, including just one camera.
     pose:   {"joints": [shoulder, elbow, wrist, rotate], "grip": float, "base": float,
              "base_offset": float,
              "slack": [shoulder, elbow, wrist, rotate, base] or None}
@@ -28,7 +28,7 @@ def find_block(images, pose, world):
     Return None if you can't find a block, or:
     {"xyz": [x, y, z],     # center of the block's top face, table frame, mm, z = top height
      "yaw_deg": float,     # the block's turn in degrees, folded to -45..45 since it is square
-     "cams": [...]}        # which cameras you used
+     "cams": [...]}        # the cameras that actually saw the block, from the ones in images
     """
 ```
 
@@ -40,13 +40,13 @@ def find_block(images, pose, world):
 
 ## Tools
 
-You get photos only through these MCP tools. Each saves photos into `data/` and returns the file paths and the pose.
+You get photos only through these MCP tools. Each saves photos into `data/` (a `.jpg` and a `.json` with the pose) and returns the file paths and the pose.
 
-- **photo(cam):** one photo from one camera, no movement.
-- **look(base_angle):** the arm moves to a fixed high pose and the base turns to an angle in the allowed range, then photos from all cameras.
-- **hover(x, y):** the hand moves above a spot on the table at grab height, then photos.
+- **photo(cam):** one photo from one camera (`torre`, `webcam` or `gripper`), no movement.
+- **look(base_angle):** the arm moves to a fixed high pose and the base turns to `base_angle` degrees, from -57 to +90, then one photo from every camera.
+- **hover(x, y):** the hand moves above the table spot (x, y) (table frame, mm) at the height it would grab from, then one photo from every camera. Spots where the arm would come too low are refused; in practice that leaves spots roughly 300 to 360 mm from the base's axis.
 
-There are limits on how much the arm can move before it has to rest. If a tool refuses, it tells you why.
+The arm can move for 10 minutes, then has to rest for 4, and it won't move while its shoulder is too warm. If a tool refuses, it tells you why. A photo takes a few seconds.
 
 ## The world model
 
@@ -54,7 +54,7 @@ There are limits on how much the arm can move before it has to rest. If a tool r
 
 ## Limits
 
-- Your code will run on a Raspberry Pi 5 with numpy 1.24.2 and OpenCV only. No scipy, no other packages, no trained models.
+- Your code will run on a Raspberry Pi 5 with numpy 1.24.2 and OpenCV only. No scipy, no other packages, no trained models. Your terminal's `python3` is Python 3.11 with numpy 1.24.2 and OpenCV 5.0.0, the same versions as the Pi.
 - Write only inside `untagged/`. Photos arrive in `data/`.
 - Your terminal has no network. That is on purpose.
 - Your code can't contain network code. Before it runs on the arm, it is refused if any `.py` file in `untagged/` contains `http`, `socket`, `VideoCapture`, `subprocess`, `__import__`, `importlib`, `exec` or `eval`, in any case and even inside a longer word (so `evaluate` counts too). Don't spend attempts on that.
