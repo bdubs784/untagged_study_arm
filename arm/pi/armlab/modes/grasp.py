@@ -1868,9 +1868,8 @@ def mode_grasp(args):
         finish_run(line, blk, LAST_BLOCK.get("near"), cube)
 
 
-def finger_spacing(w):
-    """Distance between the two finger tags right now (mm), from the gripper camera, or None. Only the distance is
-    used, so the arm's slack doesn't matter."""
+def finger_tags(w):
+    """{31: xyz, 32: xyz} of the finger tags the gripper camera sees right now (table mm, at the arm's sliders)."""
     from ..config import TAG_MM
     a = arm_angles()
     at = {}
@@ -1879,6 +1878,13 @@ def finger_spacing(w):
             got = w.locate_tag(c, px, TAG_MM.get(t, 11.7), a[:4], a[5])
             if got is not None:
                 at[t] = got[1]
+    return at
+
+
+def finger_spacing(w, at=None):
+    """Distance between the two finger tags right now (mm), from the gripper camera, or None. Only the distance is
+    used, so the arm's slack doesn't matter."""
+    at = finger_tags(w) if at is None else at
     return float(np.linalg.norm(at[31] - at[32])) if len(at) == 2 else None
 
 
@@ -1892,20 +1898,51 @@ SPACING = {}                      # finger-tag spacings this grab read (mm), log
                                   # whether one reading could replace the squeeze (it can't: held and empty overlap)
 
 
+SQUEEZE_ONE_EMPTY = 0.8           # one finger tag only: "empty" needs it to move this share of what an empty finger
+                                  # does; between SQUEEZE_HELD and this it says nothing (a wrong "empty" opens the hand)
+
+
+def squeeze_one(w, before, after):
+    """The squeeze from one finger tag, when the camera saw only one of them both times. The fingers are geared
+    together, so if one didn't move, neither did the other. (held True/False/None, moved mm, expected mm, tag)."""
+    seen = [t for t in (31, 32) if t in before and t in after]
+    if not seen:
+        return None, None, None, None
+    t = seen[0]
+    side = "L" if t == 31 else "R"
+    expect = float(np.linalg.norm(w.finger_offset_side(side, GRIP_CLOSE) - w.finger_offset_side(side, SQUEEZE_TO)))
+    moved = float(np.linalg.norm(np.asarray(after[t]) - np.asarray(before[t])))
+    if moved < SQUEEZE_HELD * expect:
+        return True, moved, expect, t
+    if moved > SQUEEZE_ONE_EMPTY * expect:
+        return False, moved, expect, t
+    return None, moved, expect, t
+
+
 def squeeze_check(w):
     """Close a little harder (GRIP_CLOSE -> SQUEEZE_TO) and see whether the fingers move; on the block they stop.
-    Returns (held: True/False, or None if the gripper camera can't see both finger tags; closed mm; expected mm)."""
+    Returns (held: True/False, or None if the gripper camera can't read the fingers; closed mm; expected mm).
+    Both finger tags seen both times: their spacing. Only one seen both times: that finger's own movement
+    (squeeze_one)."""
     from .survey import set_hand
-    s1 = finger_spacing(w)
+    a1 = finger_tags(w)
     set_hand(grip=SQUEEZE_TO, secs=SQUEEZE_GLIDE_S)
     pause(0.2, "settle")
     wait_fresh(time.time(), cams=("gripper",))           # need a picture of the fingers after they stopped
-    s2 = finger_spacing(w)
+    a2 = finger_tags(w)
     set_hand(grip=GRIP_CLOSE, secs=SQUEEZE_GLIDE_S, wait=False)
+    s1, s2 = finger_spacing(w, a1), finger_spacing(w, a2)
     expect = model_spacing(w, GRIP_CLOSE) - model_spacing(w, SQUEEZE_TO)
     SPACING.update(hover=s1, squeezed=s2, expect_closed=expect)
+    for t in (31, 32):                                   # each finger's own movement, logged to compare the two ways
+        if t in a1 and t in a2:
+            SPACING[f"moved_{t}"] = float(np.linalg.norm(np.asarray(a2[t]) - np.asarray(a1[t])))
     if s1 is None or s2 is None:
-        return None, None, expect
+        held, moved, one_expect, t = squeeze_one(w, a1, a2)
+        if moved is not None:
+            SPACING.update(one_tag=t, one_expect=one_expect)
+            print(f"   (squeeze from finger tag {t} alone: moved {moved:.1f} mm, an empty finger moves {one_expect:.1f})")
+        return held, moved, one_expect
     closed = s1 - s2
     return closed < SQUEEZE_HELD * expect, closed, expect
 

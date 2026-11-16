@@ -81,6 +81,9 @@ Read at the start of every session. Update after every finished piece of work.
   - Raw squeeze "not seen" on 3 of 12 grabs where the block clearly lifted: under the current rule those count as failures in both runs. Proposed to Blaine: fail only on "empty" and let the video decide "not seen".
   - Pick spots inside bearing -45..+50 deg as well as 270-375 mm.
 
+- Squeeze from one finger tag (Blaine: the fingers are geared, so one not moving means neither did). `squeeze_check` still uses both tags' spacing when both are seen both times (unchanged); with only one tag seen both times, `squeeze_one` uses that finger's own movement: held below 0.4 x 2.8 mm, empty only above 0.8 x 2.8 mm (a wrong "empty" opens the hand at the hover), in between still "not seen". Each finger's own movement is logged (`spacing_mm.moved_31/32`) whenever both are seen, to check the one-tag thresholds against the spacing on the arm. Tests `arm/pi/tests/test_squeeze.py`; suite 107 passed; build `cb70bf6abf`. Needs a redeploy.
+- Run 185541 (planned, no outcome): Blaine doesn't know what it printed. Most likely a move check refused on the way to the hover, which happens before the outcome is recorded. For the study, a round that stops there must still be written down as a failed attempt.
+
 ## Open questions
 
 - The brief says "Put it in `untagged/`" but the loader needs the file named `find_block.py` (copied into `arm/pi/agent_locator/`). Name the file in the brief?
