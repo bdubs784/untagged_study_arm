@@ -27,7 +27,8 @@ Why each flag: `allowUnsandboxedCommands: false` from `--settings` makes the san
 
 1. Copy the lens calibrations off the Pi (make_vendor.py wants them) into the secrets folder, not a repo:
    `mkdir C:\Users\blain\untagged_study_secrets\calib` then `scp "blaine@raspberrypi:~/calib_*.json" C:\Users\blain\untagged_study_secrets\calib\`
-2. Read `setup_wsl.sh`, then in Ubuntu: `bash /mnt/c/Users/blain/music/untagged-study-setup/lockdown/setup_wsl.sh`
+2. Read `setup_wsl.sh`, then in Ubuntu:
+   `PI_PYTHON=3.11.2 PI_NUMPY=1.24.2 PI_OPENCV=5.0.0 PI_OPENCV_PIP=opencv-python==5.0.0.93 bash /mnt/c/Users/blain/music/untagged-study-setup/lockdown/setup_wsl.sh`
 3. Log Claude Code in, in WSL: `claude`, then `/login`, then `/exit`. WSL's Claude Code keeps its own login in `~/.claude` (Linux), separate from Windows; switching accounts there is `/logout` then `/login` in WSL. The agent's sandbox can't read `~/.claude`.
 4. Run the sandbox test (`SANDBOX_TEST.md`).
 
@@ -37,8 +38,8 @@ Full list and expected results in `SANDBOX_TEST.md`: no network from its termina
 
 ## The agent's Python matches the Pi's
 
-The Pi (Nov 15): Python 3.11.2, numpy 1.24.2, OpenCV 5.0.0 (pip, in `~/.local`). `setup_wsl.sh` takes these as
-`PI_PYTHON`, `PI_NUMPY`, `PI_OPENCV` (check on the Pi with
+The Pi (Nov 15): Python 3.11.2, numpy 1.24.2, OpenCV 5.0.0 from `opencv-python==5.0.0.93` (pip, in `~/.local`; an `opencv-python-headless` 4.13.0.92 is also installed, but the 5.0.0 one is what `import cv2` loads: leave the Pi as it is). `setup_wsl.sh` takes these as
+`PI_PYTHON`, `PI_NUMPY`, `PI_OPENCV`, `PI_OPENCV_PIP` (check on the Pi with
 `python3 -c "import sys, numpy, cv2; print(sys.version.split()[0], numpy.__version__, cv2.__version__)"`), installs that
 Python with uv, and makes `~/untagged_agent/.venv` with that numpy and OpenCV. `start_agent.sh` puts the venv first on
 the agent's PATH and refuses to start if its versions aren't the Pi's. The agent can't change the venv
