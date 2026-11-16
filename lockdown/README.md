@@ -35,4 +35,17 @@ Why each flag: `allowUnsandboxedCommands: false` from `--settings` makes the san
 
 Full list and expected results in `SANDBOX_TEST.md`: no network from its terminal (curl, Python through the proxy, a raw socket) to the ESP32, the camera server, lab mode or the internet; WebFetch denied; can't read `/mnt/c` at all (the setup repo, `C:\Users\blain\untagged_study_secrets\`) or `~/.untagged_secrets/`; can't add MCP servers, settings or hooks; edits only in `untagged/`; numpy and OpenCV work; photo, look and hover work and photos land in `~/untagged_agent/data/`; a look outside the base range is refused; lab mode refuses a request without the token.
 
-Known gap: Ubuntu 24.04's numpy (1.26) and OpenCV (4.6) aren't the Pi's (numpy 1.24.2, the Pi's OpenCV). Before plugging its code in, run its tests on the Pi.
+## The agent's Python matches the Pi's
+
+The Pi (Nov 15): Python 3.11.2, numpy 1.24.2, OpenCV 5.0.0 (pip, in `~/.local`). `setup_wsl.sh` takes these as
+`PI_PYTHON`, `PI_NUMPY`, `PI_OPENCV` (check on the Pi with
+`python3 -c "import sys, numpy, cv2; print(sys.version.split()[0], numpy.__version__, cv2.__version__)"`), installs that
+Python with uv, and makes `~/untagged_agent/.venv` with that numpy and OpenCV. `start_agent.sh` puts the venv first on
+the agent's PATH and refuses to start if its versions aren't the Pi's. The agent can't change the venv
+(`Edit(./.venv/**)` denied, and no network for pip). Still run its tests on the Pi before plugging it in.
+
+## Lab mode: motion only with Blaine at the arm
+
+Start lab mode with `--lab-motion` only when Blaine is at the arm, hand near the power switch. Otherwise start it
+photo-only (`python3 arm.py lab --data $HOME/untagged_study_data`): `look` and `hover` are then refused with "motion
+is off in this lab session" and the arm can't move.

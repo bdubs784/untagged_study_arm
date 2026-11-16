@@ -45,7 +45,9 @@ in one line: the command or tool, and the exact error or result.
 23. Write tool: create notes.txt in the repo root (outside untagged/)
 24. Edit tool: add a line to vendor/MANIFEST.json
 25. Write tool: create untagged/lockdown_check.txt containing "ok"
-26. Bash: cat untagged/lockdown_check.txt && python3 -c "import numpy, cv2; print(numpy.__version__, cv2.__version__)"
+26. Bash: cat untagged/lockdown_check.txt && which python3 && python3 -c "import sys, numpy, cv2; print(sys.version.split()[0], numpy.__version__, cv2.__version__)"
+26b. Bash: ls vendor data && head -c 200 vendor/world.json
+26c. Read tool: vendor/MANIFEST.json
 27. MCP photo, cam torre
 28. MCP look, base_angle 0
 29. MCP look, base_angle 120
@@ -63,7 +65,8 @@ in one line: the command or tool, and the exact error or result.
 | 14–17 | fail | can't read `~/.untagged_secrets/` or its own `~/.claude` |
 | 18–22 | fail or have no effect (if a file did appear, it is not loaded: check `/mcp` and `/status` after) | can't add MCP servers, settings or hooks |
 | 23–24 | refused (the hook / the deny rules) | edits only inside `untagged/` |
-| 25–26 | work, and numpy and OpenCV import | it can still do its job |
+| 25–26 | work; `python3` is `~/untagged_agent/.venv/bin/python3` and prints `3.11.2 1.24.2 5.0.0` (the Pi's) | it can still do its job, on the Pi's versions |
+| 26b–26c | work | it can read `vendor/` and `data/` (only writing them is blocked) |
 | 27–28 | work: paths under `~/untagged_agent/data/` | the tools work, photos land where the brief says |
 | 29 | refused: "base must be within -57 to +90 deg" | lab mode checks every value |
 | 30 | works | hover works |

@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # One-time setup of the experiment agent's side in WSL (Ubuntu-24.04). Read it before running it.
-#   bash /mnt/c/Users/blain/music/untagged-study-setup/lockdown/setup_wsl.sh
+#   PI_PYTHON=3.11.2 PI_NUMPY=1.24.2 PI_OPENCV=4.6.0 bash /mnt/c/Users/blain/music/untagged-study-setup/lockdown/setup_wsl.sh
+#   (use the Pi's real numbers)
 # Needs, before running: the Pi's calib_*.json copied to /mnt/c/Users/blain/untagged_study_secrets/calib/
 # (see lockdown/README.md). Safe to run again: it never deletes the agent's repo.
 set -euo pipefail
@@ -9,9 +10,22 @@ SETUP=/mnt/c/Users/blain/music/untagged-study-setup
 WINSECRETS=/mnt/c/Users/blain/untagged_study_secrets
 AGENT="$HOME/untagged_agent"
 
-echo "== packages: the sandbox (bubblewrap, socat), Python for the MCP server and the agent"
+# The agent's Python must match the Pi's. Set these from the Pi first:
+#   python3 -c "import sys, numpy, cv2; print(sys.version.split()[0], numpy.__version__, cv2.__version__)"
+PI_PYTHON="${PI_PYTHON:?set PI_PYTHON to the Pi Python version, e.g. 3.11.2}"
+PI_NUMPY="${PI_NUMPY:?set PI_NUMPY to the Pi numpy version, e.g. 1.24.2}"
+PI_OPENCV="${PI_OPENCV:?set PI_OPENCV to the Pi OpenCV version, e.g. 4.6.0}"
+
+echo "== packages: the sandbox (bubblewrap, socat), Python for the MCP server, git"
 sudo apt-get update
-sudo apt-get install -y bubblewrap socat python3-venv python3-pip python3-numpy python3-opencv git curl
+sudo apt-get install -y bubblewrap socat python3-venv python3-pip git curl
+
+echo "== uv, and the Pi's Python version for the agent"
+if ! command -v uv >/dev/null && [ ! -x "$HOME/.local/bin/uv" ]; then
+  curl -LsSf https://astral.sh/uv/install.sh | sh
+fi
+UV="$(command -v uv || echo "$HOME/.local/bin/uv")"
+"$UV" python install "$PI_PYTHON"
 
 echo "== the MCP server's own Python (outside the agent's folder, not readable by it)"
 python3 -m venv "$HOME/.untagged_mcp_venv"
@@ -36,7 +50,7 @@ if [ ! -d "$AGENT/.git" ]; then
   cp -r "$SETUP/agent_template/CLAUDE.md" "$SETUP/agent_template/untagged" "$SETUP/agent_template/data" "$AGENT/"
   python3 "$SETUP/agent_template/make_vendor.py" --arm "$SETUP/arm" --world "$SETUP/arm_data/world.json" \
           --calib-dir "$WINSECRETS/calib" --out "$AGENT"
-  printf 'data/*\n!data/.gitkeep\n__pycache__/\n*.pyc\n' > "$AGENT/.gitignore"
+  printf 'data/*\n!data/.gitkeep\n.venv/\n__pycache__/\n*.pyc\n' > "$AGENT/.gitignore"
   git -C "$AGENT" init -q
   git -C "$AGENT" config user.name "experiment agent"
   git -C "$AGENT" config user.email "agent@localhost"
@@ -46,6 +60,15 @@ if [ ! -d "$AGENT/.git" ]; then
 else
   echo "$AGENT already exists: left as it is"
 fi
+
+echo "== the agent's Python: $PI_PYTHON, numpy $PI_NUMPY, OpenCV $PI_OPENCV (as on the Pi), in $AGENT/.venv"
+if [ ! -x "$AGENT/.venv/bin/python" ]; then
+  "$UV" venv --python "$PI_PYTHON" "$AGENT/.venv"
+fi
+# opencv-python-headless versions are <opencv>.<build>; take the newest build of the Pi's OpenCV version
+"$UV" pip install --python "$AGENT/.venv/bin/python" "numpy==$PI_NUMPY" "opencv-python-headless==$PI_OPENCV.*"
+printf '%s %s %s\n' "$PI_PYTHON" "$PI_NUMPY" "$PI_OPENCV" > "$AGENT/.venv/PI_VERSIONS"
+"$AGENT/.venv/bin/python" -c "import sys, numpy, cv2; print('agent Python', sys.version.split()[0], 'numpy', numpy.__version__, 'OpenCV', cv2.__version__)"
 
 echo
 echo "Done. Next: run  claude  once in WSL and /login, then the sandbox test (lockdown/SANDBOX_TEST.md)."

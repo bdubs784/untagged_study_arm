@@ -22,6 +22,7 @@
       "Edit(./.claude/**)",
       "Edit(./.mcp.json)",
       "Edit(./vendor/**)",
+      "Edit(./.venv/**)",
       "Edit(./data/**)"
     ]
   },
@@ -36,7 +37,7 @@
     },
     "filesystem": {
       "denyRead": ["/mnt", "~/"],
-      "allowRead": ["~/untagged_agent"]
+      "allowRead": ["~/untagged_agent", "~/.local/share/uv/python"]
     }
   },
   "enableAllProjectMcpServers": false,

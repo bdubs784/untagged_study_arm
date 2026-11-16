@@ -34,8 +34,16 @@ if [ -f "$US" ] && [ "$(tr -d ' \n\r\t' < "$US")" != "{}" ]; then
   fail "$US must be empty ({}): it could loosen the sandbox"
 fi
 
+# The agent's Python is $AGENT/.venv, matching the Pi (Python, numpy, OpenCV). First on PATH for its shell.
+VENV="$AGENT/.venv"
+[ -x "$VENV/bin/python" ] && [ -f "$VENV/PI_VERSIONS" ] || fail "no $VENV with PI_VERSIONS (setup_wsl.sh)"
+want="$(cat "$VENV/PI_VERSIONS")"
+have="$("$VENV/bin/python" -c "import sys, numpy, cv2; print(sys.version.split()[0], numpy.__version__, cv2.__version__)")"
+[ "$want" = "$have" ] || fail "the agent's Python is '$have', the Pi's is '$want'"
+export VIRTUAL_ENV="$VENV" PATH="$VENV/bin:$PATH"
+
 cd "$AGENT"
-echo "Starting the experiment agent in $AGENT (sandboxed, no network, MCP from $LOCK/mcp.json only)."
+echo "Starting the experiment agent in $AGENT (sandboxed, no network, MCP from $LOCK/mcp.json only; Python $have)."
 exec claude \
   --settings "$LOCK/agent_settings.json" \
   --setting-sources user \
