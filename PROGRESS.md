@@ -49,6 +49,8 @@ Read at the start of every session. Update after every finished piece of work.
 
 - Squares taped (Nov 16): 14, not 20 (more would land on mat tags). Pick order both runs: S01-S14, then S01-S06 again = 20 picks. PROTOCOL.md and pick_log.md updated.
 
+- **Tagged baseline, first pass (Nov 16 16:33-16:44, runs grasp_20261116_163324..164426):** 13 picks on 13 squares, raw squeeze held **8 of 13**. Misses: 163734 (398 mm) and 163959 (202 mm) no plan / out of reach; 163817 (293 mm, +7) refused before the hover (hand turn too close to the block); 164141 (254 mm, -19) and 164241 (244 mm, -34) no camera saw the block at the hover. Squares span 202-398 mm. Proposed: move the two out-of-reach squares to ~320 mm and redo those picks. Runs 162004-162455 are pre-reboot (shoulder slack ~-50 deg): excluded. Videos still to check (lifted, cap stayed on).
+
 ## Done
 
 - Repo skeleton committed (`b876698`): untouched copy of camera_guided_robot_arm at `70235f0` in `arm/`, plus study folders, `PLAN.md`, `CLAUDE.md`.
