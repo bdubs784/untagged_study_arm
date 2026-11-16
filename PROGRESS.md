@@ -45,6 +45,8 @@ Read at the start of every session. Update after every finished piece of work.
 
 - Protocol simplified (Nov 16, Blaine): both runs use the new solid block (cap on for tagged, off for untagged); no cap snap before untagged picks; squares taped once, rough placement is fine. Updated PLAN.md, trials/PROTOCOL.md, trials/pick_log.md. Still to do: one test pick with the cap on the new block (fingers must clear the lip).
 
+- Blue spot squares sheet: `trials/spot_squares_blue.pdf` (same 33 mm, made by `trials/make_spots.py`).
+
 ## Done
 
 - Repo skeleton committed (`b876698`): untouched copy of camera_guided_robot_arm at `70235f0` in `arm/`, plus study folders, `PLAN.md`, `CLAUDE.md`.
