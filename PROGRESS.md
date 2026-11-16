@@ -63,6 +63,9 @@ Read at the start of every session. Update after every finished piece of work.
 - Cap: lid 3 mm, tag flush in a recess, so the tag face is ~3 mm above the block top (provisional). Plain block measures 51 mm (code's `CUBE_MM` 50.8 stays). Still to measure: table to tag face with the cap on (minus 51.0 = the offset), tag size, pocket width (needs >= 37.5 mm). Table in `groundtruth/README.md`.
 - Shoulder temperature: firmware 4.20 reports `/tel` `"st"` (10k NTC on GPIO 35, `null` if unplugged); only `survey --shoulder-temp` reads it. Blaine to read it cold and after work; then lab mode gets a hard stop.
 
+- `trials/tally_grabs.py`: one line per grab (switch set, raw squeeze, lift, RESULT, time, plan time, hover slack) and totals per switch set; tested on the 8/8 runs. `trials/PROTOCOL.md` fixed: baseline is the old tagged block, full flag line, success = raw squeeze + video.
+- Shoulder temp read from the laptop (read-only `/tel`, Blaine OK'd): firmware 4.20, 23.2 °C at rest. Read again after grabs to see it move. ESP32 answers on WiFi, so the arm page issue was the page.
+
 ## Open questions
 
 - The brief says "Put it in `untagged/`" but the loader needs the file named `find_block.py` (copied into `arm/pi/agent_locator/`). Name the file in the brief?

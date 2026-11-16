@@ -8,9 +8,12 @@
 
 ## Tagged baseline (20 picks)
 
-- Plain block with the cap on.
-- Grasp mode, flag off, with `--hunt off`, the blind fallback off, `--no-watch` and `--hand-rel`.
-- Record each pick: spot, held (yes, no, or None counts as no), attempts, video file.
+- Blaine's old tagged block (tag 7). The cap is only for grading and is never on during a pick, and never on the
+  table at the same time as the tagged block (both are id 7).
+- Grasp mode, flag off: `python3 arm.py grasp --grab $G --hunt off --no-blind --no-watch --hand-rel --height-stop`,
+  with `G="--data $HOME/untagged_study_data --grasp-depth 10 --table-margin 15 --hover-clear 0"`.
+- Record each pick: spot, raw squeeze (`squeeze_raw` in the run file: held, empty, or not seen, which counts as no),
+  attempts, video file. `python trials/tally_grabs.py <grasp_runs folder>` lists them.
 
 ## Untagged picks (20 picks)
 
@@ -20,4 +23,6 @@
 
 ## A pick counts as a success only if
 
-The squeeze test says held **and** the video shows the block lifted.
+The raw squeeze (`squeeze_raw`) says held **and** the video shows the block lifted. Not the program's own `RESULT`:
+its lift check can turn "not seen" into held from the tag in the tagged runs but never in the untagged ones, and its
+after-set-down checks miss blocks that drifted when let go.
