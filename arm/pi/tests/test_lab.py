@@ -37,7 +37,7 @@ def test_every_value_is_checked():
     assert lab.handle("/photo", TOKEN)[0] == 400
     assert lab.handle("/photo?cam=torre&cam=gripper", TOKEN)[0] == 400
     assert lab.handle("/photo?cam=torre&base=90", TOKEN)[0] == 400
-    assert lab.handle("/hover?x=1", TOKEN)[0] == 404                    # not built yet
+    assert lab.handle("/move?shoulder=10", TOKEN)[0] == 404             # anything else: no such request
 
 
 def test_it_refuses_after_its_time_and_logs_everything():
@@ -115,3 +115,39 @@ def test_mover_rests_after_its_budget_and_needs_a_temperature(monkeypatch):
     assert "resting" in m.ready()
     m.last_move = time.time() - L.REST_S - 1                             # rested: a fresh budget
     assert m.ready() is None and m.moving_s == 0.0
+
+
+def test_hover_checks_its_values_and_passes_refusals_on():
+    class M(FakeMover):
+        def hover(self, x, y):
+            self.moves.append((x, y))
+            if x > 500:
+                raise ArmError("refused: at that hover the arm is 60 mm above the table")
+            return [50.0, 60.0, 70.0, 42.0, 40.0, 5.0]
+    lab = _lab()
+    assert lab.handle("/hover?x=300&y=0", TOKEN)[0] == 503               # no --lab-motion
+    lab.mover = M()
+    ax = lab.w.axis
+    for bad in ("/hover", "/hover?x=300", "/hover?x=a&y=0", "/hover?x=300&y=0&z=10", "/hover?x=nan&y=0",
+                f"/hover?x={ax[0] + 100}&y={ax[1]}", f"/hover?x={ax[0] + 450}&y={ax[1]}"):
+        assert lab.handle(bad, TOKEN)[0] == 400, bad
+    assert lab.mover.moves == []
+    status, reply = lab.handle(f"/hover?x={ax[0] + 320}&y={ax[1]}", TOKEN)
+    assert status == 200 and reply["hover"][0] == 50.0 and len(reply["photos"]) == len(lab.w.cams)
+    lab.mover = M(why="resting")
+    assert lab.handle(f"/hover?x={ax[0] + 320}&y={ax[1]}", TOKEN)[0] == 409 and lab.mover.moves == []
+
+
+def test_floor_refuses_a_low_move_but_lets_the_arm_rise_from_home():
+    m = object.__new__(L.Mover)
+
+    class Check:                                                          # lowest point = the shoulder value
+        def gaps(self, q, base):
+            return 100.0, float(q[0])
+    m.check = Check()
+    m._floor_ok([70.0, 0, 0], [90.0, 0, 0], (42, 80), 0.0, "up")         # all above 66
+    m._floor_ok([30.0, 0, 0], [90.0, 0, 0], (42, 80), 0.0, "up from home")   # starts low, only rises
+    with pytest.raises(ArmError):
+        m._floor_ok([90.0, 0, 0], [60.0, 0, 0], (42, 80), 0.0, "across")     # ends at 60
+    with pytest.raises(ArmError):
+        m._floor_ok([30.0, 0, 0], [20.0, 0, 0], (42, 80), 0.0, "down from home")

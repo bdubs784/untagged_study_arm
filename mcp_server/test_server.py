@@ -67,3 +67,24 @@ def test_look_saves_every_camera_and_passes_refusals_through():
     assert got["base"] == 10.0 and len(got["photos"]) == n and len(os.listdir(data)) == 2 * n
     assert "error" in look_tool(120.0, url, TOKEN, data)                # out of range
     srv.server_close()
+
+
+def test_hover_saves_every_camera_and_passes_refusals_through():
+    from server import hover_tool
+    url, srv, lab_obj = _lab(requests=2)
+
+    class M:
+        range = (-57.0, 90.0)
+
+        def ready(self):
+            return None
+
+        def hover(self, x, y):
+            return [50.0, 60.0, 70.0, 42.0, 40.0, 5.0]
+    lab_obj.mover = M()
+    data = tempfile.mkdtemp()
+    ax = lab_obj.w.axis
+    got = hover_tool(ax[0] + 320.0, ax[1], url, TOKEN, data)
+    assert len(got["photos"]) == len(lab_obj.w.cams) and len(os.listdir(data)) == 2 * len(lab_obj.w.cams)
+    assert "error" in hover_tool(ax[0] + 50.0, ax[1], url, TOKEN, data)      # too close to the base axis
+    srv.server_close()

@@ -98,6 +98,8 @@ Read at the start of every session. Update after every finished piece of work.
 
 - **Look tool works on the real arm (Nov 15, `try_look.py`): ALL PASSED.** Base 0 / +20 / -20: photos from all 3 cameras, arm at SEARCH_POSE, base count exact, table tags 0.09 / 0.71 / 1.49 deg off the count (worm play; the pose carries the measured offset), slack about -3 / +3 / -1 at the look pose; base 120 refused (400). Next: hover tool.
 
+- Build step 5 (hover tool, built, NOT yet run on the arm). Blaine chose the 66 mm floor: `/hover?x=&y=` plans grasp's own hover for a block at (x, y) turned 0 deg with the study settings (`HOVER_CLEAR_MM` 0, depth 10, table margin 15), refuses unless every part of the arm stays 66 mm above the table at the hover and on the way across (`Mover.hover_checks`), then goes by `go_to_hover`. The look and hover now rise straight to HIGH_POSE (`Mover._up`), never by way of home; only rising from home may start below the floor. Start-up sweep also checks HIGH_POSE and the look pose stay 66 mm up at every base angle. On the Nov 15 table model hovers are allowed about 300-360 mm out (260-280 and 360-375 refused). MCP `hover(x, y)`; `mcp_server/try_hover.py` for the first real test. Tests: arm 116 passed, MCP 4 passed; build `38bea83d24`.
+
 ## Open questions
 
 - The brief says "Put it in `untagged/`" but the loader needs the file named `find_block.py` (copied into `arm/pi/agent_locator/`). Name the file in the brief?

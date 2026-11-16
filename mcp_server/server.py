@@ -6,7 +6,7 @@ saves what comes back into the agent's data folder, and returns file paths and t
     LAB_URL=http://raspberrypi:8095  LAB_TOKEN_FILE=<outside the agent's folder>  AGENT_DATA=<the agent's data/>
     python mcp_server/server.py
 
-Tools so far: photo(cam), look(base_angle). hover comes later. This file is never copied into the agent's repo.
+Tools: photo(cam), look(base_angle), hover(x, y). This file is never copied into the agent's repo.
 """
 import base64
 import json
@@ -71,6 +71,14 @@ def look_tool(base_angle, url, token, data_dir):
     return {"base": reply["base"], "photos": [save_photo(p, data_dir) for p in reply["photos"]]}
 
 
+def hover_tool(x, y, url, token, data_dir):
+    status, reply = call_lab(url, token, "/hover", {"x": f"{float(x):.1f}", "y": f"{float(y):.1f}"},
+                             timeout=LOOK_TIMEOUT_S)
+    if status != 200:
+        return {"error": reply.get("error", f"lab mode said {status}")}
+    return {"x": reply["x"], "y": reply["y"], "photos": [save_photo(p, data_dir) for p in reply["photos"]]}
+
+
 def main():
     from mcp.server.mcpserver import MCPServer
     url, token, data = config()
@@ -86,6 +94,12 @@ def main():
                           "data/ with its pose. Refused while the arm has to rest.")
     def look(base_angle: float) -> dict:
         return look_tool(base_angle, url, token, data)
+
+    @srv.tool(description="Move the hand to the grab's hover above the table spot (x, y) (table frame, mm), then "
+                          "one raw photo from every camera, each saved into data/ with its pose. Refused for spots "
+                          "where the arm would come too low, and while the arm has to rest.")
+    def hover(x: float, y: float) -> dict:
+        return hover_tool(x, y, url, token, data)
 
     srv.run("stdio")
 
