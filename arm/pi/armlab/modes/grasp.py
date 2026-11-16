@@ -1808,7 +1808,11 @@ def mode_grasp(args):
     HOME_SWEEP.update(home=list(zone.home), base=b_start)
     LAST_BLOCK["home_gap"] = min(cube_gap(check, cube, list(q) + list(level), b_start)
                                  for q in arm_path(HIGH_POSE, zone.home))
-    b0 = go_to_hover(zone, check, cube, p, args.speed)
+    try:
+        b0 = go_to_hover(zone, check, cube, p, args.speed)
+    except BaseException as e:                              # a refusal or a stop on the way: still a round on record
+        finish_run(f"stopped before the hover: {e or type(e).__name__}", blk, None, cube)
+        raise
     LAPS.lap("to hover")
     if looking:                                             # the looks moved the base; home is where it started
         b0 = b_look

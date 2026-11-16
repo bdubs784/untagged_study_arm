@@ -90,7 +90,7 @@ Read at the start of every session. Update after every finished piece of work.
 - `replay_grasp.py` before (`b876698`) vs after (HEAD), 52 snaps, `--table-margin 15 --grasp-depth 10 --hover-clear 0`: the two `--out` JSONs are identical (42 of 52 grab in both; 8 no plan, 2 refused crossing to the hover). With `replay_locate.py`, step 1's offline proof is done; the 10 real grabs were the arm half.
 
 - Build step 3 (laptop side): `mcp_server/server.py`, MCP SDK 2.3.0 (`MCPServer`, installed on the laptop Nov 15), tool `photo(cam)` -> lab mode `/photo` with the token -> saves `<time>_<cam>.jpg` + `.json` (find_block pose keys only) into `AGENT_DATA`, returns paths + pose. `mcp_server/test_server.py` passes against a real lab server; a stdio JSON-RPC probe (initialize, tools/list, tools/call) works end to end. **Tested on the real Pi (Nov 15):** torre 1280x960, webcam 1920x1080, gripper 1152x864, ~3 s per photo, poses consistent (arm at home, slack measured), wrong token and unknown camera refused. Token on the laptop at `C:/Users/blain/untagged_study_secrets/lab_token.txt` (outside the repo on purpose), on the Pi at `~/untagged_study_lab_token.txt`. Next: look tool (the first motion through lab mode: Blaine's hand on the switch).
-- Uncommitted, waiting on Blaine's OK: `mode_grasp` records "stopped before the hover: ..." for rounds that stop on the way to the hover (logging only; suite 112 passed).
+- `mode_grasp` records "stopped before the hover: ..." for rounds that stop on the way to the hover (logging only; Blaine OK'd; suite 112 passed; build `86f530eb56`).
 
 ## Open questions
 
