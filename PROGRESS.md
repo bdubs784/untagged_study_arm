@@ -23,7 +23,7 @@ Read at the start of every session. Update after every finished piece of work.
 
 - Nov 16: the plywood had come unclamped and the tower camera read 24-27 px. Blaine moved it until torre was back to ~12-14 px, clamped it, re-zeroed (`basehome --world-only`): base +0.49 deg, table fit 11.8, torre 13.8, webcam 11.8, gripper 17.1. basehome reported tower lean 1.68 deg (model ~0.2); Blaine: it always leans, left as is. All later runs are on this placement.
 
-- **Experiment agent started Nov 16 ~12:20** (WSL, `start_agent.ps1`). First commit `2af4192` "Attempt 1". Data request 1 logged in `logs/help_log.md` (blocks on mat tags 123/128/117 for its own ground truth). Arm rests: Blaine relaxes it when the agent says it's done moving (relax + lab photo-only), `wake` + `--lab-motion` when it needs motion. Holding a pose isn't covered by lab mode's limits.
+- **Experiment agent started Nov 16 ~12:20** (WSL, `start_agent.ps1`). First commit `2af4192` "Attempt 1". Data requests 1-2 logged in `logs/help_log.md`; by ~13:00 its hand camera was ~1.1 mm (worst 1.8) at block height over the tag field, 0.1-0.6 s per 3-camera call on the laptop. Data request 1 (blocks on mat tags 123/128/117 for its own ground truth). Arm rests: Blaine relaxes it when the agent says it's done moving (relax + lab photo-only), `wake` + `--lab-motion` when it needs motion. Holding a pose isn't covered by lab mode's limits.
 
 - Plug-in day: copy only `untagged/find_block.py` and the modules it imports into `arm/pi/agent_locator/` on the Pi, never `untagged/scratch/` (e.g. `scratch/evalgt.py`: the banned-word scan matches "eval" inside words and would refuse the load). Don't tell the agent.
 

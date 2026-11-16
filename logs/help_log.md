@@ -15,4 +15,5 @@ When the agent asks us to move, add, remove or turn blocks (the brief offers thi
 
 | Date and time | Session | What it asked for | What we did | Photos it took after |
 | --- | --- | --- | --- | --- |
+| 2026-11-16 ~13:00 | agent session 1 | Blocks moved: block 1 centred on small tag 474 (parallel), block 2 on tag 129 (parallel), block 3 on tag 106 turned 45 deg; then the arm on for looks and hovers (each block once above, twice ~8 mm off) | Placed as asked by hand (about +-2 mm, +-2 deg), arm woken, lab mode --lab-motion. Tag 106 is at bearing ~-80, outside the base range (-57..+90): its hovers there will be refused | (fill in after) |
 | | | | | |
