@@ -51,6 +51,8 @@ Read at the start of every session. Update after every finished piece of work.
 
 - **Tagged baseline, first pass (Nov 16 16:33-16:44, runs grasp_20261116_163324..164426):** 13 picks on 13 squares, raw squeeze held **8 of 13**. Misses: 163734 (398 mm) and 163959 (202 mm) no plan / out of reach; 163817 (293 mm, +7) refused before the hover (hand turn too close to the block); 164141 (254 mm, -19) and 164241 (244 mm, -34) no camera saw the block at the hover. Squares span 202-398 mm. Mapping (Blaine): S02 skipped (too close), runs 1-13 = S01, S03-S14; out of reach = S06 and S09. In `trials/pick_log.md`. Proposed: move S02, S06 and S09 to ~320 mm and do those picks. Runs 162004-162455 are pre-reboot (shoulder slack ~-50 deg): excluded. Videos still to check (lifted, cap stayed on).
 
+- Tagged first pass complete (Nov 16 ~16:55): S02, S06, S09 moved and picked (S09 moved twice; its 216 mm try isn't counted). **11 of 14 held** (fails S07, S11, S12). S02's official run 165028 crashed on the set-down after the squeeze held (one ESP32 reply missing 'a'); 165225 was a second try on S02, not counted. Next: the 6 repeats S01-S06.
+
 ## Done
 
 - Repo skeleton committed (`b876698`): untouched copy of camera_guided_robot_arm at `70235f0` in `arm/`, plus study folders, `PLAN.md`, `CLAUDE.md`.

@@ -9,14 +9,14 @@ Flags for every pick: `$G --hunt off --no-blind --no-watch --hand-rel --height-s
 | Spot | Run file (grasp_...json) | Raw squeeze | Video shows lifted | Video file | Notes |
 | --- | --- | --- | --- | --- | --- |
 | S01 | grasp_20261116_163324 | held | | |  |
-| S02 | - | - | | | skipped: square too close, to move |
+| S02 | grasp_20261116_165028 | held | | | square moved (277-280 mm, +37). Crashed on the set-down after the squeeze (ESP32 reply missing 'a'). 165225 is a second try on the same square (held), not counted |
 | S03 | grasp_20261116_163423 | held | | |  |
 | S04 | grasp_20261116_163541 | held | | |  |
 | S05 | grasp_20261116_163637 | held | | |  |
-| S06 | grasp_20261116_163734 | - | | | no plan, out of reach (398 mm): square to move, redo |
+| S06 | grasp_20261116_165328 | held | | | square moved (362 mm, +29) |
 | S07 | grasp_20261116_163817 | - | | | stopped before the hover: hand turn too close to the block |
 | S08 | grasp_20261116_163856 | held | | |  |
-| S09 | grasp_20261116_163959 | - | | | no plan, out of reach (202 mm): square to move, redo |
+| S09 | grasp_20261116_165543 | held | | | square moved twice: 165445 at 216 mm (no camera saw it at the hover) was before the second move, not counted; now 348 mm, +37 |
 | S10 | grasp_20261116_164027 | held | | |  |
 | S11 | grasp_20261116_164141 | - | | | no camera saw the block at the hover |
 | S12 | grasp_20261116_164241 | - | | | no camera saw the block at the hover |
