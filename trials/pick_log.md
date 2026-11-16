@@ -1,6 +1,6 @@
 # Pick log
 
-One row per pick. Tagged baseline first (new solid block with the cap on), then untagged (same block, no cap, `--locator untagged`). Same squares, same order. A pick counts only if the raw squeeze says held **and** the video shows the block lifted. `python trials/tally_grabs.py <grasp_runs>` fills in the squeeze from the run files.
+One row per pick. Tagged baseline first (new solid block with the cap on), then untagged (same block, no cap, `--locator untagged`). Same squares, same order: S01-S14, then S01-S06 again. A pick counts only if the raw squeeze says held **and** the video shows the block lifted. `python trials/tally_grabs.py <grasp_runs>` fills in the squeeze from the run files.
 
 Flags for every pick: `$G --hunt off --no-blind --no-watch --hand-rel --height-stop` (plus `--locator untagged` for the untagged run).
 
@@ -22,12 +22,12 @@ Flags for every pick: `$G --hunt off --no-blind --no-watch --hand-rel --height-s
 | S12 | | | | | |
 | S13 | | | | | |
 | S14 | | | | | |
-| S15 | | | | | |
-| S16 | | | | | |
-| S17 | | | | | |
-| S18 | | | | | |
-| S19 | | | | | |
-| S20 | | | | | |
+| S01 (2nd) | | | | | |
+| S02 (2nd) | | | | | |
+| S03 (2nd) | | | | | |
+| S04 (2nd) | | | | | |
+| S05 (2nd) | | | | | |
+| S06 (2nd) | | | | | |
 
 ## Untagged
 
@@ -47,9 +47,9 @@ Flags for every pick: `$G --hunt off --no-blind --no-watch --hand-rel --height-s
 | S12 | | | | | |
 | S13 | | | | | |
 | S14 | | | | | |
-| S15 | | | | | |
-| S16 | | | | | |
-| S17 | | | | | |
-| S18 | | | | | |
-| S19 | | | | | |
-| S20 | | | | | |
+| S01 (2nd) | | | | | |
+| S02 (2nd) | | | | | |
+| S03 (2nd) | | | | | |
+| S04 (2nd) | | | | | |
+| S05 (2nd) | | | | | |
+| S06 (2nd) | | | | | |

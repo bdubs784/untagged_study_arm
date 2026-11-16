@@ -47,6 +47,8 @@ Read at the start of every session. Update after every finished piece of work.
 
 - Blue spot squares sheet: `trials/spot_squares_blue.pdf` (same 33 mm, made by `trials/make_spots.py`).
 
+- Squares taped (Nov 16): 14, not 20 (more would land on mat tags). Pick order both runs: S01-S14, then S01-S06 again = 20 picks. PROTOCOL.md and pick_log.md updated.
+
 ## Done
 
 - Repo skeleton committed (`b876698`): untouched copy of camera_guided_robot_arm at `70235f0` in `arm/`, plus study folders, `PLAN.md`, `CLAUDE.md`.
