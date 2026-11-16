@@ -29,6 +29,8 @@ Read at the start of every session. Update after every finished piece of work.
 
 - Known gap (Blaine noticed Nov 16): the hover tool plans as if the block were turned 0 deg, so the agent only practises the wrist rotate for a 0 deg block at each spot; real grabs turn the hand to the block's estimated turn (up to +-45 deg different). The pose carries the rotate, so its code should cope, but it's untested. Left as is (no tool change mid-run); check in the Nov 19 dry runs at the hover. Say it in the report.
 
+- **Agent reports done (Nov 16 afternoon):** branch `block-finder`, 5 commits (Attempts 1-4 + a guard fix), latest `a7a593a`; `untagged/NOTES.md` has each attempt. Its own tests (blocks on tags, truth +-2 mm): tower worst 4.1 mm / 4.6 deg, hand camera at the hover worst 3.6 mm (mean 1.8), 0.1-0.65 s per 3-camera call on one laptop core. Its own caveats: tower yaw margin tight, Pi speed untested, partly hidden blocks return None, no hand-camera test near the reach edge, hand-camera mask assumes grip 55. Proposed: freeze at `a7a593a`, then the cap answer spots (graded go/no-go), then the 20 tagged picks.
+
 ## Done
 
 - Repo skeleton committed (`b876698`): untouched copy of camera_guided_robot_arm at `70235f0` in `arm/`, plus study folders, `PLAN.md`, `CLAUDE.md`.
