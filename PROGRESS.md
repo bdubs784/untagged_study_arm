@@ -96,6 +96,8 @@ Read at the start of every session. Update after every finished piece of work.
 
 - `mcp_server/try_look.py`: the look tool's first real test from the laptop (Enter before each look at base 0, +20, -20; checks photos from every camera, arm at SEARCH_POSE, base count, table tags; then base 120 must be refused). Photos to `arm_data/look_test/`.
 
+- **Look tool works on the real arm (Nov 15, `try_look.py`): ALL PASSED.** Base 0 / +20 / -20: photos from all 3 cameras, arm at SEARCH_POSE, base count exact, table tags 0.09 / 0.71 / 1.49 deg off the count (worm play; the pose carries the measured offset), slack about -3 / +3 / -1 at the look pose; base 120 refused (400). Next: hover tool.
+
 ## Open questions
 
 - The brief says "Put it in `untagged/`" but the loader needs the file named `find_block.py` (copied into `arm/pi/agent_locator/`). Name the file in the brief?
