@@ -89,6 +89,9 @@ Read at the start of every session. Update after every finished piece of work.
 
 - `replay_grasp.py` before (`b876698`) vs after (HEAD), 52 snaps, `--table-margin 15 --grasp-depth 10 --hover-clear 0`: the two `--out` JSONs are identical (42 of 52 grab in both; 8 no plan, 2 refused crossing to the hover). With `replay_locate.py`, step 1's offline proof is done; the 10 real grabs were the arm half.
 
+- Build step 3 (laptop side): `mcp_server/server.py`, MCP SDK 2.3.0 (`MCPServer`, installed on the laptop Nov 15), tool `photo(cam)` -> lab mode `/photo` with the token -> saves `<time>_<cam>.jpg` + `.json` (find_block pose keys only) into `AGENT_DATA`, returns paths + pose. `mcp_server/test_server.py` passes against a real lab server; a stdio JSON-RPC probe (initialize, tools/list, tools/call) works end to end. Not yet tried against the real Pi.
+- Uncommitted, waiting on Blaine's OK: `mode_grasp` records "stopped before the hover: ..." for rounds that stop on the way to the hover (logging only; suite 112 passed).
+
 ## Open questions
 
 - The brief says "Put it in `untagged/`" but the loader needs the file named `find_block.py` (copied into `arm/pi/agent_locator/`). Name the file in the brief?
