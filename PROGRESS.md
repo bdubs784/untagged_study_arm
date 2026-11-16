@@ -66,6 +66,8 @@ Read at the start of every session. Update after every finished piece of work.
 - `trials/tally_grabs.py`: one line per grab (switch set, raw squeeze, lift, RESULT, time, plan time, hover slack) and totals per switch set; tested on the 8/8 runs. `trials/PROTOCOL.md` fixed: baseline is the old tagged block, full flag line, success = raw squeeze + video.
 - Shoulder temp read from the laptop (read-only `/tel`, Blaine OK'd): firmware 4.20, 23.2 °C at rest. Read again after grabs to see it move. ESP32 answers on WiFi, so the arm page issue was the page.
 
+- Build step 2 (no-motion part): `groundtruth/answer_spot.py` (cap on / off / on at a parked pose, 1 mm + 1° keep rule, answer = tag lowered by `--offset-mm`, pictures + pose + answer in `<data>/answers/`, manifest with md5s only). Arithmetic tests pass; smoke-tested end to end with fake cameras on the laptop. Not yet run on the Pi: needs the measured offset. Hover answers wait for lab mode.
+
 ## Open questions
 
 - The brief says "Put it in `untagged/`" but the loader needs the file named `find_block.py` (copied into `arm/pi/agent_locator/`). Name the file in the brief?
