@@ -58,6 +58,11 @@ Read at the start of every session. Update after every finished piece of work.
 
 - `wake` now switches the base on too (after the servos, only if it was off; `/power?j=5&on=1`, same as the arm page's button). `arm/pi/armlab/modes/relax.py`, tests `arm/pi/tests/test_wake.py`; suite 100 passed; build `81652cad1e`. Needs a redeploy; first run with Blaine's hand on the switch.
 
+- Nov 15 18:17, public-code grab 1 of 5 (no study switches), `grasp_20261115_181730.json`: 367 mm out, squeeze held (raw), lift 54 mm, carried from home; 42 s. Hover look missed, back-off look found it. Shoulder slack at the hover −10.9 steps (~4.3°, top of the old 2.6–4.3° range; GP predicted ~0): watch it over the next grabs. `relax` also needs `--exact-table --table-margin 15`, and the block off the table (relax turns the base at home unchecked). Arm page not updating: WiFi check still owed.
+
+- Cap: lid 3 mm, tag flush in a recess, so the tag face is ~3 mm above the block top (provisional). Plain block measures 51 mm (code's `CUBE_MM` 50.8 stays). Still to measure: table to tag face with the cap on (minus 51.0 = the offset), tag size, pocket width (needs >= 37.5 mm). Table in `groundtruth/README.md`.
+- Shoulder temperature: firmware 4.20 reports `/tel` `"st"` (10k NTC on GPIO 35, `null` if unplugged); only `survey --shoulder-temp` reads it. Blaine to read it cold and after work; then lab mode gets a hard stop.
+
 ## Open questions
 
 - The brief says "Put it in `untagged/`" but the loader needs the file named `find_block.py` (copied into `arm/pi/agent_locator/`). Name the file in the brief?
