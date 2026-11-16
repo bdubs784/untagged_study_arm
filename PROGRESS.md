@@ -87,6 +87,8 @@ Read at the start of every session. Update after every finished piece of work.
 - `replay_locate.py` on Blaine's arm_data: 1987 recorded looks from 404 run files, 3974 locates (2716 found the block): all identical with the flag off.
 - Build step 3 (Pi side): `arm.py lab` (`arm/pi/armlab/modes/lab.py`): holds the arm lock, needs the token from `~/untagged_study_lab_token.txt` (header `X-Lab-Token`), `GET /photo?cam=` only (fresh raw JPEG + the find_block pose, no motion), checks every value, refuses after `--lab-minutes` (60) and exits, logs every request to `<data>/lab_log/<date>.jsonl`. Port 8095. Tests `arm/pi/tests/test_lab.py`; suite 112 passed; build `464b73dcc2`. Laptop MCP side waits on a decision: install the `mcp` SDK on the laptop, or a no-dependency server.
 
+- `replay_grasp.py` before (`b876698`) vs after (HEAD), 52 snaps, `--table-margin 15 --grasp-depth 10 --hover-clear 0`: the two `--out` JSONs are identical (42 of 52 grab in both; 8 no plan, 2 refused crossing to the hover). With `replay_locate.py`, step 1's offline proof is done; the 10 real grabs were the arm half.
+
 ## Open questions
 
 - The brief says "Put it in `untagged/`" but the loader needs the file named `find_block.py` (copied into `arm/pi/agent_locator/`). Name the file in the brief?
