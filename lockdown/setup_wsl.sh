@@ -68,7 +68,9 @@ echo "== the agent's Python: $PI_PYTHON, numpy $PI_NUMPY, OpenCV $PI_OPENCV (as 
 if [ ! -x "$AGENT/.venv/bin/python" ]; then
   "$UV" venv --python "$PI_PYTHON" "$AGENT/.venv"
 fi
-"$UV" pip install --python "$AGENT/.venv/bin/python" "numpy==$PI_NUMPY" "$PI_OPENCV_PIP"
+# As on the Pi: numpy first, then OpenCV without its dependencies (the Pi kept numpy 1.24.2, so it went in --no-deps)
+"$UV" pip install --python "$AGENT/.venv/bin/python" "numpy==$PI_NUMPY"
+"$UV" pip install --python "$AGENT/.venv/bin/python" --no-deps "$PI_OPENCV_PIP"
 USED="$("$AGENT/.venv/bin/python" -c "import sys, numpy, cv2; print(sys.version.split()[0], numpy.__version__, cv2.__version__)")"
 read -r used_py used_np used_cv <<< "$USED"
 case "$used_py" in "$PI_PYTHON".*) ;; *) echo "the venv Python is $used_py, not $PI_PYTHON.x" >&2; exit 1;; esac

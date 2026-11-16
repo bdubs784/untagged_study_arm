@@ -4,6 +4,7 @@ Run the experiment agent's find_block on every answer spot's cap-off pictures. I
 the world model, never the answer.
 
     python scoring/run_agent.py <answers folder> <agent's untagged/ folder> <world.json> --out agent_answers.json
+    python3 run_agent.py ... --code ~/untagged_study_arm      (on the Pi: the study's arm code, the Pi's own cv2)
 
 The agent's folder goes through the same banned-word scan the arm uses before loading it (armlab.modes.grasp.
 load_agent). Writes {spot folder: {"answer": find_block's reply or null, "s": seconds, "error": ... }}.
@@ -31,7 +32,10 @@ def main():
     ap.add_argument("agent")
     ap.add_argument("world")
     ap.add_argument("--out", required=True)
+    ap.add_argument("--code", default=None, help="the arm code's pi/ folder (default: this repo's arm/pi)")
     a = ap.parse_args()
+    if a.code:
+        sys.path.insert(0, os.path.expanduser(a.code))
     import cv2
     from armlab.modes.grasp import load_agent
     from armlab.world import World

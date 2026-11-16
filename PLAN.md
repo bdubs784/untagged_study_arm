@@ -43,7 +43,7 @@ It does not get the grasp program, the planner, any way to grab, or the answers.
 - A lock file so lab mode and `arm.py` never run at once.
 - The experiment agent runs in Claude Code's sandbox with no network, with running outside the sandbox turned off. Its rules live in managed settings outside its folder, and the MCP server code lives outside its folder too. Docker is out because no network would also cut it off from Claude.
 - **Sandbox test before it starts:** from its terminal, curl and a Python request to the ESP32 and the camera server must fail, the MCP tools must work, and a look outside the allowed range must be refused.
-- **Before plugging its code in on the Pi:** run its tests in the sandbox, search the code for http, socket, VideoCapture, subprocess, __import__, importlib, exec and eval, and Blaine reads the file.
+- **Before plugging its code in on the Pi:** run its tests in the sandbox, search the code for http, socket, VideoCapture, subprocess, __import__, importlib, exec and eval, and Blaine reads the file. Then run its `find_block` on the same saved photos in WSL and on the Pi itself (`scoring/run_agent.py`, with `--code ~/untagged_study_arm` on the Pi) and compare with `scoring/compare_answers.py`: every spot within 0.5 mm and 0.5 degrees with the same cameras. The Pi's cv2 may be a mix of two pip packages (opencv-python 5.0.0.93 and opencv-python-headless 4.13.0.92 in one folder), so WSL's matching versions don't prove the Pi behaves the same. Nothing on the Pi gets changed.
 
 ## The flag
 
