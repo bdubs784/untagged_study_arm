@@ -3,13 +3,15 @@
 ## Before any trial
 
 - Same lighting every session, blinds closed, same lamp.
-- 20 trial spots marked on the mat, kept separate from the answer spots and any spot the agent has seen.
+- 20 paper squares (33 mm, `trials/spot_squares.pdf`) taped down once, 300-360 mm out, bearing about -30 to +40,
+  at least 8 cm apart, away from the answer spots and the mat tags the agent practised on. They stay until the
+  untagged picks are done. They sit under the block, so no camera sees them. No pencil marks on the mat. Placing
+  the block roughly on the square is enough.
 - Arm cool, power supply checked, hand near the power switch.
 
 ## Tagged baseline (20 picks)
 
-- Blaine's old tagged block (tag 7). The cap is only for grading and is never on during a pick, and never on the
-  table at the same time as the tagged block (both are id 7).
+- The new solid block with the cap (tag 7) on. No other tag 7 on the table.
 - Grasp mode, flag off: `python3 arm.py grasp --grab $G --hunt off --no-blind --no-watch --hand-rel --height-stop`,
   with `G="--data $HOME/untagged_study_data --grasp-depth 10 --table-margin 15 --hover-clear 0"`.
 - Record each pick: spot, raw squeeze (`squeeze_raw` in the run file: held, empty, or not seen, which counts as no),
@@ -17,9 +19,9 @@
 
 ## Untagged picks (20 picks)
 
-- Before each pick, cap on and take a snap for the answer, then lift the cap straight up without moving the block.
+- The same block, no cap, on the same squares in the same order. No snap: picks are scored on outcome only.
 - Same settings as the baseline plus `--locator untagged`.
-- Record each pick the same way, plus the agent's answer and the cap answer.
+- Record each pick the same way.
 
 ## A pick counts as a success only if
 

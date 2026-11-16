@@ -1,6 +1,6 @@
 # Pick log
 
-One row per pick. Tagged baseline first (old tagged block, cap never on), then untagged (plain block, `--locator untagged`, cap-on snap before each). Same squares, same order. A pick counts only if the raw squeeze says held **and** the video shows the block lifted. `python trials/tally_grabs.py <grasp_runs>` fills in the squeeze from the run files.
+One row per pick. Tagged baseline first (new solid block with the cap on), then untagged (same block, no cap, `--locator untagged`). Same squares, same order. A pick counts only if the raw squeeze says held **and** the video shows the block lifted. `python trials/tally_grabs.py <grasp_runs>` fills in the squeeze from the run files.
 
 Flags for every pick: `$G --hunt off --no-blind --no-watch --hand-rel --height-stop` (plus `--locator untagged` for the untagged run).
 
@@ -31,7 +31,7 @@ Flags for every pick: `$G --hunt off --no-blind --no-watch --hand-rel --height-s
 
 ## Untagged
 
-| Spot | Run file (grasp_...json) | Raw squeeze | Video shows lifted | Video file | Notes (cap snap file) |
+| Spot | Run file (grasp_...json) | Raw squeeze | Video shows lifted | Video file | Notes |
 | --- | --- | --- | --- | --- | --- |
 | S01 | | | | | |
 | S02 | | | | | |

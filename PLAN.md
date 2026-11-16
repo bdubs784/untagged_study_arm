@@ -18,7 +18,7 @@ We compare three things.
 - Subtract the cap's measured thickness (lid plus tag) from the true height.
 - For each answer spot do cap on, cap off, cap on. Keep the spot only if the two cap on readings agree within 1 mm and 1 degree.
 - Answers at the hover only hold at that exact pose, so score hover looks only on answer spots taken at the same joints.
-- The tagged baseline uses Blaine's old tagged block. The cap is only for grading and is never on during a pick.
+- Both runs use the same new solid block (Nov 16 change: the old tagged block is hollow). Tagged picks: the cap is on it. Untagged picks: no cap. With the cap the fingers grip ~4.5 mm higher up the block; a known difference, noted in the report.
 
 ## What the experiment agent gets
 
@@ -79,5 +79,5 @@ One wrapper, `locate_block`, in `modes/grasp.py`, called by `find_cube`, `look_u
 4. **Nov 17 to 18.** The agent works.
 5. **Nov 18, 9 pm. Go or no go.** Go if at least 70% of the answer spots meet the bars. If not, write up the results and run about 5 untagged picks to show how it fails.
 6. **Nov 19.** Plug in with the flag, dry runs at the hover, timing check on the Pi.
-7. **Nov 20 to 21.** 20 untagged picks, with a cap on snap before each for the far camera answer. One fix round if there's time.
+7. **Nov 20 to 21.** 20 untagged picks on the same squares, no cap and no snap (picks are scored on outcome only; look accuracy comes from the answer spots). One fix round if there's time.
 8. **Nov 22 to 25.** Report, written by us, and the video. Due Nov 27.
