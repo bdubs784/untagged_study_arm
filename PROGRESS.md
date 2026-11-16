@@ -68,6 +68,8 @@ Read at the start of every session. Update after every finished piece of work.
 
 - Build step 2 (no-motion part): `groundtruth/answer_spot.py` (cap on / off / on at a parked pose, 1 mm + 1° keep rule, answer = tag lowered by `--offset-mm`, pictures + pose + answer in `<data>/answers/`, manifest with md5s only). Arithmetic tests pass; smoke-tested end to end with fake cameras on the laptop. Not yet run on the Pi: needs the measured offset. Hover answers wait for lab mode.
 
+- Rule 6 lock: `arm/pi/armlab/lock.py` (OS file lock at `~/.untagged_study_arm.lock`; frees itself if the holder dies). `arm.py` takes it for every mode before talking to the ESP32; `answer_spot.py` takes it too; lab mode will. Tests `arm/pi/tests/test_lock.py`; suite 103 passed. Only the study's code checks it: the private `~/arm2` doesn't, so don't run that alongside. Needs a redeploy.
+
 ## Open questions
 
 - The brief says "Put it in `untagged/`" but the loader needs the file named `find_block.py` (copied into `arm/pi/agent_locator/`). Name the file in the brief?

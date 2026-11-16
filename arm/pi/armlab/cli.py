@@ -15,7 +15,7 @@ from .modes.where import mode_where as mode_where_world
 from .modes.track import mode_track
 from .modes.touch import mode_fit_touch, mode_touch
 from .modes.relax import mode_relax, mode_wake
-from . import link
+from . import link, lock
 from .modes.basic import mode_go, mode_home, mode_status
 from .modes.grasp import mode_grasp
 from .modes.show import mode_show
@@ -183,6 +183,10 @@ def main():
     S.exact_table = args.exact_table
     S.base_closed = args.mode in CLOSED_BASE_MODES and not args.open_base
     S.pan_dps = args.dps
+    try:
+        lock.acquire(f"arm.py {args.mode}")                # before anything talks to the ESP32 (armlab/lock.py)
+    except ArmError as e:
+        sys.exit(str(e))
     if link.setup(args.link) == "cable":
         print("(ESP32 over the cable)")
     if args.margin < 20:

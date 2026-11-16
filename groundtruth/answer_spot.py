@@ -21,7 +21,8 @@ Why the height prior is moved: cube.locate holds the tag near "table + CUBE_MM" 
 say otherwise. With the cap the tag sits --block-mm + --offset-mm up, so this script sets that prior for its own
 reads only; the arm's code is not changed. The per-camera height correction (cam_top_bias) still applies.
 
-Don't run it while arm.py runs: both talk to the ESP32 over the same cable.
+It takes the same lock as arm.py and lab mode (armlab/lock.py), so it refuses to start while either runs: they share
+one cable to the ESP32.
 """
 import argparse
 import hashlib
@@ -93,13 +94,18 @@ def main():
     a = ap.parse_args()
 
     sys.path.insert(0, a.code)
-    from armlab import cube, link
+    from armlab import cube, link, lock
+    from armlab.errors import ArmError
     from armlab.hardware import arm_angles
     from armlab.state import S
     from armlab.world import World
     from armlab.modes import grasp as G
     from armlab.modes.where import sightings_now
     S.data_dir = a.data
+    try:
+        lock.acquire("answer_spot.py")                  # same lock as arm.py and lab mode (armlab/lock.py)
+    except ArmError as e:
+        raise SystemExit(str(e))
     print("(ESP32 over the cable)" if link.setup("auto") == "cable" else "(ESP32 over WiFi)")
     w = World(os.path.join(a.data, "world.json"))
     cube.CUBE_MM = a.block_mm + a.offset_mm            # this script's reads only: the tag sits this high with the cap
