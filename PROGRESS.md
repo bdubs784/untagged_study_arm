@@ -84,6 +84,9 @@ Read at the start of every session. Update after every finished piece of work.
 - Squeeze from one finger tag (Blaine: the fingers are geared, so one not moving means neither did). `squeeze_check` still uses both tags' spacing when both are seen both times (unchanged); with only one tag seen both times, `squeeze_one` uses that finger's own movement: held below 0.4 x 2.8 mm, empty only above 0.8 x 2.8 mm (a wrong "empty" opens the hand at the hover), in between still "not seen". Each finger's own movement is logged (`spacing_mm.moved_31/32`) whenever both are seen, to check the one-tag thresholds against the spacing on the arm. Tests `arm/pi/tests/test_squeeze.py`; suite 107 passed; build `cb70bf6abf`. Needs a redeploy.
 - Run 185541 (planned, no outcome): Blaine doesn't know what it printed. Most likely a move check refused on the way to the hover, which happens before the outcome is recorded. For the study, a round that stops there must still be written down as a failed attempt.
 
+- `replay_locate.py` on Blaine's arm_data: 1987 recorded looks from 404 run files, 3974 locates (2716 found the block): all identical with the flag off.
+- Build step 3 (Pi side): `arm.py lab` (`arm/pi/armlab/modes/lab.py`): holds the arm lock, needs the token from `~/untagged_study_lab_token.txt` (header `X-Lab-Token`), `GET /photo?cam=` only (fresh raw JPEG + the find_block pose, no motion), checks every value, refuses after `--lab-minutes` (60) and exits, logs every request to `<data>/lab_log/<date>.jsonl`. Port 8095. Tests `arm/pi/tests/test_lab.py`; suite 112 passed; build `464b73dcc2`. Laptop MCP side waits on a decision: install the `mcp` SDK on the laptop, or a no-dependency server.
+
 ## Open questions
 
 - The brief says "Put it in `untagged/`" but the loader needs the file named `find_block.py` (copied into `arm/pi/agent_locator/`). Name the file in the brief?

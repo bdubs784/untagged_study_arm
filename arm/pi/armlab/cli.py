@@ -13,6 +13,7 @@ from .modes.basehome import mode_basehome
 from .modes.survey import mode_rollsweep, mode_safetyrun, mode_survey
 from .modes.where import mode_where as mode_where_world
 from .modes.track import mode_track
+from .modes.lab import mode_lab
 from .modes.touch import mode_fit_touch, mode_touch
 from .modes.relax import mode_relax, mode_wake
 from . import link, lock
@@ -30,7 +31,7 @@ MODES = {
     "grasp": mode_grasp, "show": mode_show, "basehome": mode_basehome,
     # measuring and calibrating the arm
     "survey": mode_survey, "rollsweep": mode_rollsweep, "safetyrun": mode_safetyrun, "touch": mode_touch,
-    "fit_touch": mode_fit_touch, "track": mode_track,
+    "fit_touch": mode_fit_touch, "track": mode_track, "lab": mode_lab,
 }
 
 
@@ -161,6 +162,9 @@ def main():
     p.add_argument("--loop", action="store_true", help="where: keep updating")
     p.add_argument("--log", action="store_true", help="track: save the estimates to ~/arm_data/track_<time>.jsonl")
     p.add_argument("--minutes", type=float, default=15.0, help="survey: how long to collect (rests not counted)")
+    p.add_argument("--lab-minutes", type=float, default=60.0, help="lab: stop by itself after this many minutes")
+    p.add_argument("--lab-port", type=int, default=8095, help="lab: the port the laptop's MCP server calls")
+    p.add_argument("--lab-token", default=None, help="lab: the token file (default ~/untagged_study_lab_token.txt)")
     p.add_argument("--chunk", type=float, default=10.0, help="survey: minutes of work between rests")
     p.add_argument("--rest-min", type=float, default=4.0, help="survey: minutes to rest limp between chunks")
     p.add_argument("--long-rest-min", type=float, default=10.0, help="survey: the longer limp rest...")
