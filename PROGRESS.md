@@ -53,6 +53,8 @@ Read at the start of every session. Update after every finished piece of work.
 
 - Tagged first pass complete (Nov 16 ~16:55): S02, S06, S09 moved and picked (S09 moved twice; its 216 mm try isn't counted). **11 of 14 held** (fails S07, S11, S12). S02's official run 165028 crashed on the set-down after the squeeze held (one ESP32 reply missing 'a'); 165225 was a second try on S02, not counted. Next: the 6 repeats S01-S06.
 
+- Plan change (Blaine, Nov 16): no repeats; 6 more squares S15-S20 at 300-350 mm instead. 20 squares, one pick each, both runs. If they don't fit, 14 per run.
+
 ## Done
 
 - Repo skeleton committed (`b876698`): untouched copy of camera_guided_robot_arm at `70235f0` in `arm/`, plus study folders, `PLAN.md`, `CLAUDE.md`.
