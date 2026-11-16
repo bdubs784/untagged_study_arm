@@ -89,6 +89,9 @@ def main():
                          "pose (graded at 5 mm)")
     ap.add_argument("--offset-mm", type=float, required=True, help="tag face above the block's top face (calipers)")
     ap.add_argument("--block-mm", type=float, default=51.0, help="the plain block's height (calipers)")
+    ap.add_argument("--truth-cams", default=None,
+                    help="only these cameras' tag readings make the answer, e.g. torre (comma separated). Both tower "
+                         "cameras on one far tag fit ~8-9 px and read the height ~10 mm off")
     ap.add_argument("--looks", type=int, default=LOOKS)
     ap.add_argument("--agree-mm", type=float, default=KEEP_MM)
     ap.add_argument("--agree-deg", type=float, default=KEEP_DEG)
@@ -122,8 +125,10 @@ def main():
         slack = [float(v) for v in dq] if n >= G.SLACK_GP_MIN_TAGS else None
         return q, seen, float(off), float(fit), slack, n
 
+    only = None if not a.truth_cams else set(c.strip() for c in a.truth_cams.split(","))
+
     def read_cap(what):
-        reads, q0 = [], None
+        reads, q0, raw = [], None, []
         for k in range(a.looks):
             G.wait_fresh(time.time())
             q, seen, off, fit, slack, n = pose_now()
@@ -131,6 +136,9 @@ def main():
                 q0 = q
             elif max(abs(q[i] - q0[i]) for i in range(6)) > 0.05:
                 raise SystemExit("The arm moved while reading. Park it and start again.")
+            raw.append({"joints": [float(v) for v in q], "base_offset": off, "slack": slack,
+                        "seen": [[cam, int(t), np.asarray(px, float).round(2).tolist()] for cam, t, px in seen if t == 7]})
+            seen = [s_ for s_ in seen if only is None or s_[0] in only]
             c = cube.locate(w, seen, q[:4], q[5], base_offset=off, grip=q[4],
                             dq=None if slack is None else np.array(slack))
             if c is not None:
@@ -138,6 +146,7 @@ def main():
         if len(reads) < max(2, a.looks // 2 + 1):
             raise SystemExit(f"{what}: tag 7 seen in only {len(reads)} of {a.looks} looks. Is the cap on and in view?")
         r = combine(reads)
+        r["raw"] = raw                                    # every tag-7 sighting, so the answer can be redone later
         print(f"   {what}: x {r['xyz'][0]:.1f}  y {r['xyz'][1]:.1f}  tag {r['above_table_mm']:.1f} mm up  turned "
               f"{r['yaw_deg']:+.1f}  ({', '.join(r['cams'])}, {r['n']} looks, {r['px']:.1f} px"
               + ("" if r["top_corrected"] else ", height NOT corrected per camera") + ")")
@@ -179,7 +188,7 @@ def main():
     kept, side, up, turn = agree(first, second, a.agree_mm, a.agree_deg)
     ans = answer(first, second, a.offset_mm)
     ans.update(spot=a.spot, kind=a.kind, kept=kept, agree={"sideways_mm": side, "height_mm": up, "turn_deg": turn},
-               reads=[first, second], offset_mm=a.offset_mm, block_mm=a.block_mm, out_mm=float(np.hypot(
+               reads=[first, second], truth_cams=sorted(only) if only else "all", offset_mm=a.offset_mm, block_mm=a.block_mm, out_mm=float(np.hypot(
                    ans["xyz"][0] - w.axis[0], ans["xyz"][1] - w.axis[1])))
     json.dump(ans, open(os.path.join(out, "answer.json"), "w"), indent=1)
     print(f"   the two cap-on reads differ by {side:.2f} mm sideways, {up:.2f} mm in height, {turn:.2f} deg -> "
