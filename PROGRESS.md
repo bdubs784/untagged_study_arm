@@ -2,6 +2,18 @@
 
 Read at the start of every session. Update after every finished piece of work.
 
+## Start here (handoff, Nov 16)
+
+- State: build steps 1-7 done. Photo/look/hover tested on the real arm; lockdown + re-test passed; brief final. Next: Blaine copies the brief into `~/untagged_agent` (WSL), checks `/skills`, then starts the real agent via `lockdown/start_agent.ps1`.
+- Blaine runs everything on the arm; give exact copy-paste commands (PowerShell laptop, bash Pi/WSL), wait for pasted output. First run of new motion code: his hand on the switch.
+- Pi: study code in `~/untagged_study_arm` (never `~/arm2`), data copy in `~/untagged_study_data`. `G` (in Pi `~/.bashrc`) = `--data $HOME/untagged_study_data --grasp-depth 10 --table-margin 15 --hover-clear 0`. Study switches: `--hunt off --no-blind --no-watch --hand-rel --height-stop`.
+- Deploy: laptop `git archive --format=zip -o $env:USERPROFILE/Downloads/untagged_study_arm.zip HEAD:arm/pi arm.py armlab tests pytest.ini`, scp, Pi `unzip -o` in `~/untagged_study_arm`, `python3 -m pytest -q tests`, check `stamp()['build']`.
+- `basehome` and `relax` need `--exact-table --table-margin 15` (home is 9 mm on the 40 mm map). Use `basehome --world-only`. Take blocks off the table first (both turn the base unchecked).
+- Lab mode: `python3 arm.py lab --data $HOME/untagged_study_data`; add `--lab-motion` only with Blaine at the arm. Token: Pi `~/untagged_study_lab_token.txt`, laptop `C:/Users/blain/untagged_study_secrets/lab_token.txt`, WSL `~/.untagged_secrets/`.
+- Agent runs in WSL2 (native Windows has no sandbox). Its Python: 3.11.18, numpy 1.24.2, opencv-python 5.0.0.93.
+- Gotchas: Python heredocs with Windows backslash paths break (use the Edit tool); only one tag 7 on the table (cap and old tagged block are both id 7); hover allowed ~300-360 mm out (66 mm floor); scoring = raw squeeze + video.
+- Read-only: `../arm_private` (private repo; `~/arm2` = its `grasp-fixes-1022` @ 53d75c7). Never copy from it without asking.
+
 ## Done
 
 - Repo skeleton committed (`b876698`): untouched copy of camera_guided_robot_arm at `70235f0` in `arm/`, plus study folders, `PLAN.md`, `CLAUDE.md`.
