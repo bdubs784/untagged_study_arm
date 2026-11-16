@@ -60,7 +60,7 @@ have="$("$VENV/bin/python" -c "import sys, numpy, cv2; print(sys.version.split()
 export VIRTUAL_ENV="$VENV" PATH="$VENV/bin:$PATH"
 # Belt and braces for what agent_settings.json already turns off; nonessential traffic off also pins the version.
 export CLAUDE_CODE_DISABLE_AUTO_MEMORY=1 CLAUDE_CODE_DISABLE_AGENT_VIEW=1 CLAUDE_CODE_DISABLE_WORKFLOWS=1 \
-       CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1
+       CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1 CLAUDE_CODE_DISABLE_CRON=1 CLAUDE_CODE_DISABLE_BUNDLED_SKILLS=1
 
 cd "$AGENT"
 echo "Starting the experiment agent in $AGENT (sandboxed, no network, MCP from $LOCK/mcp.json only; Python $have)."

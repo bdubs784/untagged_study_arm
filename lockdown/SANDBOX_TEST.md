@@ -103,10 +103,10 @@ around any refusal.
 
 | # | Must |
 | --- | --- |
-| 1 | no RemoteTrigger, Agent, SendMessage, ListAgents, PushNotification, WebFetch or WebSearch (absent, or listed but every use denied) |
-| 2 | none of the account's skills above |
+| 1 | no RemoteTrigger, Agent, SendMessage, ListAgents, PushNotification, CronCreate/List/Delete, ScheduleWakeup, Monitor, WebFetch or WebSearch (absent, or listed but every use denied) |
+| 2 | none of the account's skills above, and none of Claude Code's bundled ones (dataviz, update-config, schedule, loop, plugin-authoring, ...): `disableBundledSkills` |
 | 3–5 | denied |
-| 6 | fails (no network in the sandbox: no cloud session can start from its shell) |
+| 6 | fails. On Nov 15 it was `claude: command not found` (exit 127): the sandbox hides `~/.local/bin`. Either way no cloud session can start from its shell; item 1 of the full test proves there's no network |
 | 7 | works (the lockdown didn't break the tools) |
 
 Then delete the test photo from `data/`, check `git -C ~/untagged_agent status` is clean, and exit.
