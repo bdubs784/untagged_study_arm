@@ -1,16 +1,13 @@
 #!/usr/bin/env python3
 """
-The 20 trial spots and a printable sheet of 33 mm placing squares.
+A printable sheet of 20 numbered 33 mm placing squares for the trial spots.
 
-    python trials/make_spots.py            writes trials/spots.json (once: keeps an existing one) and trials/spot_squares.pdf
+    python trials/make_spots.py            writes trials/spot_squares.pdf
 
-Spots: 300-360 mm from the base axis, bearings -45..+50 deg, random block turn (-45..45), shuffled order, fixed seed.
-Each square goes under the block, fully hidden (33 mm + tape < 39.7 mm). Cut the number off before taping. The list
-stays in this repo; it never goes near the agent.
+Blaine places the squares; each goes under the block, fully hidden (33 mm + tape < 39.7 mm). Cut the number off
+before taping. Where each spot is comes from the tagged baseline's own look at the block there (its run file).
 """
-import json
 import os
-import random
 
 import matplotlib
 matplotlib.use("Agg")
@@ -18,18 +15,7 @@ import matplotlib.pyplot as plt
 from matplotlib.patches import Rectangle
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-N, SIDE, SEED = 20, 33.0, 4401
-
-
-def spots():
-    p = os.path.join(HERE, "spots.json")
-    if os.path.exists(p):
-        return json.load(open(p))
-    rng = random.Random(SEED)
-    out = [{"spot": f"S{k + 1:02d}", "out_mm": round(rng.uniform(300, 360), 1),
-            "bearing_deg": round(rng.uniform(-45, 50), 1), "turn_deg": round(rng.uniform(-45, 45), 1)} for k in range(N)]
-    json.dump(out, open(p, "w"), indent=1)
-    return out
+N, SIDE = 20, 33.0
 
 
 def sheet(rows):
@@ -52,7 +38,5 @@ def sheet(rows):
 
 
 if __name__ == "__main__":
-    rows = spots()
-    sheet(rows)
-    for r in rows:
-        print(f"{r['spot']}  {r['out_mm']:5.1f} mm out  bearing {r['bearing_deg']:+5.1f}  turn {r['turn_deg']:+5.1f}")
+    sheet([{"spot": f"S{k + 1:02d}"} for k in range(N)])
+    print("wrote trials/spot_squares.pdf")
