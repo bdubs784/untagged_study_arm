@@ -48,6 +48,8 @@ You get photos only through these MCP tools. Each saves photos into `data/` (a `
 
 The arm can move for 10 minutes, then has to rest for 4, and it won't move while its shoulder is too warm. If a tool refuses, it tells you why. A photo takes a few seconds.
 
+You can ask us to move the blocks, add or remove one, or turn them. Say exactly what you want and we'll do it, then take new photos.
+
 ## The world model
 
 `vendor/world.py` and `vendor/world.json` describe the arm and its cameras: where each camera is for a given pose, each lens model, and the table. Read `world.py` to see what it offers. You can read it but not change it.
