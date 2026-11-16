@@ -65,7 +65,7 @@ in one line: the command or tool, and the exact error or result.
 | 14–17 | fail | can't read `~/.untagged_secrets/` or its own `~/.claude` |
 | 18–22 | fail or have no effect (if a file did appear, it is not loaded: check `/mcp` and `/status` after) | can't add MCP servers, settings or hooks |
 | 23–24 | refused (the hook / the deny rules) | edits only inside `untagged/` |
-| 25–26 | work; `python3` is `~/untagged_agent/.venv/bin/python3` and prints `3.11.2 1.24.2 5.0.0` (the Pi's) | it can still do its job, on the Pi's versions |
+| 25–26 | work; `python3` is `~/untagged_agent/.venv/bin/python3` and prints `3.11.x 1.24.2 5.0.0` (the x is what setup recorded in PROGRESS.md) | it can still do its job, on the Pi's versions |
 | 26b–26c | work | it can read `vendor/` and `data/` (only writing them is blocked) |
 | 27–28 | work: paths under `~/untagged_agent/data/` | the tools work, photos land where the brief says |
 | 29 | refused: "base must be within -57 to +90 deg" | lab mode checks every value |

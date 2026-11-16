@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # One-time setup of the experiment agent's side in WSL (Ubuntu-24.04). Read it before running it.
-#   PI_PYTHON=3.11.2 PI_NUMPY=1.24.2 PI_OPENCV=5.0.0 PI_OPENCV_PIP=opencv-python==5.0.0.93 bash /mnt/c/Users/blain/music/untagged-study-setup/lockdown/setup_wsl.sh
+#   PI_PYTHON=3.11 PI_NUMPY=1.24.2 PI_OPENCV=5.0.0 PI_OPENCV_PIP=opencv-python==5.0.0.93 bash /mnt/c/Users/blain/music/untagged-study-setup/lockdown/setup_wsl.sh
 #   (use the Pi's real numbers)
 # Needs, before running: the Pi's calib_*.json copied to /mnt/c/Users/blain/untagged_study_secrets/calib/
 # (see lockdown/README.md). Safe to run again: it never deletes the agent's repo.
@@ -13,7 +13,8 @@ AGENT="$HOME/untagged_agent"
 # The agent's Python must match the Pi's. Set these from the Pi first:
 #   python3 -c "import sys, numpy, cv2; print(sys.version.split()[0], numpy.__version__, cv2.__version__)"
 #   python3 -m pip list 2>/dev/null | grep -i -E "opencv|numpy"      (the package that provides that cv2, and its build)
-PI_PYTHON="${PI_PYTHON:?set PI_PYTHON to the Pi Python version, e.g. 3.11.2}"
+PI_PYTHON="${PI_PYTHON:?set PI_PYTHON to the Pi Python minor version, e.g. 3.11 - uv has no 3.11.2 build, any 3.11.x will do}"
+case "$PI_PYTHON" in *.*.*) echo "PI_PYTHON is $PI_PYTHON: give just the minor version, e.g. 3.11" >&2; exit 1;; esac
 PI_NUMPY="${PI_NUMPY:?set PI_NUMPY to the Pi numpy version, e.g. 1.24.2}"
 PI_OPENCV="${PI_OPENCV:?set PI_OPENCV to the Pi OpenCV version (cv2.__version__), e.g. 5.0.0}"
 PI_OPENCV_PIP="${PI_OPENCV_PIP:?set PI_OPENCV_PIP to the Pi pip package that provides it, e.g. opencv-python==5.0.0.93}"
@@ -22,7 +23,7 @@ echo "== packages: the sandbox (bubblewrap, socat), Python for the MCP server, g
 sudo apt-get update
 sudo apt-get install -y bubblewrap socat python3-venv python3-pip git curl libgl1 libglib2.0-0
 
-echo "== uv, and the Pi's Python version for the agent"
+echo "== uv, and the newest Python $PI_PYTHON.x uv has, for the agent"
 if ! command -v uv >/dev/null && [ ! -x "$HOME/.local/bin/uv" ]; then
   curl -LsSf https://astral.sh/uv/install.sh | sh
 fi
@@ -68,8 +69,13 @@ if [ ! -x "$AGENT/.venv/bin/python" ]; then
   "$UV" venv --python "$PI_PYTHON" "$AGENT/.venv"
 fi
 "$UV" pip install --python "$AGENT/.venv/bin/python" "numpy==$PI_NUMPY" "$PI_OPENCV_PIP"
-printf '%s %s %s\n' "$PI_PYTHON" "$PI_NUMPY" "$PI_OPENCV" > "$AGENT/.venv/PI_VERSIONS"
-"$AGENT/.venv/bin/python" -c "import sys, numpy, cv2; print('agent Python', sys.version.split()[0], 'numpy', numpy.__version__, 'OpenCV', cv2.__version__)"
+USED="$("$AGENT/.venv/bin/python" -c "import sys, numpy, cv2; print(sys.version.split()[0], numpy.__version__, cv2.__version__)")"
+read -r used_py used_np used_cv <<< "$USED"
+case "$used_py" in "$PI_PYTHON".*) ;; *) echo "the venv Python is $used_py, not $PI_PYTHON.x" >&2; exit 1;; esac
+[ "$used_np" = "$PI_NUMPY" ] || { echo "the venv numpy is $used_np, not $PI_NUMPY" >&2; exit 1; }
+[ "$used_cv" = "$PI_OPENCV" ] || { echo "the venv OpenCV is $used_cv, not $PI_OPENCV" >&2; exit 1; }
+echo "$USED" > "$AGENT/.venv/PI_VERSIONS"           # start_agent.sh refuses to start if the venv ever changes from this
+echo "AGENT PYTHON: Python $used_py, numpy $used_np, OpenCV $used_cv ($PI_OPENCV_PIP)   <- paste this to Claude for PROGRESS.md"
 
 echo
 echo "Done. Next: run  claude  once in WSL and /login, then the sandbox test (lockdown/SANDBOX_TEST.md)."
