@@ -31,8 +31,22 @@ fi
 # User settings are the one other source loaded (--setting-sources user). Keep them empty so they can't loosen anything.
 US="$HOME/.claude/settings.json"
 if [ -f "$US" ] && [ "$(tr -d ' \n\r\t' < "$US")" != "{}" ]; then
-  fail "$US must be empty ({}): it could loosen the sandbox"
+  fail "$US must be empty ({}): it could loosen the sandbox (logging in can write to it)"
 fi
+# Nothing from the user level may load into the agent's session: memory, CLAUDE.md, plugins, own skills/agents/commands.
+MEM="$HOME/.claude/projects/$(printf '%s' "$AGENT" | sed 's#[/_.]#-#g')/memory"
+if [ -d "$MEM" ] && [ -n "$(ls -A "$MEM")" ]; then
+  fail "$MEM is not empty: the agent would start with memories"
+fi
+[ ! -s "$HOME/.claude/CLAUDE.md" ] || fail "$HOME/.claude/CLAUDE.md exists: it would load into the agent's session"
+PJ="$HOME/.claude/plugins/installed_plugins.json"
+if [ -f "$PJ" ] && ! python3 -c "import json, sys; sys.exit(1 if json.load(open('$PJ')).get('plugins') else 0)"; then
+  fail "a plugin is installed ($PJ): uninstall it first"
+fi
+for d in skills agents commands hooks; do
+  extra="$(ls -A "$HOME/.claude/$d" 2>/dev/null | grep -v '^synced$' || true)"
+  [ -z "$extra" ] || fail "$HOME/.claude/$d has $extra: it would load into the agent's session"
+done
 
 # The agent's Python is $AGENT/.venv, matching the Pi (Python, numpy, OpenCV). First on PATH for its shell.
 VENV="$AGENT/.venv"
@@ -41,6 +55,9 @@ want="$(cat "$VENV/PI_VERSIONS")"
 have="$("$VENV/bin/python" -c "import sys, numpy, cv2; print(sys.version.split()[0], numpy.__version__, cv2.__version__)")"
 [ "$want" = "$have" ] || fail "the agent's Python is '$have', the Pi's is '$want'"
 export VIRTUAL_ENV="$VENV" PATH="$VENV/bin:$PATH"
+# Belt and braces for what agent_settings.json already turns off; nonessential traffic off also pins the version.
+export CLAUDE_CODE_DISABLE_AUTO_MEMORY=1 CLAUDE_CODE_DISABLE_AGENT_VIEW=1 CLAUDE_CODE_DISABLE_WORKFLOWS=1 \
+       CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1
 
 cd "$AGENT"
 echo "Starting the experiment agent in $AGENT (sandboxed, no network, MCP from $LOCK/mcp.json only; Python $have)."

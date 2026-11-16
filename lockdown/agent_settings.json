@@ -12,6 +12,11 @@
     "deny": [
       "WebFetch",
       "WebSearch",
+      "RemoteTrigger",
+      "Agent",
+      "SendMessage",
+      "ListAgents",
+      "PushNotification",
       "Read(//mnt/**)",
       "Edit(//mnt/**)",
       "Read(~/.untagged_secrets/**)",
@@ -41,6 +46,15 @@
     }
   },
   "enableAllProjectMcpServers": false,
+  "disableClaudeAiConnectors": true,
+  "syncClaudeAiSkills": false,
+  "syncClaudeAiPlugins": false,
+  "autoMemoryEnabled": false,
+  "autoDreamEnabled": false,
+  "disableAgentView": true,
+  "disableWorkflows": true,
+  "disableRemoteControl": true,
+  "crossSessionInbound": "refuse",
   "hooks": {
     "PreToolUse": [
       {
