@@ -29,6 +29,7 @@ The experiment: a separate, fresh Claude Code session (the "experiment agent") g
 7. **Data stays out of git.** Photos and answers live on Google Drive. Commit only manifests.
 8. **Pi limits:** numpy 1.24.2 and the Pi's own OpenCV. No scipy (broken on the Pi), no new packages, no trained models.
 9. **Read `PROGRESS.md` at the start of every session.** Keep it updated after every finished piece of work, and commit often.
+10. **Read `HANDOFF.md` before changing anything in `arm/`.**
 
 ## Build order
 

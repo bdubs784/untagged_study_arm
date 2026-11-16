@@ -25,8 +25,8 @@ Read at the start of every session. Update after every finished piece of work.
 
 ## Next
 
-1. With the arm_data copy: `python arm/tools/replay_locate.py <arm_data>` (must say "all identical"), and `replay_grasp.py --out` on the snaps before (`git stash` or the first commit) and after; the JSON must be identical.
-2. Real tagged grabs with Blaine's hand on the switch: 3 `--grab` with no new flags, compared to old run logs; then 3 with `--hunt off --no-blind --no-watch --hand-rel --height-stop` (the baseline settings).
+1. With the arm_data copy: `python arm/tools/replay_locate.py <arm_data>` (must say "all identical"), and `replay_grasp.py <arm_data> <snaps> --table-margin 15 --grasp-depth 10 --hover-clear 0 --out` before (worktree at `b876698`) and after; the JSON must be identical. Show Blaine before touching the arm.
+2. Real tagged grabs, Blaine runs everything (HANDOFF.md §0, §5): deploy to the study's own Pi folder (not `~/arm2`), pytest there, then `status`, `--dry`, `--confirm N`, `--hover`, and only then `--grab`. All with `--grasp-depth 10 --table-margin 15 --hover-clear 0`: 3 grabs with no new flags (compare to old run logs), then 3 adding `--hunt off --no-blind --no-watch --hand-rel --height-stop`.
 3. Once there is an agent version: time both `find_block` calls at the hover (all cameras with slack, then gripper only for `--hand-rel`) against the 1 s budget, from `agent_calls[].s` in the run file.
 4. Then build step 2: cap and answer-spot script (`groundtruth/`), MCP photo tool, look tool, hover tool, lockdown and sandbox test, agent brief.
 
@@ -39,6 +39,8 @@ Read at the start of every session. Update after every finished piece of work.
 - 12 mm height stop applies to both runs, through `--height-stop` (default off so flag-off behaviour is unchanged).
 - `back_off_look` stays on in both runs, through the wrapper and the gripper rule.
 - With the flag on, `find_block` gets `images` as `{cam: BGR uint8 array}` and `pose` with slack as 5 numbers (`[shoulder, elbow, wrist, rotate, base]`, world.py's `dq`) or None. The MCP photo tool must hand the agent the same pose format.
+
+- `HANDOFF.md` (the arm agent's notes) is in the repo root; read before changing `arm/`. Never copied into the agent's repo. Its §3 notes that `--hunt` has no off, nothing turns off `go_watching`, and the height check only prints are out of date since step 1.
 
 ## Open questions
 
