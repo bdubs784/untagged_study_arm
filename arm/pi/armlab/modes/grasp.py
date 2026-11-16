@@ -139,16 +139,190 @@ def pause(secs, why="wait"):
         time.sleep(secs)
 
 
-def find_cube(w, cams=None, dq=None):
-    """_find_cube, traced."""
+# --locator untagged: the block from an outside find_block(images, pose, world) instead of its tag.
+#   images  {camera: BGR uint8 picture (as cv2.imdecode gives)}, only frames captured after the look began
+#   pose    {"joints": [shoulder, elbow, wrist, rotate], "grip", "base", "base_offset", "slack": None or
+#           [shoulder, elbow, wrist, rotate, base]: the measured real-minus-slider error, as world.py's dq}
+#   world   the World (world.py) in use
+#   returns {"xyz": top-face centre (table mm), "yaw_deg": -45..45, "cams": [cameras that saw it]} or None
+AGENT_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "agent_locator")
+AGENT_BANNED = ("http", "socket", "videocapture", "subprocess", "__import__", "importlib", "exec", "eval")
+AGENT_PX = 2.0                    # what the block filter is told the agent's fit is (cube.CORNER_PX)
+AGENT_PAUSE_S = 30.0              # gripper tag detection is paused at most this long while find_block runs
+AGENT_CALLS = []                  # every find_block call this round, for the run file
+_AGENT = {}
+
+
+def agent_scan(folder=None):
+    """Every banned word in the agent's folder ("file:line: word"), plus any compiled file (which could be imported
+    instead of a source file that was read)."""
+    folder = folder or AGENT_DIR
+    hits = []
+    for root, dirs, files in os.walk(folder):
+        dirs[:] = [d for d in dirs if d != "__pycache__"]
+        for f in sorted(files):
+            p = os.path.join(root, f)
+            if f.endswith((".pyc", ".pyo", ".so", ".pyd")):
+                hits.append(f"{os.path.relpath(p, folder)}: compiled file")
+            if not f.endswith(".py"):
+                continue
+            for n, line in enumerate(open(p, encoding="utf-8", errors="replace"), 1):
+                low = line.lower()
+                hits += [f"{os.path.relpath(p, folder)}:{n}: {b}" for b in AGENT_BANNED if b in low]
+    return hits
+
+
+def load_agent(folder=None):
+    """The agent's find_block, loaded once, after its folder passes agent_scan. ArmError if it can't be used."""
+    folder = folder or AGENT_DIR
+    if _AGENT.get("dir") == folder:
+        return _AGENT["fn"]
+    path = os.path.join(folder, "find_block.py")
+    if not os.path.exists(path):
+        raise ArmError(f"--locator untagged: no {path}")
+    hits = agent_scan(folder)
+    if hits:
+        raise ArmError("--locator untagged refused: the agent's code has " + "; ".join(hits[:10])
+                       + (f" (and {len(hits) - 10} more)" if len(hits) > 10 else ""))
+    import importlib.util
+    if folder not in sys.path:
+        sys.path.insert(0, folder)                       # so find_block.py can import its own helpers
+    spec = importlib.util.spec_from_file_location("agent_find_block", path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    fn = getattr(mod, "find_block", None)
+    if not callable(fn):
+        raise ArmError(f"--locator untagged: {path} has no find_block function")
+    _AGENT.update(dir=folder, fn=fn)
+    return fn
+
+
+def untagged_ready():
+    """--locator untagged: refuse to start unless every switch the study runs it with is on, and the agent's code
+    loads. Checked before anything moves."""
+    if S.locator != "untagged":
+        return
+    need = [f for f, ok in (("--hunt off", S.hunt_wrist == "off"), ("--no-blind", S.no_blind),
+                            ("--no-watch", S.no_watch), ("--hand-rel", getattr(S, "hand_rel", False)),
+                            ("--height-stop", S.height_stop))
+            if not ok]
+    if need:
+        raise ArmError("--locator untagged also needs " + " ".join(need))
+    if S.pause_hover:
+        raise ArmError("--locator untagged cannot be used with --pause-hover")
+    load_agent()
+
+
+def camera_image(cam, after):
+    """One raw picture from this camera captured after `after` (Pi clock), or None: waits for a fresh frame first,
+    then refuses a frame that is still older (never one from while the arm was moving)."""
+    import urllib.request
+    import cv2
+    from ..hardware import http_json
+    wait_fresh(after, cams=(cam,))
+    try:
+        info = http_json(S.cam_url + "/tags", tries=1).get(cam)
+        if not isinstance(info, dict) or not info.get("t_cap", 0.0) > after:
+            return None
+        jpg = urllib.request.urlopen(S.cam_url + f"/raw/{cam}", timeout=3.0).read()
+    except Exception:
+        return None
+    img = cv2.imdecode(np.frombuffer(jpg, np.uint8), cv2.IMREAD_COLOR)
+    return img
+
+
+def _agent_block(w, r, given):
+    """find_block's answer in cube.locate's form, or (None, why) if it breaks the contract."""
+    if r is None:
+        return None, "none"
+    try:
+        xyz = np.asarray(r["xyz"], float).reshape(3)
+        yaw = float(r["yaw_deg"])
+        cams = [str(c) for c in r["cams"]]
+    except Exception as e:
+        return None, f"bad answer: {e}"
+    if not np.all(np.isfinite(xyz)) or not np.isfinite(yaw) or not -45.0 <= yaw <= 45.0:
+        return None, "bad answer: xyz or yaw_deg out of range"
+    if not cams or any(c not in given for c in cams):
+        return None, f"bad answer: cams {cams} not among {sorted(given)}"
+    top = float(xyz[2] - w.table_height(xyz[0], xyz[1]))
+    return {"xyz": xyz, "yaw_deg": yaw, "above_table_mm": top, "px": AGENT_PX,
+            "cams": {c: AGENT_PX for c in cams}, "tops": {}, "top_corrected": False}, "ok"
+
+
+def locate_block(w, seen, a, off, dq, cams=None, hover=False):
+    """The block. --locator tag: cube.locate on the sightings, exactly as before. --locator untagged: the agent's
+    find_block on fresh pictures from `cams` (default every camera in the world), with gripper tag detection paused
+    while it runs at the hover."""
+    if S.locator != "untagged":
+        return locate(w, seen, a[:4], a[5], base_offset=off, grip=a[4], dq=dq)
+    fn = load_agent()
+    after = time.time()
+    images = {}
+    for c in (cams if cams is not None else tuple(w.cams)):
+        img = camera_image(c, after)
+        if img is not None:
+            images[c] = img
+    pose = {"joints": [float(v) for v in a[:4]], "grip": float(a[4]), "base": float(a[5]),
+            "base_offset": float(off), "slack": None if dq is None else [float(v) for v in dq]}
+    row = {"t": round(after, 2), "cams": sorted(images), "hover": bool(hover)}
+    got = None
+    if not images:
+        row["why"] = "no fresh pictures"
+    else:
+        paused = hover and "gripper" in images
+        if paused:
+            _pause_cams(("gripper",), AGENT_PAUSE_S)
+        t0 = time.time()
+        try:
+            with trace.span("compute", "find_block"):
+                r = fn(images, pose, w)
+            got, row["why"] = _agent_block(w, r, images)
+        except Exception as e:
+            row["why"] = f"raised {type(e).__name__}: {e}"
+        finally:
+            row["s"] = round(time.time() - t0, 3)
+            if paused:
+                _pause_cams(())
+        print(f"   find_block ({', '.join(sorted(images))}): {row['s']:.2f} s, {row['why']}")
+    if got is not None:
+        row.update(xyz=[round(float(v), 1) for v in got["xyz"]], yaw_deg=round(got["yaw_deg"], 2),
+                   seen_by=sorted(got["cams"]))
+    AGENT_CALLS.append(row)
+    return got
+
+
+def close_seen(c, seen):
+    """Is this look a close look? The gripper camera itself has to have seen the block: its tag in the gripper
+    picture (--locator tag), or "gripper" in find_block's cams (--locator untagged)."""
+    if S.locator == "untagged":
+        return c is not None and "gripper" in (c.get("cams") or {})
+    return gripper_sees(seen)
+
+
+def height_off(cube):
+    """Why the first look's height can't be right (more than 12 mm from CUBE_MM), or None."""
+    if abs(cube["above_table_mm"] - CUBE_MM) > 12:
+        return (f"the tag is {cube['above_table_mm']:.0f} mm up, not ~{CUBE_MM:.0f}: on the plywood, tipped over, "
+                f"or a misread")
+    return None
+
+
+def watch_in():
+    """--hand-rel goes in watching the block along the face, unless --no-watch."""
+    return getattr(S, "hand_rel", False) and not getattr(S, "no_watch", False)
+
+
+def find_cube(w, cams=None, dq=None, block=True):
+    """_find_cube, traced. block=False: the caller locates the block itself, so --locator untagged skips it here."""
     with trace.span("camera", "look"):
-        return _find_cube(w, cams, dq)
+        return _find_cube(w, cams, dq, block)
 
 
 LAST_LOOK = {}                    # the latest look's base count and the base offset its table tags measured
 
 
-def _find_cube(w, cams=None, dq=None):
+def _find_cube(w, cams=None, dq=None, block=True):
     """(arm_angles, base offset, table fit px, block or None, sightings) from the cameras right now (cams: only
     these). dq: the arm's measured slack, needed for the gripper camera's position."""
     a = arm_angles()
@@ -157,7 +331,9 @@ def _find_cube(w, cams=None, dq=None):
     off, fit = w.fit_base_offset(seen_all, a[:4], a[5])
     LAST_LOOK.update(base=float(a[5]), off=float(off), fit=float(fit), t=time.time())
     seen = seen_all if cams is None else [s for s in seen_all if s[0] in cams]
-    return a, off, fit, locate(w, seen, a[:4], a[5], base_offset=off, grip=a[4], dq=dq), seen_all
+    if not block and S.locator == "untagged":
+        return a, off, fit, None, seen_all
+    return a, off, fit, locate_block(w, seen, a, off, dq, cams=cams), seen_all
 
 
 def _sweep_to(end):
@@ -717,9 +893,11 @@ def hand_rel(w, a, off, seen):
 
     The camera is bolted to the hand, so joint slack moves the camera and the fingers together. Locate the block
     as the sliders believe the arm is, grab with the same sliders, and the error cancels out."""
-    if not getattr(S, "hand_rel", False) or not gripper_sees(seen):
+    if not getattr(S, "hand_rel", False) or (S.locator != "untagged" and not gripper_sees(seen)):
         return None
-    c = locate(w, [s for s in seen if s[0] == "gripper"], a[:4], a[5], base_offset=off, grip=a[4], dq=None)
+    c = locate_block(w, [s for s in seen if s[0] == "gripper"], a, off, None, cams=("gripper",), hover=True)
+    if c is not None and not close_seen(c, seen):
+        c = None
     if c is not None:
         c["close"] = True
     return c
@@ -735,7 +913,7 @@ def gripper_sees(seen):
 def look_up_close(w, cube):
     """At the hover: measure the arm's slack from its tags, then locate the block from every camera with that slack
     taken out. Prints what it saw. Returns (block or None, dq)."""
-    a, off, fit, _, seen = find_cube(w)
+    a, off, fit, _, seen = find_cube(w, block=False)
     pred = None
     try:                                                 # the slack model's prediction, before anything is measured
         from .. import slackgp
@@ -761,12 +939,17 @@ def look_up_close(w, cube):
           f"tags, fit {px:.1f} px): shoulder {dq[0]:+.1f}  elbow "
           f"{dq[1]:+.1f}  wrist {dq[2]:+.1f}  rotate {dq[3]:+.1f}")
     got = {}
-    for name, cams in (("base cameras", BASE_CAMS), ("gripper camera", ("gripper",)), ("all cameras", None)):
-        c = locate(w, [s for s in seen if cams is None or s[0] in cams], a[:4], a[5], base_offset=off, grip=a[4], dq=dq)
+    rows = ((("all cameras", None),) if S.locator == "untagged" else      # untagged: one find_block, every camera
+            (("base cameras", BASE_CAMS), ("gripper camera", ("gripper",)), ("all cameras", None)))
+    for name, cams in rows:
+        c = locate_block(w, [s for s in seen if cams is None or s[0] in cams], a, off, dq, cams=cams, hover=True)
         if c is not None:
             c["close"] = True
         got[name] = c
         print(f"   {name:15s} " + (cube_text(c, w) if c is not None else "does not see the block's tag"))
+    if S.locator == "untagged":                          # a close look only if the gripper camera is in its cams
+        al = got["all cameras"]
+        got.update({"base cameras": None, "gripper camera": al if close_seen(al, seen) else None})
     bc, gc, al = got["base cameras"], got["gripper camera"], got["all cameras"]
     if gc is None and "gripper" in w.cams:                    # where the model expected the tag, to debug misses
         from ..grasp import DEPTH_MM, top_tag
@@ -986,12 +1169,12 @@ def look_from_near(w, check, zone, h, est, dq, margin, need_gripper=False):
     try:
         move_to(look, zone, PICK_SLOW)
         pause(0.8, "look pose settle")
-        a, off, _, _, seen = find_cube(w)
+        a, off, _, _, seen = find_cube(w, block=False)
         dq2, _, _ = slack_now(w, a, off, seen)
-        c = locate(w, seen, a[:4], a[5], base_offset=off, grip=a[4], dq=dq2)
+        c = locate_block(w, seen, a, off, dq2, hover=True)
         if c is not None and need_gripper:
             c["hand_rel"] = hand_rel(w, a, off, seen)
-        if c is not None and need_gripper and not gripper_sees(seen):
+        if c is not None and need_gripper and not close_seen(c, seen):
             print("   from there: only the base cameras see it (" + cube_text(c, w) + "), not the gripper camera")
             c = None
         else:
@@ -1139,7 +1322,7 @@ def look_close(w, check, zone, cube, p, blk, margin):
         near = None
     if near is None:
         near = back_off_look(w, check, zone, p, blk, dq, margin)
-    if near is None:                                     # the model can't say where to look: go and find out
+    if near is None and S.hunt_wrist != "off":           # the model can't say where to look: go and find out
         near = hunt_for_tag(w, check, zone, p, blk, margin, which=S.hunt_wrist)
     if near is None and getattr(S, "pause_hover", False):
         near = by_hand_at_hover(w, check, zone, p, blk)
@@ -1153,11 +1336,14 @@ def look_close(w, check, zone, cube, p, blk, margin):
                   f"one); the grab goes in without the slack taken out")
             return hr, np.zeros_like(np.asarray(dq, float))
         return blk.cube(), dq
-    if blk.sigma_mm() <= BLIND_MAX_MM:
+    if blk.sigma_mm() <= BLIND_MAX_MM and not getattr(S, "no_blind", False):
         print(f"   not seen up close: going on the block filter (+-{blk.sigma_mm():.1f} mm from {blk.looks} looks; the "
               f"open fingers have ~13 mm either side)")
         return blk.cube(), dq
-    print(f"   not seen up close, and the block filter is only +-{blk.sigma_mm():.1f} mm sure (needs {BLIND_MAX_MM:.0f})")
+    if getattr(S, "no_blind", False):
+        print("   not seen up close (--no-blind: not going on the block filter)")
+    else:
+        print(f"   not seen up close, and the block filter is only +-{blk.sigma_mm():.1f} mm sure (needs {BLIND_MAX_MM:.0f})")
     return None, dq
 
 
@@ -1357,7 +1543,8 @@ def finish_run(result, blk=None, near=None, cube=None):
     try:
         d = _json.load(open(path))
         n = dict(blk.notes) if blk is not None and getattr(blk, "notes", None) else {}
-        got = {"result": result, "held": n.get("held"), "squeeze": n.get("squeeze"), "carried": n.get("carried"),
+        got = {"result": result, "held": n.get("held"), "squeeze": n.get("squeeze"),
+               "squeeze_raw": n.get("squeeze_raw"), "carried": n.get("carried"),
                "spacing_mm": {k: (None if v is None else round(float(v), 2)) for k, v in SPACING.items()},
                "lift_mm": n.get("lift_mm"), "lifted": n.get("lifted"),
                "placed_off_mm": n.get("placed_off_mm"), "let_go_off_mm": n.get("let_go_off_mm"),
@@ -1366,6 +1553,8 @@ def finish_run(result, blk=None, near=None, cube=None):
                "times_s": [list(r) for r in LAPS.rows], "total_s": round(time.time() - LAPS.t0, 1),
                "t0": round(LAPS.t0, 3), "trace": trace.dump(),
                "looks_raw": list(LOOKS_RAW), "slack_gp": dict(SLACK_GP) or None}
+        if S.locator != "tag":
+            got.update(locator=S.locator, agent_calls=list(AGENT_CALLS))
         if n.get("carry") is not None:
             got["carried_mm"] = [round(float(v), 1) for v in n["carry"]]
         if near is not None and cube is not None:            # how far the close-up look moved the estimate
@@ -1394,6 +1583,7 @@ def mode_grasp(args):
     if not (args.dry or args.hover or args.grab or args.snap):
         raise ArmError("Say --snap (look and save, no planning), --dry (plan only), --hover (go above the block "
                        "and stop) or --grab (the whole grab).")
+    untagged_ready()                      # --locator untagged: its switches and its code, before anything moves
     S.exact_table = True
     check = load()
     w = check.w
@@ -1436,6 +1626,7 @@ def mode_grasp(args):
             move_to(HIGH_POSE, zone, args.speed)
     LAPS.reset()
     LOOKS_RAW.clear()
+    AGENT_CALLS.clear()
     a, off, fit, cube, _ = find_cube(w)
     if cube is None:                                     # maybe a frame from before the arm stopped: look once more
         wait_fresh(time.time())
@@ -1446,6 +1637,9 @@ def mode_grasp(args):
         print("   (up high and no camera sees the block: going down to home first)")
         go_home(Zone(args.margin), STAY_UP["base"], args.speed)
         a, off, fit, cube, _ = find_cube(w)
+    if cube is None and S.locator == "untagged":
+        raise ArmError("find_block did not find the block from here, and --locator untagged does not search: "
+                       "this round failed.")
     if cube is None:
         if args.dry:
             raise ArmError("No camera sees the block's tag (7). Put it on the mat where the tower camera or the webcam "
@@ -1477,8 +1671,13 @@ def mode_grasp(args):
             cube["xyz"] = np.asarray(cube["xyz"], float) - np.array([d[0] / n * reach_in, d[1] / n * reach_in, 0.0])
             print(f"   grabbing {reach_in:.1f} mm closer to the tower than the block reads (--reach-in)")
     print("Block: " + cube_text(cube, w) + f"\n      (base {off:+.2f} deg from the world's zero, table fit {fit:.1f} px)")
-    if abs(cube["above_table_mm"] - CUBE_MM) > 12:
-        print(f"   (the tag is {cube['above_table_mm']:.0f} mm up, not ~{CUBE_MM:.0f}: on the plywood, tipped over, or a misread)")
+    bad_height = height_off(cube)
+    if bad_height and S.height_stop:
+        if b_home is not None:                           # it searched: back home from the search pose first
+            go_home(zone, b_home, args.speed)
+        raise ArmError(f"Stopped (--height-stop): {bad_height}.")
+    if bad_height:
+        print(f"   ({bad_height})")
 
     def hover_clear_of_block(pp):
         """Reject plans whose hover (crossing with the fingers wide, or turning the hand there) comes within
@@ -2278,9 +2477,9 @@ def let_go_point(w, dq, depth):
 
 def refind(w):
     """The block from every camera at the hover, with the arm's slack measured again (no printing)."""
-    a, off, fit, _, seen = find_cube(w)
+    a, off, fit, _, seen = find_cube(w, block=False)
     dq, _, _ = arm_slack(w, a, off, seen)
-    return locate(w, seen, a[:4], a[5], base_offset=off, grip=a[4], dq=dq)
+    return locate_block(w, seen, a, off, dq, hover=True)
 
 
 BASE_FIX_DEG = 0.5                # if the re-plan wants the base this far from where it is, turn it before going in
@@ -2395,7 +2594,7 @@ def grab_from_hover(w, check, zone, cube, near, dq, p, margin, args, rng=None, b
         set_hand(rot, GRIP_OPEN)
         print("   going in (slowly)...")
         ins = merged_stops(w, check, p2["path"], 0, len(path) - 1, keep_last=MERGE_KEEP_LAST)
-        if getattr(S, "hand_rel", False):
+        if watch_in():
             go_watching([path[k] for k in ins], go, w, check, zone, near, p2, margin, args, rot)
         else:
             go([path[k] for k in ins])
@@ -2422,6 +2621,9 @@ def grab_from_hover(w, check, zone, cube, near, dq, p, margin, args, rng=None, b
         at_hover(path[0])
         LAPS.lap("lift")
         held, closed, expect = squeeze_check(w)
+        if blk is not None:                                  # the squeeze alone, before the lift check can turn
+            blk.notes["squeeze_raw"] = ("held" if held else   #   "not seen" into held from a tag
+                                        "not seen" if held is None else "empty")
         live.update(grip={"held": held, "closed_mm": None if closed is None else float(closed),
                           "empty_mm": None if expect is None else float(expect),
                           "spacing": {k: v for k, v in SPACING.items() if isinstance(v, (int, float))}})

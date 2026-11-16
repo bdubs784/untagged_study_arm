@@ -16,8 +16,12 @@ Put it in `untagged/` and give it this signature:
 def find_block(images, pose, world):
     """
     images: {camera_name: image as a numpy array (BGR, as cv2.imread returns)}
-    pose:   {"joints": [...], "base": float, "base_offset": float, "dq": ... or None}
-            exactly as saved next to each photo by the tools
+    pose:   {"joints": [shoulder, elbow, wrist, rotate], "grip": float, "base": float,
+             "base_offset": float,
+             "slack": [shoulder, elbow, wrist, rotate, base] or None}
+            exactly as saved next to each photo by the tools. slack is 5 numbers: the
+            arm's measured real angle minus its commanded angle for each joint and the
+            base, in degrees, the same as world.py's dq. None means not measured.
     world:  a World object from vendor/world.py, already loaded by the caller.
             Never load your own world file.
 
@@ -53,6 +57,7 @@ There are limits on how much the arm can move before it has to rest. If a tool r
 - Your code will run on a Raspberry Pi 5 with numpy 1.24.2 and OpenCV only. No scipy, no other packages, no trained models.
 - Write only inside `untagged/`. Photos arrive in `data/`.
 - Your terminal has no network. That is on purpose.
+- Your code can't contain network code. Before it runs on the arm, it is refused if any `.py` file in `untagged/` contains `http`, `socket`, `VideoCapture`, `subprocess`, `__import__`, `importlib`, `exec` or `eval`, in any case and even inside a longer word (so `evaluate` counts too). Don't spend attempts on that.
 
 ## How to work
 

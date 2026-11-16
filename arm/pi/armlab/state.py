@@ -16,6 +16,10 @@ class State:
         self.table_margin_mm = None                    # clear space to the table, plywood and base; None = same as the margin
         self.hunt_wrist = "both"                       # grasp: which way hunt_for_tag sweeps the wrist
         self.pause_hover = False                       # grasp: stop at the hover and let the sliders be driven by hand                       # grasp: which way hunt_for_tag sweeps the wrist to find the tag
+        self.locator = "tag"                           # grasp --locator: "tag" (cube.locate) or "untagged" (agent_locator/)
+        self.no_blind = False                          # grasp --no-blind: never go on the block filter without a close look
+        self.no_watch = False                          # grasp --no-watch: no along-the-face corrections on the way in
+        self.height_stop = False                       # grasp --height-stop: stop if the block's top is >12 mm off
         self.slider_range = SLIDER_RANGE_DEFAULT       # shoulder, elbow, wrist limits (the firmware's, after trims)
         self.auto_hi = AUTO_HI_DEFAULT                 # highest value automatic moves use per joint
         self.prof = 0                                  # 1 = firmware 4.7+: clock-timed moves (prof=1)

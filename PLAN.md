@@ -18,7 +18,7 @@ We compare three things.
 - Subtract the cap's measured thickness (lid plus tag) from the true height.
 - For each answer spot do cap on, cap off, cap on. Keep the spot only if the two cap on readings agree within 1 mm and 1 degree.
 - Answers at the hover only hold at that exact pose, so score hover looks only on answer spots taken at the same joints.
-- The tagged baseline uses the plain block with the cap on, so the block is the same in both runs. Check once that the cap's lip doesn't get in the way of the fingers.
+- The tagged baseline uses Blaine's old tagged block. The cap is only for grading and is never on during a pick.
 
 ## What the experiment agent gets
 

@@ -71,9 +71,22 @@ def main():
                    help="grasp: when no camera sees the block at the hover, stop and let you drive the sliders "
                         "until one does, recording the arm and both cameras the whole time "
                         "(~/arm_data/hover_tune/). Ctrl-C to go on. Nothing moves the arm while it is paused")
-    p.add_argument("--hunt", choices=("back", "out", "both"), default="both",
+    p.add_argument("--hunt", choices=("back", "out", "both", "off"), default="both",
                    help="grasp: when no camera sees the block at the hover, sweep the wrist this way looking for "
-                        "it. One clean sweep each way by default; back or out alone isolates the behaviour")
+                        "it. One clean sweep each way by default; back or out alone isolates the behaviour; off "
+                        "never hunts")
+    p.add_argument("--locator", choices=("tag", "untagged"), default="tag",
+                   help="grasp: how the block is found. tag (default): its AprilTag (cube.locate). untagged: the "
+                        "find_block in pi/agent_locator/ (needs --hunt off --no-blind --no-watch --hand-rel "
+                        "--height-stop, and no search: the round fails if home does not see the block)")
+    p.add_argument("--no-blind", action="store_true",
+                   help="grasp: if the gripper camera never sees the block at the hover, stop instead of going on "
+                        "the block filter's estimate")
+    p.add_argument("--no-watch", action="store_true",
+                   help="grasp: with --hand-rel, go straight in without the along-the-face readings and fix")
+    p.add_argument("--height-stop", action="store_true",
+                   help="grasp: stop the round if the first look puts the block's top more than 12 mm from its "
+                        "height (instead of only warning)")
     p.add_argument("--looks", type=int, default=3,
                    help="grasp: look at the block from this many base angles and plan off the average. One look "
                         "is not a measurement: the same webcam once put the same block 19.1 mm apart from two "
@@ -177,6 +190,12 @@ def main():
     S.hunt_wrist = getattr(args, "hunt", "both")
     S.pause_hover = bool(getattr(args, "pause_hover", False))
     S.hand_rel = bool(getattr(args, "hand_rel", False))
+    S.locator = getattr(args, "locator", "tag")
+    S.no_blind = bool(getattr(args, "no_blind", False))
+    S.no_watch = bool(getattr(args, "no_watch", False))
+    S.height_stop = bool(getattr(args, "height_stop", False))
+    if S.locator != "tag" and args.mode != "grasp":
+        sys.exit("--locator untagged is for grasp only.")
     if args.table_margin is not None:
         if not 15 <= args.table_margin <= args.margin:
             sys.exit("--table-margin must be between 15 and the main margin.")
