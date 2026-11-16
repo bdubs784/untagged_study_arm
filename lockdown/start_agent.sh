@@ -25,8 +25,11 @@ command -v socat >/dev/null || fail "socat is not installed (the sandbox needs i
 
 # The agent's own repo must not define servers or settings (they're ignored or write-protected, but say so loudly).
 [ ! -e "$AGENT/.mcp.json" ] || fail "$AGENT/.mcp.json exists: look at it, delete it, then start again"
-if [ -d "$AGENT/.claude" ] && [ -n "$(ls -A "$AGENT/.claude")" ]; then
-  fail "$AGENT/.claude is not empty: look at it, delete it, then start again"
+# Any file there (settings, hooks, skills, agents) could shape the session. Empty folders can't, and Claude Code itself
+# makes one (.claude/.cc-writes, owner-only, seen after the Nov 15 test), so only files count.
+if [ -d "$AGENT/.claude" ]; then
+  files="$(find "$AGENT/.claude" \( -type f -o -type l \) -printf '%P ' 2>/dev/null)"
+  [ -z "$files" ] || fail "$AGENT/.claude has files ($files): look at them, delete them, then start again"
 fi
 # User settings are the one other source loaded (--setting-sources user). Keep them empty so they can't loosen anything.
 US="$HOME/.claude/settings.json"
