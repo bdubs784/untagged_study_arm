@@ -162,6 +162,8 @@ def test_load_search(tmp_path):
 
 def test_search_ready(monkeypatch):
     from armlab.modes import grasp as G
+    monkeypatch.setattr(G, "SEARCH_STRATEGY", None)
+    monkeypatch.setattr(G, "SEARCH_FAIR", False)
     monkeypatch.setattr(S, "locator", "tag")
     with pytest.raises(ArmError, match="untagged"):
         G.search_ready(types.SimpleNamespace(search="original"))
