@@ -1,0 +1,17 @@
+# Everything the study's code uses. On the Pi: Python 3.11, numpy 1.24.2 and the Pi's own OpenCV (no scipy there).
+# find_block (agent_code/) needs only numpy and OpenCV with cv2.aruco (4.7 or newer).
+
+numpy>=1.24
+opencv-python>=4.7        # on the Pi: the system OpenCV; anything with cv2.aruco.ArucoDetector works
+pytest                    # tests
+
+# Raspberry Pi arm code (arm/pi): see arm/requirements.txt for the full list
+numba                     # optional: compiled grasp solver, ~15x faster
+flask                     # camera service
+pyserial                  # link to the ESP32
+
+# Laptop: the agent's MCP server (mcp_server/), installed in its own venv by lockdown/setup_wsl.sh
+mcp==2.3.0
+
+# Laptop: report figures (report/)
+matplotlib
