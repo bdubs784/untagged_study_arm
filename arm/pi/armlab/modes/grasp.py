@@ -573,8 +573,17 @@ def load_search(spec):
         raise ArmError("--search refused: the strategy's code has " + "; ".join(hits[:10])
                        + (f" (and {len(hits) - 10} more)" if len(hits) > 10 else ""))
     import importlib.util
-    if folder not in sys.path:
-        sys.path.insert(0, folder)
+    # A new version of a strategy (lab mode saves each posted version in its own folder) must import its own helper
+    # modules, not ones cached from an earlier version: drop the earlier folders from sys.path and forget any module
+    # this folder defines.
+    for old in _SEARCH_AGENT.get("paths", []):
+        while old in sys.path:
+            sys.path.remove(old)
+    for f in os.listdir(folder):
+        if f.endswith(".py"):
+            sys.modules.pop(f[:-3], None)
+    sys.path.insert(0, folder)
+    _SEARCH_AGENT.setdefault("paths", []).append(folder)
     spec_ = importlib.util.spec_from_file_location("agent_search_strategy", path)
     mod = importlib.util.module_from_spec(spec_)
     spec_.loader.exec_module(mod)

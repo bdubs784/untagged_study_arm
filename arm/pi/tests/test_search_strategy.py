@@ -174,3 +174,13 @@ def test_search_ready(monkeypatch):
     assert G.SEARCH_STRATEGY == "original" and G.SEARCH_FAIR is True and G.search_name() == "original"
     G.search_ready(types.SimpleNamespace(search=None))
     assert G.search_name() == "patch"
+
+
+def test_a_new_version_imports_its_own_helpers(tmp_path):
+    from armlab.modes import grasp as G
+    for v in (1, 2):
+        d = tmp_path / f"v{v}"
+        d.mkdir()
+        (d / "helper.py").write_text(f"VALUE = {v}\n")
+        (d / "search_strategy.py").write_text("import helper\ndef next_look(h, i):\n    return helper.VALUE\n")
+        assert G.load_search(str(d))([], {}) == v
