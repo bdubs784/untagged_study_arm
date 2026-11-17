@@ -53,11 +53,12 @@ Then on the laptop: `lockdown/setup_wsl.sh` once, then `lockdown/start_agent.ps1
 
 **Answer spot** (Pi, arm still): `python3 answer_spot.py --spot A01 --offset-mm 4.5 --block-mm 50.5 --truth-cams torre`
 
-**Replay the accuracy check** (any machine, needs the data bundle):
+**Replay the accuracy check** (any machine, no arm). Download `untagged_replay_bundle.zip` (22.5 MB: the 24 answer spots' plain photos, poses and lid-measured answers, the world model, the agent's code) from this repo's **Releases** page, then unzip it:
 ```
 pip install -r replay/requirements.txt
-python replay/replay.py <untagged_replay_bundle>
+python replay/replay.py untagged_replay_bundle
 ```
+It runs `find_block` on every spot's photos, scores them against the lid's tag (9/10 pass, median 3.9 mm), re-scores under the stricter 1 mm / 1° agreement (7/7), and checks the answers match the ones the Pi gave. `MD5SUMS.txt` in the bundle lets you check nothing changed.
 
 **Figures and the paper:**
 ```
