@@ -28,8 +28,13 @@ FLAGS = ["--locator", "untagged", "--hunt", "off", "--no-blind", "--no-watch", "
 STRATEGIES = ("original", "patch", "agent")
 
 
-def newest(folder, after):
-    files = [f for f in glob.glob(os.path.join(folder, "*.json")) if os.path.getmtime(f) >= after - 1.0]
+def listing(folder):
+    return set(glob.glob(os.path.join(folder, "*.json")))
+
+
+def new_file(folder, before):
+    """The run file this step wrote: one that wasn't there before it ran (None if it wrote none)."""
+    files = listing(folder) - before
     return max(files, key=os.path.getmtime) if files else None
 
 
@@ -48,7 +53,8 @@ def done_keys(path):
                 r = json.loads(line)
             except ValueError:
                 continue
-            keys.add((r["spot"], r["what"]))
+            if r.get("rc") == 0 and (r["what"] != "relocate" or r.get("landed")):
+                keys.add((r["spot"], r["what"]))           # only steps that worked count as done
     return keys
 
 
@@ -93,17 +99,17 @@ def main():
         landed = None
         prev = [json.loads(l) for l in open(res_path)] if os.path.exists(res_path) else []
         for r in prev:
-            if r["spot"] == s["spot"] and r["what"] == "relocate" and r.get("landed"):
+            if r["spot"] == s["spot"] and r["what"] == "relocate" and r.get("landed") and r.get("rc") == 0:
                 landed = r["landed"]
         if a.pause:
             input(f"\nSpot {s['spot']} ({s['r_mm']:.0f} mm, bearing {s['bearing_deg']:+.0f}): Enter to go, Ctrl+C to stop ")
         if landed is None or (s["spot"], "relocate") not in done:
-            t0 = time.time()
+            before = listing(os.path.join(a.data, "relocate_runs"))
             rc = run(base + ["relocate", "--to", f"{s['x']},{s['y']}"] + common, a.dry)
             if a.dry:
                 landed = [s["x"], s["y"], 0.0]
             else:
-                rep_path = newest(os.path.join(a.data, "relocate_runs"), t0)
+                rep_path = new_file(os.path.join(a.data, "relocate_runs"), before)
                 rep = json.load(open(rep_path)) if rep_path else {}
                 landed = rep.get("landed")
                 record({"spot": s["spot"], "what": "relocate", "rc": rc, "file": rep_path, "landed": landed,
@@ -115,11 +121,11 @@ def main():
         for st in order:
             if (s["spot"], st) in done:
                 continue
-            t0 = time.time()
+            before = listing(os.path.join(a.data, "search_runs"))
             rc = run(base + ["searchtest", "--search", names[st], "--label", f"{s['spot']} {st}"] + common, a.dry)
             if a.dry:
                 continue
-            path = newest(os.path.join(a.data, "search_runs"), t0)
+            path = new_file(os.path.join(a.data, "search_runs"), before)
             rec = json.load(open(path)) if path else {}
             ok = None
             if rec.get("found") and rec.get("xyz") and landed:
