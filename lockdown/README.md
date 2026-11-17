@@ -50,3 +50,16 @@ the agent's PATH and refuses to start if its versions aren't the Pi's. The agent
 Start lab mode with `--lab-motion` only when Blaine is at the arm, hand near the power switch. Otherwise start it
 photo-only (`python3 arm.py lab --data $HOME/untagged_study_data`): `look` and `hover` are then refused with "motion
 is off in this lab session" and the arm can't move.
+
+## The search experiment's agent (Nov 17)
+
+A second, fresh agent for `logs/search_experiment_plan.md`, in its own repo (`~/untagged_search_agent`), so it never
+sees the first agent's work:
+
+- `search/agent_settings.json`: the same lockdown, plus the tools `run_search` and `relocate`. It reads only `~/untagged_search_agent`.
+- `search/mcp.json`: the same MCP server with `SEARCH_TOOLS=1`. `AGENT_CODE` (its `untagged/`) is what `run_search(strategy="mine")` posts to lab mode.
+- `search/setup_search_agent.sh`: makes the repo from `agent_template_search/`, with `vendor/` (the world model, plus the frozen `find_block.py`, md5-checked) and its venv (the Pi's versions). Run it after `setup_wsl.sh`.
+- Start it with `start_agent.ps1 -Study search` (`STUDY=search` picks `search/` and the other repo).
+- The Pi side: `arm.py lab --lab-motion --lab-search`. `/search` and `/relocate` make normal grab moves (down to home, beside the block), so start it only with a person at the arm.
+
+Run `SANDBOX_TEST.md` again in a session started with `-Study search` before the real session.

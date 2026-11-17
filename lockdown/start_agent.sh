@@ -5,12 +5,18 @@
 set -euo pipefail
 
 LOCK=/mnt/c/Users/blain/music/untagged-study-setup/lockdown
-AGENT="$HOME/untagged_agent"
 SECRETS="$HOME/.untagged_secrets"
 fail() { echo "NOT STARTED: $*" >&2; exit 1; }
+# STUDY=find (default): the find_block agent, as run Nov 16. STUDY=search: a fresh agent for the search experiment, in
+# its own repo, with its own settings and MCP config (lockdown/search/: run_search and relocate on top of the three).
+case "${STUDY:-find}" in
+  find)   CFG="$LOCK";        AGENT="$HOME/untagged_agent" ;;
+  search) CFG="$LOCK/search"; AGENT="$HOME/untagged_search_agent" ;;
+  *) fail "STUDY must be find or search" ;;
+esac
 
-[ -f "$LOCK/agent_settings.json" ] || fail "no $LOCK/agent_settings.json"
-[ -f "$LOCK/mcp.json" ] || fail "no $LOCK/mcp.json"
+[ -f "$CFG/agent_settings.json" ] || fail "no $CFG/agent_settings.json"
+[ -f "$CFG/mcp.json" ] || fail "no $CFG/mcp.json"
 [ -f "$LOCK/hooks/edit_only_untagged.py" ] || fail "no edit hook"
 command -v claude >/dev/null || fail "Claude Code is not installed in WSL"
 command -v bwrap >/dev/null || fail "bubblewrap is not installed (the sandbox needs it)"
@@ -63,9 +69,9 @@ export CLAUDE_CODE_DISABLE_AUTO_MEMORY=1 CLAUDE_CODE_DISABLE_AGENT_VIEW=1 CLAUDE
        CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1 CLAUDE_CODE_DISABLE_CRON=1 CLAUDE_CODE_DISABLE_BUNDLED_SKILLS=1
 
 cd "$AGENT"
-echo "Starting the experiment agent in $AGENT (sandboxed, no network, MCP from $LOCK/mcp.json only; Python $have)."
+echo "Starting the experiment agent in $AGENT (sandboxed, no network, MCP from $CFG/mcp.json only; Python $have)."
 exec claude \
-  --settings "$LOCK/agent_settings.json" \
+  --settings "$CFG/agent_settings.json" \
   --setting-sources user \
-  --strict-mcp-config --mcp-config "$LOCK/mcp.json" \
+  --strict-mcp-config --mcp-config "$CFG/mcp.json" \
   --permission-mode acceptEdits
