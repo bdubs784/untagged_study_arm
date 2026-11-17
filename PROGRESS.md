@@ -59,6 +59,8 @@ Read at the start of every session. Update after every finished piece of work.
 
 - Pi-vs-WSL compare: skipped for now (Blaine, Nov 16). The go/no-go and the picks all run on the Pi, so it only backs a side claim. Inputs ready (photos + poses, no answers) in `C:/Users/blain/untagged_study_secrets/compare/`; WSL failed to start from Claude Code (E_FAIL, error 74). Next: Blaine reads find_block.py, then the 20 untagged picks.
 
+- Code check of the frozen `find_block.py` (md5 20e86b5b..., 891 lines, on the Pi), done by Claude for Blaine (Nov 16): imports only time, numpy, cv2; no file, network or environment access; no hard-coded block positions (search covers the whole table); uses only what it's handed (photos, pose, world model; tag 7 isn't in the world model, so the cap can't help it). Block size hard-coded from the brief. It looks for the block's cream colour: untagged picks must use the same cream block it practised on. Blaine still writes the method description for the report himself.
+
 ## Done
 
 - Repo skeleton committed (`b876698`): untouched copy of camera_guided_robot_arm at `70235f0` in `arm/`, plus study folders, `PLAN.md`, `CLAUDE.md`.
