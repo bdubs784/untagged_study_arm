@@ -1,0 +1,42 @@
+{
+ "plan": [
+  -21.0,
+  19.0,
+  43.0,
+  53.0,
+  -29.0,
+  23.0,
+  -1.0,
+  55.0
+ ],
+ "n": 1500,
+ "strategies": {
+  "original": {
+   "n": 1500,
+   "found": 0.8106666666666666,
+   "looks_median": 3.0,
+   "secs_mean_found": 7.320065789473685,
+   "secs_p90_found": 14.139999999999999,
+   "secs_mean_searched_found": 12.084709677419356,
+   "searched": 0.6026666666666667
+  },
+  "patch": {
+   "n": 1500,
+   "found": 1.0,
+   "looks_median": 3.0,
+   "secs_mean_found": 14.271282666666666,
+   "secs_p90_found": 39.843999999999994,
+   "secs_mean_searched_found": 22.121951327433624,
+   "searched": 0.6026666666666667
+  },
+  "model-best": {
+   "n": 1500,
+   "found": 1.0,
+   "looks_median": 3.0,
+   "secs_mean_found": 9.564874666666665,
+   "secs_p90_found": 17.08,
+   "secs_mean_searched_found": 14.312646017699112,
+   "searched": 0.6026666666666667
+  }
+ }
+}
