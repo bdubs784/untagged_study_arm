@@ -22,12 +22,12 @@ Flags for every pick: `$G --hunt off --no-blind --no-watch --hand-rel --height-s
 | S12 | grasp_20261116_164241 | - | | | no camera saw the block at the hover |
 | S13 | grasp_20261116_164339 | held | | |  |
 | S14 | grasp_20261116_164426 | held | | |  |
-| S15 | | | | | |
-| S16 | | | | | |
-| S17 | | | | | |
-| S18 | | | | | |
-| S19 | | | | | |
-| S20 | | | | | |
+| S15 | grasp_20261116_170410 | held | | | 360 mm, -8 |
+| S16 | grasp_20261116_170511 | held | | | 290 mm, -8 |
+| S17 | grasp_20261116_170607 | held | | | 286 mm, -21 |
+| S18 | grasp_20261116_170714 | held | | | 314 mm, -24 |
+| S19 | grasp_20261116_170826 | held | | | 278 mm, -45 |
+| S20 | grasp_20261116_170953 | held | | | 284 mm, +49 |
 
 ## Untagged
 

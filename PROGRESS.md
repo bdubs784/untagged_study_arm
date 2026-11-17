@@ -55,6 +55,8 @@ Read at the start of every session. Update after every finished piece of work.
 
 - Plan change (Blaine, Nov 16): no repeats; 6 more squares S15-S20 at 300-350 mm instead. 20 squares, one pick each, both runs. If they don't fit, 14 per run.
 
+- **Tagged baseline done (Nov 16 17:10): 17 of 20 held** (raw squeeze). S15-S20 = runs 170410..170953, all held. Fails: S07 (refused before the hover), S11 and S12 (no camera saw the block at the hover). All in `trials/pick_log.md`; videos still to check. Next: Pi-vs-WSL compare, Blaine reads find_block.py, then the 20 untagged picks on the same squares (no cap).
+
 ## Done
 
 - Repo skeleton committed (`b876698`): untouched copy of camera_guided_robot_arm at `70235f0` in `arm/`, plus study folders, `PLAN.md`, `CLAUDE.md`.
