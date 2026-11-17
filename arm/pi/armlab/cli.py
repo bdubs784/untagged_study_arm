@@ -21,6 +21,7 @@ from .modes.basic import mode_go, mode_home, mode_status
 from .modes.grasp import mode_grasp
 from .modes.show import mode_show
 from .modes.searchtest import mode_searchtest
+from .modes.relocate import mode_relocate
 from .motion import restore_speed
 from .state import S
 
@@ -31,14 +32,14 @@ MODES = {
     # the camera-guided grab and the demo loop
     "grasp": mode_grasp, "show": mode_show, "basehome": mode_basehome,
     # the search experiment (logs/search_experiment_plan.md)
-    "searchtest": mode_searchtest,
+    "searchtest": mode_searchtest, "relocate": mode_relocate,
     # measuring and calibrating the arm
     "survey": mode_survey, "rollsweep": mode_rollsweep, "safetyrun": mode_safetyrun, "touch": mode_touch,
     "fit_touch": mode_fit_touch, "track": mode_track, "lab": mode_lab,
 }
 
 
-CLOSED_BASE_MODES = {"grasp", "show", "searchtest"}   # base moves checked by the cameras (baseloop.py)
+CLOSED_BASE_MODES = {"grasp", "show", "searchtest", "relocate"}   # base moves checked by the cameras (baseloop.py)
 
 
 def main():
@@ -83,6 +84,10 @@ def main():
                    help="grasp: how the block is found. tag (default): its AprilTag (cube.locate). untagged: the "
                         "find_block in pi/agent_locator/ (needs --hunt off --no-blind --no-watch --hand-rel "
                         "--height-stop; when home does not see the block it searches with still looks)")
+    p.add_argument("--to", default=None, help="relocate: the table spot to move the block to, x,y mm")
+    p.add_argument("--to-polar", default=None, help="relocate: the spot as mm-out,bearing-deg instead of x,y")
+    p.add_argument("--within", type=float, default=None, help="relocate: close enough, mm (default 25)")
+    p.add_argument("--rounds-relocate", type=int, default=None, help="relocate: at most this many grabs (default 3)")
     p.add_argument("--start-base", type=float, default=None,
                    help="searchtest: the base angle at home every test starts from (default 0)")
     p.add_argument("--label", default=None, help="searchtest: a note saved in the run file (e.g. the spot's name)")
@@ -214,8 +219,8 @@ def main():
     S.no_blind = bool(getattr(args, "no_blind", False))
     S.no_watch = bool(getattr(args, "no_watch", False))
     S.height_stop = bool(getattr(args, "height_stop", False))
-    if S.locator != "tag" and args.mode not in ("grasp", "searchtest"):
-        sys.exit("--locator untagged is for grasp and searchtest only.")
+    if S.locator != "tag" and args.mode not in ("grasp", "searchtest", "relocate"):
+        sys.exit("--locator untagged is for grasp, searchtest and relocate only.")
     if args.table_margin is not None:
         if not 15 <= args.table_margin <= args.margin:
             sys.exit("--table-margin must be between 15 and the main margin.")

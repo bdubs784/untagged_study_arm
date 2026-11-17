@@ -69,6 +69,7 @@ SQUEEZE_GLIDE_S = 0.25
 SQUEEZE_TO = 120.0                # squeeze check: close from GRIP_CLOSE to this; on the block the fingers stop, so
 SQUEEZE_HELD = 0.4                # they close less than this share of what the model expects for an empty hand
 CARRY_TO_R = None                 # show: carry the block toward this distance from the base axis
+CARRY_TO_XY = None                # relocate: carry the block toward this table spot (x, y mm)
 CARRY_MAX_MM = 70.0               # at most this far per round (it walks there over several rounds)
 RADIAL_STEPS_MM = (50.0, 35.0, 25.0, 18.0, 12.0, 8.0)   # shorter carries to fall back on (see radial_shifts)
 CARRY_MM = 10.0                   # without show: set it down this far from where it was
@@ -2398,6 +2399,67 @@ def straight_pickup_near(xy, yaw):
     return bool(np.any(near & (dyaw <= PICKABLE_TABLE_DEG)))
 
 
+XY_TRIES = 12                     # relocate: set-down spots planned in full before giving up on this round
+
+
+def xy_spots(w, near, target, check=None):
+    """relocate's set-down candidates, most progress first: [(pan deg, xy)]: the target, then points back along the
+    straight line toward the block every PLACE_STEP_MM. Only spots inside the practice area, and (with check) only
+    where a fixed camera can find the block again, as show's spots."""
+    import math
+    ax = w.axis[:2]
+    p0 = np.asarray(near["xyz"][:2], float)
+    t = np.asarray(target, float)[:2]
+    z0 = float(near["xyz"][2]) - w.table_height(*near["xyz"][:2])
+    b0 = math.degrees(math.atan2(p0[1] - ax[1], p0[0] - ax[0]))
+    dist = float(np.linalg.norm(t - p0))
+    n = int(dist // PLACE_STEP_MM) if dist > 1e-6 else 0
+    out = []
+    for k in range(n + 1):
+        xy = t + (p0 - t) * (k * PLACE_STEP_MM / dist) if dist > 1e-6 else t.copy()
+        if not in_practice_area(w, [xy[0], xy[1], 0.0]):
+            continue
+        if check is not None and park_spot(w, check, [xy[0], xy[1], z0 + w.table_height(xy[0], xy[1])],
+                                           first=True) is None:
+            continue
+        pan = (math.degrees(math.atan2(xy[1] - ax[1], xy[0] - ax[0])) - b0 + 180.0) % 360.0 - 180.0
+        out.append((pan, xy))
+    return out
+
+
+def _xy_shift(w, check, near, p2, margin, grasp_margin, rng, dq=None, floor=0.0, tight=False):
+    """relocate's carry: (shift xyz, plan) to the reachable set-down nearest CARRY_TO_XY along the line toward it,
+    or (None, None). The same checks as show's: under the way home, reachable, planned in full, pickable after."""
+    top0 = float(np.asarray(near["xyz"], float)[2])
+    tries = 0
+    for pan, xy in xy_spots(w, near, CARRY_TO_XY, check=check):
+        g = home_clear(check, xy, top0)
+        if g is not None and g < PLACE_HOME_CLEAR_MM:
+            continue
+        if not reachable_at(w, near, p2, xy, pan):
+            continue
+        plan = place_plan(w, check, xy, pan, near, p2, margin, grasp_margin, dq, floor, tight=tight)
+        tries += 1
+        if plan is not None and not pickable_after(w, near, p2, plan):
+            continue
+        if plan is not None:
+            d = np.array(plan["spot"]) - np.asarray(near["xyz"], float)
+            d[2] = 0.0
+            return d, plan
+        if tries >= XY_TRIES:
+            break
+    return None, None
+
+
+def xy_shift(w, check, near, p2, margin, grasp_margin, rng, dq=None, floor=0.0):
+    """_xy_shift with firm set-downs only first, then allowing non-firm ones (see firm())."""
+    for tight in (False, True):
+        got = _xy_shift(w, check, near, p2, margin, grasp_margin, rng, dq, floor, tight)
+        if got[0] is not None:
+            return got
+    return None, None
+
+
 def place_shift(w, check, near, p2, margin, grasp_margin, rng, dq=None, floor=0.0):
     """_place_shift with firm set-downs only first, then allowing non-firm ones (see firm())."""
     for tight in (False, True):
@@ -2646,9 +2708,13 @@ STEP_MM_PATH = 5.0                # spacing of the planned paths (grasp.STEP_MM)
 
 
 def _choose_carry(w, check, near, p2, margin, grasp_margin, rng, dq, floor):
-    """(shift, set-down plan): show's set-down if there is one, else the small nudge, else (None, None)."""
-    d, plan2 = (place_shift(w, check, near, p2, margin, grasp_margin, rng, dq=dq, floor=floor)
-                if CARRY_TO_R is not None else (None, None))
+    """(shift, set-down plan): relocate's or show's set-down if there is one, else the small nudge, else
+    (None, None)."""
+    if CARRY_TO_XY is not None:
+        d, plan2 = xy_shift(w, check, near, p2, margin, grasp_margin, rng, dq=dq, floor=floor)
+    else:
+        d, plan2 = (place_shift(w, check, near, p2, margin, grasp_margin, rng, dq=dq, floor=floor)
+                    if CARRY_TO_R is not None else (None, None))
     if d is None:
         d, plan2 = pick_shift(w, check, near, p2, margin, grasp_margin, rng, dq=dq, floor=floor)
     return d, plan2
