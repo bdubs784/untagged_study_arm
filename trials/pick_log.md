@@ -44,8 +44,8 @@ Flags for every pick: `$G --hunt off --no-blind --no-watch --hand-rel --height-s
 | S09 | grasp_20261116_173406 | held | yes (Blaine, Nov 16) | |  |
 | S10 | grasp_20261116_173518 | held | yes (Blaine, Nov 16) | |  |
 | S11 | grasp_20261116_173657 | held | yes (Blaine, Nov 16) | |  |
-| S12 | grasp_20261116_175955 (redo) | empty | | | as run: search found nothing (harness gap). Redo after the search fix: found at base +51, 245 mm; went in, squeeze empty -> fail |
-| S13 | grasp_20261116_180153 (redo) | held | | | as run: search found nothing (harness gap). Redo after the search fix: found at base +63, 278 mm; held |
+| S12 | grasp_20261116_175955 (redo) | empty | no (Blaine, Nov 16) | | as run: search found nothing (harness gap). Redo after the search fix: found at base +51, 245 mm; went in, squeeze empty -> fail |
+| S13 | grasp_20261116_180153 (redo) | held | yes (Blaine, Nov 16) | | as run: search found nothing (harness gap). Redo after the search fix: found at base +63, 278 mm; held |
 | S14 | grasp_20261116_173955 | held | yes (Blaine, Nov 16) | |  |
 | S15 | grasp_20261116_174058 | held | yes (Blaine, Nov 16) | |  |
 | S16 | grasp_20261116_174227 | held | yes (Blaine, Nov 16) | |  |

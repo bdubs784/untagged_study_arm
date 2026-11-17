@@ -67,7 +67,7 @@ Read at the start of every session. Update after every finished piece of work.
 
 - Untagged search gap fixed: still looks every 6 deg over the base range in place of the sweep (`UNTAGGED_STEP_DEG`), 117 tests pass. Deployed to the Pi. Next: one redo each of S12 and S13.
 
-- **S12/S13 redos (Nov 16 18:00):** both found by the new still-look search (bases +51, +63). S12 went in and the squeeze said empty (fail; tagged S12 also failed). S13 held. **Final: tagged 17/20; untagged 17/20 as run, 18/20 after the search fix.** S13 video still to confirm.
+- **S12/S13 redos (Nov 16 18:00):** both found by the new still-look search (bases +51, +63). S12 went in and the squeeze said empty (fail; tagged S12 also failed). S13 held. **Final: tagged 17/20; untagged 17/20 as run, 18/20 after the search fix.** Videos (Blaine): S13 lifted, S12 didn't. All picks verified. Next: Drive backup (Pi data + videos), report figures.
 
 ## Done
 
