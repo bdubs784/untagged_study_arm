@@ -73,6 +73,8 @@ Read at the start of every session. Update after every finished piece of work.
 
 - help_log fixed from the transcript: data request 1 (tags 123/128/117, 19:38 UTC; then 4 looks, 15 hovers) moved from the help table to data requests; request 2 (474/129/106, 20:03 UTC; 4 looks, 9 hovers) completed; the block-colour question ("same cream blocks") added as help level 1. Brief updated.
 
+- Review follow-ups (Nov 16): token scan clean (lab token in no repo file, git history, transcript or Pi data copy). `score.py --agree MM DEG`: original 1 mm/1 deg limits -> 7 of 7 pass, median 3.5 mm. Height error is the answer key's (lid reads the block top at 52.3-53.7 mm, real block 50.5; find_block always gives 50.8). Stats: Wilson 17/20 64-95%, 18/20 70-97%, 9/10 60-98%; exact McNemar p = 1.0 as run (S11 vs S13) and after the fix (S11). All added to `logs/project_brief.md`. Blaine's to-do from the review: topic approval (Groups sheet + Discord), pick a venue/template, Drive backup. Next candidate: offline replay package for graders.
+
 ## Done
 
 - Repo skeleton committed (`b876698`): untouched copy of camera_guided_robot_arm at `70235f0` in `arm/`, plus study folders, `PLAN.md`, `CLAUDE.md`.

@@ -86,6 +86,17 @@ A spot is kept only if the two lid-on reads agree.
 - The one fail (A04) was on the turn: 5.7° against a 5° bar, with a 3.0 mm position error.
 - The planned check that WSL and the Pi give identical answers was skipped. Every scored number came from the Pi itself.
 
+**Checks added after review (Nov 16):**
+- **Under the original 1 mm / 1° agreement limits:** 7 spots qualify, and all 7 pass (median 3.5 mm). A04, the one fail, drops out under those limits.
+- **The height error comes from the answer key, not from `find_block`.** `find_block` puts the block's top 50.8 mm above the table on every spot (the brief's block height). Measured from the lid, the key puts the top 52.3–53.7 mm up, but the real block is 50.5 mm tall (calipers). So the key reads 1.8–3.2 mm high, and the "1.5–2.9 mm low" height errors are mostly that bias. The lid's tag reads a few mm high from the tower camera, as the tag on the old block did.
+
+**Statistics (computed Nov 16):**
+- 95% Wilson intervals: 17/20 is 64–95%; 18/20 is 70–97%; 9/10 is 60–98%.
+- Paired exact McNemar test on the 20 squares:
+  - As run, the runs disagree on two squares: S11 (only untagged held) and S13 (only tagged held). p = 1.0.
+  - After the fix, they disagree only on S11. p = 1.0.
+- This is parity, with no detectable difference. 17/20 is the headline; 18/20 is a secondary, post-hoc number.
+
 ## 6. Live pick trials
 
 - **Spots:** 20 paper squares (33 mm, taped once, hidden under the block, so no camera sees them). They span about 245–362 mm from the base axis, at bearings −45° to +49°.

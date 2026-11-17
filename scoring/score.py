@@ -38,7 +38,7 @@ def grade(truth, got, kind):
             "turn_deg": turn}
 
 
-def score(answers_dir, agent, offset_mm=None):
+def score(answers_dir, agent, offset_mm=None, agree=None):
     man = [m for m in json.load(open(os.path.join(answers_dir, "manifest.json"))) if m.get("kept")]
     rows = []
     for m in man:
@@ -47,6 +47,12 @@ def score(answers_dir, agent, offset_mm=None):
         if px > MAX_TRUTH_PX:
             print(f"{m['spot']} ({m['folder']}): skipped, its tag fit {px:.1f} px is over {MAX_TRUTH_PX:g}")
             continue
+        if agree is not None:                      # stricter than the limits the spot was kept with
+            ag = truth.get("agree", {})
+            if not (ag.get("sideways_mm", 1e9) <= agree[0] and ag.get("height_mm", 1e9) <= agree[0]
+                    and ag.get("turn_deg", 1e9) <= agree[1]):
+                print(f"{m['spot']} ({m['folder']}): skipped, its two lid-on reads differ more than {agree[0]:g} mm / {agree[1]:g} deg")
+                continue
         if offset_mm is not None:                  # a better-measured cap offset than the one the spot was taken with
             truth = dict(truth, xyz=list(truth["xyz"][:2]) + [truth["xyz"][2] + truth.get("offset_mm", 0.0) - offset_mm])
         kind = truth.get("kind", m.get("kind", "far"))
@@ -63,8 +69,10 @@ def main():
     ap.add_argument("agent_answers")
     ap.add_argument("--offset-mm", type=float, default=None,
                     help="the cap's tag face above the block's top, if measured better than when the spots were taken")
+    ap.add_argument("--agree", type=float, nargs=2, metavar=("MM", "DEG"), default=None,
+                    help="count only spots whose two lid-on reads agree this closely (e.g. 1 1, the original limits)")
     a = ap.parse_args()
-    rows = score(a.answers, json.load(open(a.agent_answers)), a.offset_mm)
+    rows = score(a.answers, json.load(open(a.agent_answers)), a.offset_mm, a.agree)
     for r in rows:
         if r["err_mm"] is None:
             what = "no answer" + (f" ({r['error']})" if r.get("error") else "")
