@@ -67,6 +67,8 @@ export VIRTUAL_ENV="$VENV" PATH="$VENV/bin:$PATH"
 # Belt and braces for what agent_settings.json already turns off; nonessential traffic off also pins the version.
 export CLAUDE_CODE_DISABLE_AUTO_MEMORY=1 CLAUDE_CODE_DISABLE_AGENT_VIEW=1 CLAUDE_CODE_DISABLE_WORKFLOWS=1 \
        CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1 CLAUDE_CODE_DISABLE_CRON=1 CLAUDE_CODE_DISABLE_BUNDLED_SKILLS=1
+# The search study's tools can run for minutes (a relocate is up to three whole grabs): give MCP calls 15 min.
+[ "${STUDY:-find}" != search ] || export MCP_TOOL_TIMEOUT=900000
 
 cd "$AGENT"
 echo "Starting the experiment agent in $AGENT (sandboxed, no network, MCP from $CFG/mcp.json only; Python $have)."
