@@ -1,0 +1,298 @@
+{
+ "original": {
+  "plan": [
+   -29.0,
+   17.0,
+   23.0,
+   70.0,
+   76.0
+  ],
+  "n_looks": 7,
+  "coverage": 0.8062586286240221,
+  "median_looks": 3.0
+ },
+ "patch": {
+  "plan": [
+   -29.0,
+   17.0,
+   23.0,
+   70.0,
+   76.0,
+   81.0,
+   87.0,
+   63.0,
+   57.0,
+   51.0,
+   45.0,
+   39.0,
+   33.0,
+   27.0,
+   21.0,
+   15.0,
+   9.0,
+   3.0,
+   -3.0,
+   -9.0,
+   -15.0,
+   -21.0,
+   -27.0,
+   -33.0,
+   -39.0,
+   -45.0,
+   -51.0,
+   -57.0
+  ],
+  "n_looks": 30,
+  "coverage": 1.0,
+  "median_looks": 3.0
+ },
+ "rule": {
+  "edge_px": {
+   "torre": 10.0,
+   "webcam": 100.0
+  },
+  "arm_clear_mm": 32.0
+ },
+ "calibration": [
+  {
+   "run": "20261116_172320",
+   "base": -29.0,
+   "found": true,
+   "predicted": true
+  },
+  {
+   "run": "20261116_172445",
+   "base": -29.0,
+   "found": true,
+   "predicted": true
+  },
+  {
+   "run": "20261116_172617",
+   "base": -29.0,
+   "found": true,
+   "predicted": true
+  },
+  {
+   "run": "20261116_173306",
+   "base": -29.0,
+   "found": false,
+   "predicted": false
+  },
+  {
+   "run": "20261116_173306",
+   "base": 17.0,
+   "found": true,
+   "predicted": true
+  },
+  {
+   "run": "20261116_173518",
+   "base": -29.0,
+   "found": true,
+   "predicted": true
+  },
+  {
+   "run": "20261116_173657",
+   "base": -29.0,
+   "found": false,
+   "predicted": false
+  },
+  {
+   "run": "20261116_173657",
+   "base": 17.0,
+   "found": false,
+   "predicted": false
+  },
+  {
+   "run": "20261116_173657",
+   "base": 23.0,
+   "found": true,
+   "predicted": true
+  },
+  {
+   "run": "20261116_174227",
+   "base": -29.0,
+   "found": false,
+   "predicted": false
+  },
+  {
+   "run": "20261116_174227",
+   "base": 17.0,
+   "found": true,
+   "predicted": true
+  },
+  {
+   "run": "20261116_174336",
+   "base": -29.0,
+   "found": false,
+   "predicted": false
+  },
+  {
+   "run": "20261116_174336",
+   "base": 17.0,
+   "found": false,
+   "predicted": false
+  },
+  {
+   "run": "20261116_174336",
+   "base": 23.0,
+   "found": true,
+   "predicted": true
+  },
+  {
+   "run": "20261116_174454",
+   "base": -29.0,
+   "found": false,
+   "predicted": false
+  },
+  {
+   "run": "20261116_174454",
+   "base": 17.0,
+   "found": false,
+   "predicted": false
+  },
+  {
+   "run": "20261116_174454",
+   "base": 23.0,
+   "found": true,
+   "predicted": true
+  },
+  {
+   "run": "20261116_174611",
+   "base": -29.0,
+   "found": false,
+   "predicted": false
+  },
+  {
+   "run": "20261116_174611",
+   "base": 17.0,
+   "found": false,
+   "predicted": false
+  },
+  {
+   "run": "20261116_174611",
+   "base": 23.0,
+   "found": false,
+   "predicted": false
+  },
+  {
+   "run": "20261116_174611",
+   "base": 70.0,
+   "found": true,
+   "predicted": true
+  },
+  {
+   "run": "20261116_174723",
+   "base": -29.0,
+   "found": true,
+   "predicted": true
+  },
+  {
+   "run": "20261116_175955",
+   "base": -29.0,
+   "found": false,
+   "predicted": false
+  },
+  {
+   "run": "20261116_175955",
+   "base": 17.0,
+   "found": false,
+   "predicted": false
+  },
+  {
+   "run": "20261116_175955",
+   "base": 23.0,
+   "found": false,
+   "predicted": false
+  },
+  {
+   "run": "20261116_175955",
+   "base": 70.0,
+   "found": false,
+   "predicted": false
+  },
+  {
+   "run": "20261116_175955",
+   "base": 76.0,
+   "found": false,
+   "predicted": false
+  },
+  {
+   "run": "20261116_175955",
+   "base": 81.0,
+   "found": false,
+   "predicted": false
+  },
+  {
+   "run": "20261116_175955",
+   "base": 87.0,
+   "found": false,
+   "predicted": false
+  },
+  {
+   "run": "20261116_175955",
+   "base": 63.0,
+   "found": false,
+   "predicted": false
+  },
+  {
+   "run": "20261116_175955",
+   "base": 57.0,
+   "found": false,
+   "predicted": true
+  },
+  {
+   "run": "20261116_175955",
+   "base": 51.0,
+   "found": true,
+   "predicted": true
+  },
+  {
+   "run": "20261116_180153",
+   "base": -29.0,
+   "found": false,
+   "predicted": false
+  },
+  {
+   "run": "20261116_180153",
+   "base": 17.0,
+   "found": false,
+   "predicted": false
+  },
+  {
+   "run": "20261116_180153",
+   "base": 23.0,
+   "found": false,
+   "predicted": false
+  },
+  {
+   "run": "20261116_180153",
+   "base": 70.0,
+   "found": false,
+   "predicted": false
+  },
+  {
+   "run": "20261116_180153",
+   "base": 76.0,
+   "found": false,
+   "predicted": false
+  },
+  {
+   "run": "20261116_180153",
+   "base": 81.0,
+   "found": false,
+   "predicted": false
+  },
+  {
+   "run": "20261116_180153",
+   "base": 87.0,
+   "found": false,
+   "predicted": false
+  },
+  {
+   "run": "20261116_180153",
+   "base": 63.0,
+   "found": true,
+   "predicted": true
+  }
+ ]
+}
