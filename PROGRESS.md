@@ -57,6 +57,8 @@ Read at the start of every session. Update after every finished piece of work.
 
 - **Tagged baseline done (Nov 16 17:10): 17 of 20 held** (raw squeeze). S15-S20 = runs 170410..170953, all held. Fails: S07 (refused before the hover), S11 and S12 (no camera saw the block at the hover). All in `trials/pick_log.md`; Blaine watched every grab: all 17 held picks lifted (logged). Video file names still to add. Next: Pi-vs-WSL compare, Blaine reads find_block.py, then the 20 untagged picks on the same squares (no cap).
 
+- Pi-vs-WSL compare: skipped for now (Blaine, Nov 16). The go/no-go and the picks all run on the Pi, so it only backs a side claim. Inputs ready (photos + poses, no answers) in `C:/Users/blain/untagged_study_secrets/compare/`; WSL failed to start from Claude Code (E_FAIL, error 74). Next: Blaine reads find_block.py, then the 20 untagged picks.
+
 ## Done
 
 - Repo skeleton committed (`b876698`): untouched copy of camera_guided_robot_arm at `70235f0` in `arm/`, plus study folders, `PLAN.md`, `CLAUDE.md`.
