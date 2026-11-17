@@ -30,13 +30,19 @@ for f in $CHANGED; do
   have="$(ssh "$PI" "md5sum ~/$DST/$f" | cut -d' ' -f1)"
   [ "$have" = "${WAS[$f]}" ] || { echo "NOT DEPLOYED: the Pi's $f is $have, not the Nov 16 study version ${WAS[$f]}" >&2; exit 1; }
 done
+# Deploy exactly what is committed (LF line endings, no uncommitted edits), not the Windows working copy.
+[ -z "$(git status --porcelain -- "$SRC" trials/search_eval.py trials/example_strategy)" ]   || { echo "NOT DEPLOYED: uncommitted changes under $SRC or trials/: commit them first" >&2; exit 1; }
+TMP="$(mktemp -d)"
+for f in $CHANGED $SYNC $NEW; do mkdir -p "$TMP/$(dirname "$f")"; git show "HEAD:$SRC/$f" > "$TMP/$f"; done
+git show HEAD:trials/search_eval.py > "$TMP/search_eval.py"
+git show HEAD:trials/example_strategy/search_strategy.py > "$TMP/example_search_strategy.py"
 for f in $CHANGED $SYNC; do ssh "$PI" "cp ~/$DST/$f ~/$DST/$f.bak_nov17"; done
-for f in $CHANGED $SYNC $NEW; do scp -q "$SRC/$f" "$PI:$DST/$f"; done
-scp -q trials/search_eval.py "$PI:$DST/search_eval.py"
+for f in $CHANGED $SYNC $NEW; do scp -q "$TMP/$f" "$PI:$DST/$f"; done
+scp -q "$TMP/search_eval.py" "$PI:$DST/search_eval.py"
 ssh "$PI" "mkdir -p ~/$DST/example_strategy"
-scp -q trials/example_strategy/search_strategy.py "$PI:$DST/example_strategy/search_strategy.py"
+scp -q "$TMP/example_search_strategy.py" "$PI:$DST/example_strategy/search_strategy.py"
 for f in $CHANGED $SYNC $NEW; do
-  want="$(md5sum "$SRC/$f" | cut -d' ' -f1)"
+  want="$(md5sum "$TMP/$f" | cut -d' ' -f1)"
   have="$(ssh "$PI" "md5sum ~/$DST/$f" | cut -d' ' -f1)"
   [ "$want" = "$have" ] || { echo "md5 mismatch on $f after copying: $have vs $want" >&2; exit 1; }
 done
