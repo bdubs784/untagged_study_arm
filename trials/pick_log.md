@@ -33,23 +33,23 @@ Flags for every pick: `$G --hunt off --no-blind --no-watch --hand-rel --height-s
 
 | Spot | Run file (grasp_...json) | Raw squeeze | Video shows lifted | Video file | Notes |
 | --- | --- | --- | --- | --- | --- |
-| S01 | grasp_20261116_172445 | held | | | 172320 before it had the cap still on (4 tag-7 sightings): not counted |
-| S02 | grasp_20261116_172617 | held | | |  |
-| S03 | grasp_20261116_172724 | held | | |  |
-| S04 | grasp_20261116_172829 | held | | |  |
-| S05 | grasp_20261116_172931 | held | | |  |
-| S06 | grasp_20261116_173103 | held | | |  |
+| S01 | grasp_20261116_172445 | held | yes (Blaine, Nov 16) | | 172320 before it had the cap still on (4 tag-7 sightings): not counted |
+| S02 | grasp_20261116_172617 | held | yes (Blaine, Nov 16) | |  |
+| S03 | grasp_20261116_172724 | held | yes (Blaine, Nov 16) | |  |
+| S04 | grasp_20261116_172829 | held | yes (Blaine, Nov 16) | |  |
+| S05 | grasp_20261116_172931 | held | yes (Blaine, Nov 16) | |  |
+| S06 | grasp_20261116_173103 | held | yes (Blaine, Nov 16) | |  |
 | S07 | grasp_20261116_173221 | - | | | stopped before the hover: hand turn too close (same as tagged) |
-| S08 | grasp_20261116_173306 | held | | |  |
-| S09 | grasp_20261116_173406 | held | | |  |
-| S10 | grasp_20261116_173518 | held | | |  |
-| S11 | grasp_20261116_173657 | held | | |  |
+| S08 | grasp_20261116_173306 | held | yes (Blaine, Nov 16) | |  |
+| S09 | grasp_20261116_173406 | held | yes (Blaine, Nov 16) | |  |
+| S10 | grasp_20261116_173518 | held | yes (Blaine, Nov 16) | |  |
+| S11 | grasp_20261116_173657 | held | yes (Blaine, Nov 16) | |  |
 | S12 | - (no file) | - | | | search found nothing: the still stops don't cover it, and the untagged search had no sweep (harness gap) |
 | S13 | - (no file) | - | | | search found nothing: same harness gap as S12 |
-| S14 | grasp_20261116_173955 | held | | |  |
-| S15 | grasp_20261116_174058 | held | | |  |
-| S16 | grasp_20261116_174227 | held | | |  |
-| S17 | grasp_20261116_174336 | held | | |  |
-| S18 | grasp_20261116_174454 | held | | |  |
-| S19 | grasp_20261116_174611 | held | | |  |
-| S20 | grasp_20261116_174723 | held | | |  |
+| S14 | grasp_20261116_173955 | held | yes (Blaine, Nov 16) | |  |
+| S15 | grasp_20261116_174058 | held | yes (Blaine, Nov 16) | |  |
+| S16 | grasp_20261116_174227 | held | yes (Blaine, Nov 16) | |  |
+| S17 | grasp_20261116_174336 | held | yes (Blaine, Nov 16) | |  |
+| S18 | grasp_20261116_174454 | held | yes (Blaine, Nov 16) | |  |
+| S19 | grasp_20261116_174611 | held | yes (Blaine, Nov 16) | |  |
+| S20 | grasp_20261116_174723 | held | yes (Blaine, Nov 16) | |  |
