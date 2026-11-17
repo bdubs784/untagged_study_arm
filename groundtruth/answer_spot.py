@@ -97,6 +97,9 @@ def main():
     ap.add_argument("--agree-deg", type=float, default=KEEP_DEG)
     ap.add_argument("--code", default=os.path.expanduser("~/untagged_study_arm"), help="the study's arm code")
     ap.add_argument("--data", default=os.path.expanduser("~/untagged_study_data"))
+    ap.add_argument("--figure", action="store_true",
+                    help="a spot for the report's figure only: also saves the cap-on pictures ({cam}_lid.jpg) and writes to "
+                         "<data>/figure_spots/ with its own manifest, so the study's answers/ and scores are untouched")
     a = ap.parse_args()
 
     sys.path.insert(0, a.code)
@@ -152,29 +155,40 @@ def main():
               + ("" if r["top_corrected"] else ", height NOT corrected per camera") + ")")
         return r
 
+    import urllib.request
+    from armlab.hardware import http_json
+    folder = "figure_spots" if a.figure else "answers"
+
+    def save_photos(after, suffix=""):
+        """The newest picture from every camera, taken after `after`, as <cam><suffix>.jpg. Returns {cam: file}."""
+        files = {}
+        for cam in sorted(w.cams):
+            G.wait_fresh(after, cams=(cam,))
+            info = http_json(S.cam_url + "/tags", tries=1).get(cam)
+            if not isinstance(info, dict) or not info.get("t_cap", 0.0) > after:
+                print(f"   {cam}: no fresh frame, skipped")
+                continue
+            jpg = urllib.request.urlopen(S.cam_url + f"/raw/{cam}", timeout=5.0).read()
+            p = os.path.join(out, f"{cam}{suffix}.jpg")
+            open(p, "wb").write(jpg)
+            files[cam] = os.path.basename(p)
+        return files
+
     stamp = time.strftime("%Y%m%d_%H%M%S")
-    out = os.path.join(a.data, "answers", f"{a.spot}_{stamp}")
+    out = os.path.join(a.data, folder, f"{a.spot}_{stamp}")
     print(f"Answer spot {a.spot}. The arm stays where it is; nothing moves.")
     input("Cap ON, block at the spot. Enter = read: ")
     first = read_cap("cap on (1)")
+    if a.figure:
+        os.makedirs(out, exist_ok=True)
+        lid = save_photos(time.time(), "_lid")
+        print(f"   saved the cap-on pictures: {', '.join(lid.values()) or 'nothing'}")
 
     input("Lift the cap straight off without touching the block. Enter = take the pictures: ")
     after = time.time()
     q, seen, off, fit, slack, n = pose_now()
     os.makedirs(out, exist_ok=True)
-    import urllib.request
-    from armlab.hardware import http_json
-    files = {}
-    for cam in sorted(w.cams):
-        G.wait_fresh(after, cams=(cam,))
-        info = http_json(S.cam_url + "/tags", tries=1).get(cam)
-        if not isinstance(info, dict) or not info.get("t_cap", 0.0) > after:
-            print(f"   {cam}: no fresh frame, skipped")
-            continue
-        jpg = urllib.request.urlopen(S.cam_url + f"/raw/{cam}", timeout=5.0).read()
-        p = os.path.join(out, f"{cam}.jpg")
-        open(p, "wb").write(jpg)
-        files[cam] = os.path.basename(p)
+    files = save_photos(after)
     if any(t == 7 for _, t, _ in sightings_now()):
         print("   WARNING: a camera still sees tag 7 -- is the cap really off (and the old tagged block off the table)?")
     pose = {"joints": [float(v) for v in q[:4]], "grip": float(q[4]), "base": float(q[5]), "base_offset": off,
@@ -195,7 +209,7 @@ def main():
           + ("KEPT" if kept else f"NOT kept (needs {a.agree_mm:g} mm and {a.agree_deg:g} deg)"))
     print(f"   block {ans['out_mm']:.0f} mm out, top {ans['above_table_mm']:.1f} mm up   ({out})")
 
-    mpath = os.path.join(a.data, "answers", "manifest.json")
+    mpath = os.path.join(a.data, folder, "manifest.json")
     man = json.load(open(mpath)) if os.path.exists(mpath) else []
     man.append({"spot": a.spot, "kind": a.kind, "folder": os.path.basename(out), "kept": kept, "cams": sorted(files),
                 "files": {f: md5(os.path.join(out, f)) for f in sorted(os.listdir(out))},

@@ -28,7 +28,7 @@ from armlab.world import World  # noqa: E402
 
 TOP_MM, BLOCK_MM = 39.7, 50.5   # top face (the brief), height (calipers)
 LID_MM, CAPTURE_MM = 4.5, 3.0
-TAG, AGENT = "#2a78d6", "#eb6834"   # categorical slots 1 and 2
+TAG, AGENT, YELLOW = "#2a78d6", "#eb6834", "#eda100"   # categorical slots 1, 2, 4
 
 
 def box(xyz, yaw_deg):
@@ -59,14 +59,24 @@ def main():
     ap.add_argument("--cam", default="torre")
     ap.add_argument("--out", required=True)
     ap.add_argument("--pad", type=int, default=70, help="crop margin around the boxes, px")
+    ap.add_argument("--answers", default=None, help="spot folders (default <bundle>/answers; a figure spot: "
+                                                    "<data>/figure_spots, from answer_spot.py --figure)")
+    ap.add_argument("--agent-answers", default=None, help="find_block's answers for those spots "
+                                                          "(default <bundle>/replay_answers.json; else run_agent.py)")
     a = ap.parse_args()
 
-    d = os.path.join(a.bundle, "answers", a.spot)
+    d = os.path.join(a.answers or os.path.join(a.bundle, "answers"), a.spot)
     w = World(os.path.join(a.bundle, "world.json"))
     pose = json.load(open(os.path.join(d, "pose.json")))
     truth = json.load(open(os.path.join(d, "answer.json")))
-    agent = json.load(open(os.path.join(a.bundle, "replay_answers.json")))[a.spot]["answer"]
-    img = cv2.cvtColor(cv2.imread(os.path.join(d, f"{a.cam}.jpg")), cv2.COLOR_BGR2RGB)
+    agent = json.load(open(a.agent_answers or os.path.join(a.bundle, "replay_answers.json")))[a.spot]["answer"]
+
+    def rgb(name):
+        return cv2.cvtColor(cv2.imread(os.path.join(d, name)), cv2.COLOR_BGR2RGB)
+
+    img = rgb(f"{a.cam}.jpg")
+    lid = rgb(f"{a.cam}_lid.jpg") if os.path.exists(os.path.join(d, f"{a.cam}_lid.jpg")) else None
+    tag_px = next((np.array(s_[2], float) for s_ in truth["reads"][0]["raw"][0]["seen"] if s_[0] == a.cam), None)
 
     t_xyz = list(truth["xyz"])
     t_xyz[2] -= LID_MM - truth.get("offset_mm", CAPTURE_MM)
@@ -83,15 +93,20 @@ def main():
     x0, y0 = max(x0, 0), max(y0, 0)
     x1, y1 = min(x1, img.shape[1]), min(y1, img.shape[0])
     crop = img[y0:y1, x0:x1]
+    left = crop if lid is None else lid[y0:y1, x0:x1]       # the tag panel on the cap-on picture when there is one
     off = np.array([x0, y0])
 
     err = np.linalg.norm(np.subtract(agent["xyz"][:2], t_xyz[:2]))
     turn = abs((agent["yaw_deg"] - truth["yaw_deg"] + 45) % 90 - 45)
 
     fig, axs = plt.subplots(1, 2, figsize=(3.5, 3.5 * crop.shape[0] / crop.shape[1] / 2 + 0.05), dpi=300)
-    for ax, px, col, lab in ((axs[0], pt, TAG, "AprilTag lid"), (axs[1], pa, AGENT, "Agent's find_block")):
-        ax.imshow(crop)
+    for ax, pic, px, col, lab in ((axs[0], left, pt, TAG, "AprilTag lid"),
+                                  (axs[1], crop, pa, AGENT, "Agent's find_block (no tag)")):
+        ax.imshow(pic)
         draw(ax, px - off, col, lab)
+        if pic is left and lid is not None and tag_px is not None:   # the tag the detector saw
+            q = np.vstack([tag_px, tag_px[:1]]) - off
+            ax.plot(q[:, 0], q[:, 1], color=YELLOW, lw=1.4)
         ax.set_xlim(0, crop.shape[1]); ax.set_ylim(crop.shape[0], 0)
         ax.axis("off")
     fig.subplots_adjust(left=0, right=1, top=1, bottom=0, wspace=0.03)
