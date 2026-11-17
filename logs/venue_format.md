@@ -10,7 +10,7 @@ CFP: https://conf.researchr.org/home/icse-2027/agent-2027
   - submission Nov 20, 2026 (extended from Nov 13);
   - notification Dec 11, 2026;
   - camera-ready Jan 29, 2027.
-- **Submission site:** https://icse2027-agent.hotcrp.com/ (optional extra credit). The class report is due Nov 27 either way.
+- **Not submitting for real** (Blaine, Nov 17). The format is only for the class report, due Nov 27.
 
 ## Templates (IEEE "Manuscript Templates for Conference Proceedings": https://www.ieee.org/conferences/publishing/templates)
 
