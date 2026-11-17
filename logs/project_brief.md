@@ -177,7 +177,9 @@ A spot is kept only if the two lid-on reads agree.
 **A blind map** (`report/blind_map.py`, `fig_blind_map.png`):
 - **The visibility rule**, from the world model: a spot counts as seen from a search stop if the block's top is inside a tower camera's picture (torre ≥ 10 px from the edge, webcam ≥ 100 px) and the camera's line of sight passes ≥ 32 mm clear of the arm (upper arm, forearm and hand modelled as capsules).
 - **Checked against the 40 real still search looks** in the Nov 16 untagged run traces (the stop where each search found the block, and the stops before it that missed): **39 of 40 agree**.
-  - **Caveat:** the thresholds were chosen by looking at those same 40 looks, so this is a fit, not a held-out test. The runbook's step 1 tests it on the arm.
+  - **Caveat, then checked:** the thresholds were chosen by looking at those same 40 looks. Leave-one-out (`report/blind_map_cv.py`: re-fit the thresholds without each look, then predict it) still gets **39/40**.
+    - For scale: always guessing the commoner outcome gets 27/40, and the same rule ignoring the arm gets 32/40, so the arm-occlusion part matters.
+    - Runbook step 1 tests it on the arm.
 - **Why S12 and S13 were missed:**
   - only the webcam has them in its picture, from stops +70/+76 (~640 mm away);
   - its line of sight passes just 8–25 mm from the arm there;
