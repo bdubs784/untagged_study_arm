@@ -1,0 +1,44 @@
+#!/usr/bin/env bash
+# Deploy the search experiment's code to the Pi's study folder (~/untagged_study_arm). Run from the setup repo in Git
+# Bash, with Blaine's OK (it changes the Pi):   bash trials/deploy_search.sh
+#
+# Refuses unless the Pi still has exactly the Nov 16 study versions of the three files it changes (so nothing else gets
+# overwritten). Backs those up as *.bak_nov17 first, copies, checks every md5, then runs the arm tests on the Pi.
+# Undo:   bash trials/deploy_search.sh --rollback
+set -euo pipefail
+PI=blaine@raspberrypi
+DST=untagged_study_arm
+cd "$(dirname "$0")/.."
+SRC=arm/pi
+CHANGED="armlab/modes/grasp.py armlab/cli.py armlab/modes/lab.py"
+NEW="armlab/modes/searchtest.py armlab/modes/relocate.py tests/test_search_strategy.py tests/test_searchtest.py \
+     tests/test_relocate.py tests/test_lab_search.py"
+declare -A WAS=( [armlab/modes/grasp.py]=b2b4afcadecdc68c6f63a9d252435c08
+                 [armlab/cli.py]=d2c743d728827a7f5779b72e65582fce
+                 [armlab/modes/lab.py]=661b5b64bd98f236a523dd5edf476c00 )
+
+if [ "${1:-}" = "--rollback" ]; then
+  for f in $CHANGED; do ssh "$PI" "cp ~/$DST/$f.bak_nov17 ~/$DST/$f"; done
+  for f in $NEW; do ssh "$PI" "rm -f ~/$DST/$f"; done
+  ssh "$PI" "rm -f ~/$DST/search_eval.py; rm -rf ~/$DST/example_strategy"
+  echo "Rolled back to the Nov 16 study code."
+  exit 0
+fi
+
+for f in $CHANGED; do
+  have="$(ssh "$PI" "md5sum ~/$DST/$f" | cut -d' ' -f1)"
+  [ "$have" = "${WAS[$f]}" ] || { echo "NOT DEPLOYED: the Pi's $f is $have, not the Nov 16 study version ${WAS[$f]}" >&2; exit 1; }
+done
+for f in $CHANGED; do ssh "$PI" "cp ~/$DST/$f ~/$DST/$f.bak_nov17"; done
+for f in $CHANGED $NEW; do scp -q "$SRC/$f" "$PI:$DST/$f"; done
+scp -q trials/search_eval.py "$PI:$DST/search_eval.py"
+ssh "$PI" "mkdir -p ~/$DST/example_strategy"
+scp -q trials/example_strategy/search_strategy.py "$PI:$DST/example_strategy/search_strategy.py"
+for f in $CHANGED $NEW; do
+  want="$(md5sum "$SRC/$f" | cut -d' ' -f1)"
+  have="$(ssh "$PI" "md5sum ~/$DST/$f" | cut -d' ' -f1)"
+  [ "$want" = "$have" ] || { echo "md5 mismatch on $f after copying: $have vs $want" >&2; exit 1; }
+done
+echo "Copied; md5s match. Running the arm tests on the Pi..."
+ssh "$PI" "cd ~/$DST && python3 -m pytest -q tests 2>&1 | tail -3"
+echo "Deployed. Undo with: bash trials/deploy_search.sh --rollback"
