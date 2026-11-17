@@ -42,8 +42,9 @@ MODES = {
 CLOSED_BASE_MODES = {"grasp", "show", "searchtest", "relocate"}   # base moves checked by the cameras (baseloop.py)
 
 
-def main():
-    modes = MODES
+def build_parser(modes=None):
+    """The command line's parser (lab mode builds a study run's arguments with it too)."""
+    modes = modes or MODES
     p = argparse.ArgumentParser(description="Control program for the camera-guided robot arm.")
     p.add_argument("mode", choices=list(modes))
     p.add_argument("pose", nargs="*", help="go: shoulder elbow wrist (leave out to go home)")
@@ -181,6 +182,9 @@ def main():
     p.add_argument("--lab-minutes", type=float, default=60.0, help="lab: stop by itself after this many minutes")
     p.add_argument("--lab-port", type=int, default=8095, help="lab: the port the laptop's MCP server calls")
     p.add_argument("--lab-motion", action="store_true", help="lab: allow /look (the arm moves; first run with --confirm)")
+    p.add_argument("--lab-search", action="store_true",
+                   help="lab: also allow /search and /relocate (grasp's own moves, like a grab run: a person at the "
+                        "arm; needs --lab-motion)")
     p.add_argument("--lab-token", default=None, help="lab: the token file (default ~/untagged_study_lab_token.txt)")
     p.add_argument("--chunk", type=float, default=10.0, help="survey: minutes of work between rests")
     p.add_argument("--rest-min", type=float, default=4.0, help="survey: minutes to rest limp between chunks")
@@ -196,6 +200,12 @@ def main():
     p.add_argument("--pi-resume", type=float, default=71.0, help="survey: ...until the Pi is this cool")
     p.add_argument("--shoulder-hot", type=float, default=55.0, help="survey: shoulder deg C: stop and rest limp...")
     p.add_argument("--shoulder-resume", type=float, default=42.0, help="survey: ...until the shoulder is this cool")
+    return p
+
+
+def main():
+    modes = MODES
+    p = build_parser(modes)
     args = p.parse_args()
     if args.speed is None and args.mode != "show":          # show picks its own (show.SHOW_SPEED)
         args.speed = SURVEY_SPEED if args.mode == "survey" else RUN_SPEED

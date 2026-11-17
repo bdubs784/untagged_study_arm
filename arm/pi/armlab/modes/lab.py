@@ -19,6 +19,19 @@ Requests (header X-Lab-Token: <the token>):
                                 camera. Refused unless every part of the arm stays 66 mm above the table the whole
                                 way (blocks may be anywhere): on the Nov 15 table model, hovers from about 300 to 360 mm out.
 
+With --lab-search as well (the search experiment, logs/search_experiment_plan.md), two more requests run grasp's own
+modes with the study's switches, so they move like a normal grab run (down to home, beside the block), not under the
+66 mm floor; start it only with a person at the arm:
+    GET  /search?strategy=original|patch[&start_base=<deg>]   one searchtest from home (no grab): found or not,
+                                                where, how long, every look
+    POST /search  {"files": {"search_strategy.py": "...", ...}, "start_base": 0}   the same with the caller's own
+                                                strategy (next_look(history, info)); the files are saved under
+                                                <data>/lab_strategies/<hash>/ and refused on any banned word, like
+                                                find_block
+    GET  /relocate?x=<mm>&y=<mm>                move the block to about (x, y) with ordinary grabs (relocate mode);
+                                                refused outside the set-down area
+Both count toward the motion budget and wait for the shoulder temperature like /look.
+
 The token lives in ~/untagged_study_lab_token.txt (--lab-token), never in a repo. Make it once:
     python3 -c "import secrets; print(secrets.token_hex(32))" > ~/untagged_study_lab_token.txt && chmod 600 ~/untagged_study_lab_token.txt
 
@@ -256,13 +269,90 @@ class Mover:
         MG.go_to_hover(self.zone, self.check, cube, p, self.speed)
 
 
+STUDY_FLAGS = ["--locator", "untagged", "--hunt", "off", "--no-blind", "--no-watch", "--hand-rel", "--height-stop",
+               "--grasp-depth", "10", "--table-margin", "15", "--hover-clear", "0"]   # the trials' switches
+STATE_KEYS = ("locator", "hunt_wrist", "no_blind", "no_watch", "hand_rel", "height_stop", "pause_hover",
+              "table_margin_mm", "base_closed")
+MAX_FILES, MAX_BYTES = 10, 200_000              # a posted strategy: at most this many files and bytes in all
+SEARCH_TIMEOUT_S, RELOCATE_TIMEOUT_S = 300.0, 900.0     # what the MCP server should wait for (documented, not enforced)
+
+
+def study_args(mode, extra, speed):
+    """The arguments `arm.py <mode> <the trials' switches> <extra>` would get."""
+    from ..cli import build_parser
+    args = build_parser().parse_args([mode] + STUDY_FLAGS + ["--data", S.data_dir] + list(extra))
+    args.speed = speed
+    return args
+
+
+class study_state:
+    """Set S the way cli.main does for these arguments, and put it back afterwards (lab itself runs as 'tag')."""
+
+    def __init__(self, args):
+        self.args = args
+
+    def __enter__(self):
+        a = self.args
+        self.saved = {k: getattr(S, k, None) for k in STATE_KEYS}
+        S.locator, S.hunt_wrist, S.pause_hover = a.locator, a.hunt, False
+        S.no_blind, S.no_watch, S.hand_rel, S.height_stop = a.no_blind, a.no_watch, a.hand_rel, a.height_stop
+        S.table_margin_mm = a.table_margin
+        S.base_closed = not a.open_base
+        return a
+
+    def __exit__(self, *exc):
+        for k, v in self.saved.items():
+            setattr(S, k, v)
+        return False
+
+
+def save_strategy(files, root):
+    """Write a posted strategy's files to <root>/<hash>/ and return that folder. ArmError if it isn't a strategy."""
+    import hashlib
+    import re
+    if not isinstance(files, dict) or "search_strategy.py" not in files:
+        raise ArmError("files must be a dict of name: source, including search_strategy.py")
+    if len(files) > MAX_FILES or sum(len(str(v)) for v in files.values()) > MAX_BYTES:
+        raise ArmError(f"at most {MAX_FILES} files and {MAX_BYTES} bytes")
+    for name, src in files.items():
+        if not isinstance(name, str) or not re.fullmatch(r"[a-z_][a-z0-9_]*\.py", name) or not isinstance(src, str):
+            raise ArmError(f"bad file name {name!r}: plain module names like helper.py only")
+    h = hashlib.sha256(json.dumps(files, sort_keys=True).encode()).hexdigest()[:12]
+    folder = os.path.join(root, h)
+    os.makedirs(folder, exist_ok=True)
+    for name, src in files.items():
+        with open(os.path.join(folder, name), "w", encoding="utf-8") as f:
+            f.write(src)
+    return folder
+
+
+class Runner:
+    """/search and /relocate: grasp's own modes with the trials' switches, timed into the mover's budget."""
+
+    def __init__(self, mover):
+        self.mover = mover
+
+    def search(self, spec, start_base):
+        from .searchtest import mode_searchtest
+        args = study_args("searchtest", ["--search", spec, "--start-base", f"{start_base:g}"], self.mover.speed)
+        with study_state(args):
+            return self.mover._timed(mode_searchtest, args)
+
+    def relocate(self, x, y):
+        from .relocate import mode_relocate
+        args = study_args("relocate", ["--to", f"{x:.1f},{y:.1f}"], self.mover.speed)
+        with study_state(args):
+            return self.mover._timed(mode_relocate, args)
+
+
 class Lab:
     """What the server does, apart from HTTP: check the request, act, log it."""
 
-    def __init__(self, w, token, log_dir, deadline, photo=take_photo, mover=None):
+    def __init__(self, w, token, log_dir, deadline, photo=take_photo, mover=None, runner=None):
         self.w, self.token, self.log_dir, self.deadline, self.photo = w, token, log_dir, deadline, photo
         self.mover = mover
-        self.counts = {"photo": 0, "look": 0, "hover": 0, "refused": 0}
+        self.runner = runner
+        self.counts = {"photo": 0, "look": 0, "hover": 0, "search": 0, "relocate": 0, "refused": 0}
 
     def photos(self):
         """One fresh picture from every camera, with its pose."""
@@ -327,13 +417,81 @@ class Lab:
         self.counts["hover"] += 1
         return 200, {"x": x, "y": y, "hover": [float(v) for v in h], "photos": shots}
 
+    def _ready_runner(self):
+        if self.runner is None:
+            return 503, {"error": "search and relocate are off in this lab session (--lab-search)"}
+        why = self.mover.ready() if self.mover is not None else None
+        if why:
+            return 409, {"error": why}
+        return None
+
+    def do_search(self, q, body=None):
+        if self.runner is None:
+            return 503, {"error": "search and relocate are off in this lab session (--lab-search)"}
+        if body is None:
+            if set(q) - {"strategy", "start_base"} or len(q.get("strategy", [])) != 1:
+                return 400, {"error": "search takes strategy (original or patch) and optionally start_base"}
+            spec = q["strategy"][0]
+            if spec not in ("original", "patch"):
+                return 400, {"error": "strategy must be original or patch (POST your own as files)"}
+            sb = q.get("start_base", ["0"])
+        else:
+            if not isinstance(body, dict) or set(body) - {"files", "start_base"}:
+                return 400, {"error": "POST /search takes JSON {files: {name: source}, start_base}"}
+            try:
+                spec = save_strategy(body.get("files"), os.path.join(S.data_dir, "lab_strategies"))
+            except ArmError as e:
+                return 400, {"error": str(e)}
+            sb = [body.get("start_base", 0)]
+        try:
+            b = float(sb[0])
+        except (TypeError, ValueError):
+            return 400, {"error": "start_base must be a number"}
+        lo, hi = self.mover.range if self.mover is not None else (-90.0, 90.0)
+        if not (np.isfinite(b) and lo <= b <= hi):
+            return 400, {"error": f"start_base must be within {lo:+.0f} to {hi:+.0f} deg"}
+        bad = self._ready_runner()
+        if bad:
+            return bad
+        try:
+            rec = self.runner.search(spec, b)
+        except ArmError as e:
+            return 409, {"error": str(e)}
+        except Exception as e:
+            return 500, {"error": f"{type(e).__name__}: {e}"}
+        self.counts["search"] += 1
+        return 200, rec
+
+    def do_relocate(self, q):
+        if self.runner is None:
+            return 503, {"error": "search and relocate are off in this lab session (--lab-search)"}
+        if set(q) - {"x", "y"} or len(q.get("x", [])) != 1 or len(q.get("y", [])) != 1:
+            return 400, {"error": "relocate takes two values: x and y (table mm)"}
+        try:
+            x, y = float(q["x"][0]), float(q["y"][0])
+        except ValueError:
+            return 400, {"error": "x and y must be numbers"}
+        if not (np.isfinite(x) and np.isfinite(y)):
+            return 400, {"error": "x and y must be numbers"}
+        bad = self._ready_runner()
+        if bad:
+            return bad
+        try:
+            rep = self.runner.relocate(x, y)
+        except ArmError as e:
+            return 409, {"error": str(e)}
+        except Exception as e:
+            return 500, {"error": f"{type(e).__name__}: {e}"}
+        self.counts["relocate"] += 1
+        return 200, rep
+
     def log(self, row):
         os.makedirs(self.log_dir, exist_ok=True)
         with open(os.path.join(self.log_dir, time.strftime("%Y%m%d") + ".jsonl"), "a") as f:
             f.write(json.dumps(row) + "\n")
 
-    def handle(self, path, token):
-        """(status, reply dict) for one GET."""
+    def handle(self, path, token, body=None):
+        """(status, reply dict) for one GET (body None) or POST (body: the parsed JSON, or a str if it wasn't)."""
         u = urllib.parse.urlparse(path)
         q = urllib.parse.parse_qs(u.query)
         row = {"t": round(time.time(), 2), "path": u.path, "query": {k: v[0] for k, v in q.items()}}
@@ -341,6 +499,17 @@ class Lab:
             status, reply = 403, {"error": "bad or missing token"}
         elif time.time() > self.deadline:
             status, reply = 503, {"error": "lab time is up"}
+        elif body is not None and u.path != "/search":
+            status, reply = 405, {"error": "only /search takes a POST"}
+        elif body is not None and isinstance(body, str):
+            status, reply = 400, {"error": body}
+        elif u.path == "/search":
+            status, reply = self.do_search(q, body)
+            if body is not None:
+                files = body.get("files") if isinstance(body, dict) else None
+                row["files"] = sorted(str(k) for k in files) if isinstance(files, dict) else None
+        elif u.path == "/relocate":
+            status, reply = self.do_relocate(q)
         elif u.path == "/photo":
             cam = q.get("cam", [""])[0]
             if set(q) - {"cam"} or len(q.get("cam", [])) != 1 or cam not in self.w.cams:
@@ -358,7 +527,7 @@ class Lab:
         elif u.path == "/hover":
             status, reply = self.do_hover(q)
         else:
-            status, reply = 404, {"error": "only /photo, /look and /hover"}
+            status, reply = 404, {"error": "only /photo, /look, /hover, /search and /relocate"}
         if status != 200:
             self.counts["refused"] += 1
         row.update(status=status, error=reply.get("error"))
@@ -377,6 +546,26 @@ def serve(lab, host, port):
             self.end_headers()
             self.wfile.write(body)
 
+        def do_POST(self):
+            n = int(self.headers.get("Content-Length") or 0)
+            if n > MAX_BYTES * 2:
+                body = f"the request is {n} bytes; at most {MAX_BYTES * 2}"
+                self.rfile.read(min(n, MAX_BYTES * 2))
+            else:
+                try:
+                    body = json.loads(self.rfile.read(n).decode("utf-8") or "null")
+                    if body is None:
+                        body = "an empty body"
+                except (ValueError, UnicodeDecodeError):
+                    body = "the body must be JSON"
+            status, reply = lab.handle(self.path, self.headers.get("X-Lab-Token"), body)
+            out = json.dumps(reply).encode()
+            self.send_response(status)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(out)))
+            self.end_headers()
+            self.wfile.write(out)
+
         def log_message(self, *a):
             pass
 
@@ -392,11 +581,14 @@ def mode_lab(args):
     minutes = float(getattr(args, "lab_minutes", None) or MINUTES)
     deadline = time.time() + minutes * 60.0
     mover = Mover(args.speed) if getattr(args, "lab_motion", False) else None
-    lab = Lab(w, token, os.path.join(S.data_dir, "lab_log"), deadline, mover=mover)
+    if getattr(args, "lab_search", False) and mover is None:
+        raise ArmError("--lab-search needs --lab-motion too")
+    runner = Runner(mover) if getattr(args, "lab_search", False) else None
+    lab = Lab(w, token, os.path.join(S.data_dir, "lab_log"), deadline, mover=mover, runner=runner)
     port = int(getattr(args, "lab_port", None) or PORT)
     srv = serve(lab, "0.0.0.0", port)
     what = (f"/photo, /look (base {mover.range[0]:+.0f} to {mover.range[1]:+.0f}) and /hover" if mover
-            else "/photo only (no motion)")
+            else "/photo only (no motion)") + (", /search and /relocate (normal grab moves)" if runner else "")
     print(f"Lab mode on port {port} for {minutes:.0f} min: {what}. Ctrl+C stops it.")
     last = 0.0
     try:
@@ -405,7 +597,8 @@ def mode_lab(args):
             if time.time() - last > 300:
                 last = time.time()
                 print(f"   {max(0.0, deadline - time.time()) / 60:.0f} min left; photos {lab.counts['photo']}, "
-                      f"looks {lab.counts['look']}, hovers {lab.counts['hover']}, refused {lab.counts['refused']}")
+                      f"looks {lab.counts['look']}, hovers {lab.counts['hover']}, searches {lab.counts['search']}, "
+                      f"relocates {lab.counts['relocate']}, refused {lab.counts['refused']}")
     finally:
         srv.server_close()
     print(f"Lab time is up: photos {lab.counts['photo']}, refused {lab.counts['refused']}.")
