@@ -284,6 +284,11 @@ def test_untagged_search_looks_with_find_block_at_the_stops_only(monkeypatch):
     monkeypatch.setattr(G, "find_cube", lambda w, cams=None, dq=None, block=True: (None, 0.0, 1.0, None, []))
     base.update(b=0.0, goal=0.0)
     calls.clear()
-    assert G.search(None, zone, check, 10.0) is None             # not found anywhere: no sweep over the whole range
+    assert G.search(None, zone, check, 10.0) is None
     sweeps = [float(c.split(",,,,,")[1].split("&")[0]) for c in calls if isinstance(c, str) and "/setall" in c]
-    assert sweeps == [-15.0, 30.0]
+    assert sweeps[:2] == [-15.0, 30.0]                           # the stops first, then still looks over the whole range
+    looked = sorted(set(sweeps) | {0.0})
+    lo, hi = G.BASE_RANGE if hasattr(G, "BASE_RANGE") else __import__("armlab.grasp", fromlist=["x"]).BASE_RANGE
+    assert looked[0] <= lo + G.UNTAGGED_STEP_DEG and looked[-1] >= hi - G.UNTAGGED_STEP_DEG
+    assert max(np.diff(looked)) <= G.UNTAGGED_STEP_DEG + 1e-6    # no gap wider than one step
+    assert len(sweeps) == len(set(sweeps))                       # each angle looked from once

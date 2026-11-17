@@ -79,6 +79,7 @@ PRACTICE_BEARING = (-45.0, 50.0)  # ...and between these bearings (deg, 0 = stra
 SEARCH_POSE = [51.0, 55.0, 96.0]   # where the arm waits while the base searches: the one pose where the arm hides
                                    # nothing from the tower camera (checked over 88 spots on the table)
 SEARCH_CLEAR_MM = 60.0             # table clearance the search pose needs at every base angle
+UNTAGGED_STEP_DEG = 6.0            # --locator untagged: a still look every this many degrees in place of the sweeps
 SEARCH_DPS = 12.0                  # base speed while searching (the firmware's smooth base speed)
 SEARCH_EDGE_PX = 150.0             # a spot only counts as in a camera's view this far inside the picture; tags at the
                                    # very edge were often missed
@@ -478,7 +479,9 @@ def search(w, zone, check, speed):
                 return got
     # --locator untagged: the same poses and stops, find_block at each still look. While the gripper camera is paused
     # it gets no fresh frames, so find_block gets the base cameras' pictures (the tag search sees only those too).
-    # The moving sweeps watch for tag 7 only, so they are skipped: they could never find a plain block.
+    # The moving sweeps watch for tag 7 only, so in their place it takes a still look every UNTAGGED_STEP_DEG over the
+    # whole base range (far end first, then back the other way), skipping the stops already looked from. Nov 16: two
+    # squares no still stop covers were found by the sweep in the tagged run and missed by the stops-only search.
     untagged = S.locator == "untagged"
     b = float(arm_angles()[5])
     stops = search_stops(w)
@@ -488,6 +491,13 @@ def search(w, zone, check, speed):
     far = hi if not stops or stops[-1] >= stops[0] else lo
     if not untagged:
         ends += [(far, False), (lo if far == hi else hi, False)]
+    else:
+        step, last, up = UNTAGGED_STEP_DEG, (ends[-1][0] if ends else b), far == hi
+        grid = [float(t) for t in np.arange(lo, hi + 1e-6, step)]
+        grid = [t for t in grid if all(abs(t - s_) > 1.0 for s_ in stops) and abs(t - b) > 1.0]
+        first = sorted([t for t in grid if (t > last) == up], reverse=not up)
+        second = sorted([t for t in grid if (t > last) != up], reverse=up)
+        ends += [(t, True) for t in first + second]
     _pause_cams(SEARCH_PAUSE_CAMS)
     try:
         for end, still in ends:

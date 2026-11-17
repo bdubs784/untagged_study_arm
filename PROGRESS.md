@@ -65,6 +65,8 @@ Read at the start of every session. Update after every finished piece of work.
 
 - **Untagged picks done (Nov 16 17:23-17:47): 17 of 20 held** (raw squeeze), same as tagged. S01 = 172445 (172320 had the cap on: 4 tag-7 sightings, not counted; every other run 0). Fails: S07 (refused before the hover, same as tagged), S12 and S13 (search found nothing: no still stop covers them, and the untagged search skips the moving sweep that found them in the tagged run, at bases +41/+43). Audit: find_block never raised or broke the contract, slowest call 0.87 s. Blaine watched all 17 held untagged picks lift (logged). Plan (agreed): still looks every few degrees in place of the sweep for untagged, one redo each of S12 and S13; the report gives both the as-run 17/20 and the result after the fix.
 
+- Untagged search gap fixed: still looks every 6 deg over the base range in place of the sweep (`UNTAGGED_STEP_DEG`), 117 tests pass. Deployed to the Pi. Next: one redo each of S12 and S13.
+
 ## Done
 
 - Repo skeleton committed (`b876698`): untouched copy of camera_guided_robot_arm at `70235f0` in `arm/`, plus study folders, `PLAN.md`, `CLAUDE.md`.
