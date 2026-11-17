@@ -1,0 +1,29 @@
+{
+ "n": 500,
+ "seed": 1,
+ "clock": {
+  "turn_s_per_deg": 0.084,
+  "turn_s": 0.46,
+  "look_s": 1.64
+ },
+ "strategies": {
+  "original": {
+   "n": 500,
+   "found": 0.814,
+   "looks_median": 3.0,
+   "secs_mean_found": 7.492855036855037,
+   "secs_p90_found": 14.139999999999999,
+   "secs_mean_searched_found": 11.761749999999996,
+   "searched": 0.634
+  },
+  "patch": {
+   "n": 500,
+   "found": 1.0,
+   "looks_median": 3.0,
+   "secs_mean_found": 14.572599999999994,
+   "secs_p90_found": 39.843999999999994,
+   "secs_mean_searched_found": 21.676151419558355,
+   "searched": 0.634
+  }
+ }
+}
