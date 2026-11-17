@@ -88,3 +88,17 @@
 - `find_block` false hits during the search (e.g. the chair) count as "found" when wrong; the confirmation in step 8 catches them.
 - A relocate that tips or drags the block: the guard stops, and the person watching resets it.
 - Time against the report deadline: steps 1–3 already give a reportable result (the blind map plus A vs B on real runs) even if the agent part slips.
+
+## Code notes (Nov 17, before building)
+- **Search:** `modes/grasp.py` `search(w, zone, check, speed)` (~l.447).
+  - The steps today: up to `SEARCH_POSE`, look; look where it was last seen (`aim_base_at`, uses `LAST_BLOCK`; **must be off for fair tests**); then the still stops (`search_stops(w)`, a greedy cover of `PRACTICE_R` × `PRACTICE_BEARING` from `_base_cam_px` / `_px_room`); then, untagged, the `UNTAGGED_STEP_DEG` grid (= B).
+  - `find_cube(w, cams=BASE_CAMS)` at each still stop. The gripper camera is paused with `_pause_cams(SEARCH_PAUSE_CAMS)`.
+  - **Plug-in point:** replace the `ends` list with `next_look(history, world)` calls. A = stops only, B = stops + grid.
+- **Blind map:** reuse `_base_cam_px(w, X, b)` and `_px_room(cam, px)` with the arm at `SEARCH_POSE`. That's the same geometry `search_stops` uses. Arm occlusion isn't modelled there; `find_block` has its own capsule arm model if needed.
+- **Carry (show):** ~l.2730. Up to `HIGH_POSE` holding the block, the base swings up high, then across and down. So big base turns happen in free space; `check_pan_move` / `check_base_turn` (l.613) cover the hand near the block. The landing is open-loop, and a check look follows (`placed_off_mm`, `let_go_off_mm`, `moved_after_release_mm`).
+  - Pieces: `pick_shift` (l.~2306), `pan_shift` (l.1986), `radial_shifts` (l.2026), `shift_plan(d)` (l.2291), `CARRY_TO_R` / `CARRY_MAX_MM` 70.
+  - For relocate: set the target via `CARRY_TO_R` + a pan to the target bearing, or a new `CARRY_TO_XY` used by `pick_shift`.
+- **Show mode** (`modes/show.py`) calls `G.mode_grasp(args)` per round, so the `--locator` flag passes through `args`.
+- **Lab mode:** `modes/lab.py` serves GET `/photo`, `/look`, `/hover` (l.344–361; `Mover` does the motion, `--lab-motion`). New endpoints go there: `/search`, `/relocate`.
+- **MCP:** `mcp_server/server.py` has `call_lab(url, token, path, params, timeout)` and the `*_tool` functions. Add `run_search_tool` and `relocate_tool` the same way.
+- **The agent's plug-in loader:** `load_agent(folder)` + `agent_scan` (the banned-word scan) in `modes/grasp.py`. Reuse them for the strategy file.
