@@ -1,0 +1,6 @@
+# Offline replay (replay/replay.py). Tested with identical answers on:
+#   Raspberry Pi: Python 3.11.2, numpy 1.24.2, OpenCV 5.0.0 / 4.13 (the Pi's own install)
+#   Windows laptop: Python 3.11.9, numpy 2.4.6, opencv-python 4.14.0
+# OpenCV needs cv2.aruco.ArucoDetector (4.7 or newer).
+numpy>=1.24
+opencv-python>=4.7

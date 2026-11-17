@@ -84,7 +84,7 @@ A spot is kept only if the two lid-on reads agree.
 - **9 of 10 kept spots pass**, against bars of 15 mm and 5° and a needed 70%. That's a GO.
 - Median position error 3.9 mm; heights 1.5–2.9 mm low.
 - The one fail (A04) was on the turn: 5.7° against a 5° bar, with a 3.0 mm position error.
-- The planned check that WSL and the Pi give identical answers was skipped. Every scored number came from the Pi itself.
+- **Offline replay** (`replay/`): anyone can rerun `find_block` on the saved photos and get the same scores. On a Windows laptop (numpy 2.4.6, OpenCV 4.14), all 24 spots gave answers identical to the Pi's (0.00 mm). That replaces the planned WSL-vs-Pi check.
 
 **Checks added after review (Nov 16):**
 - **Under the original 1 mm / 1° agreement limits:** 7 spots qualify, and all 7 pass (median 3.5 mm). A04, the one fail, drops out under those limits.
@@ -135,7 +135,6 @@ A spot is kept only if the two lid-on reads agree.
 - **Grip height:** with the lid, the tagged block is gripped about 4.5 mm higher.
 - **The grab keeps the first look's turn.** In the first untagged test, the far and close looks differed by about 9.5° and the grab still held. The turn is the agent code's weakest number (the A04 fail).
 - **Accuracy was measured only from home** (no hover spots). The answer-spot truth relies on one tower camera, and its agreement limits were loosened.
-- **The WSL-vs-Pi equivalence was not checked.** All scoring was done on the Pi, so it doesn't affect the results.
 
 ## 9. Where things are
 

@@ -75,6 +75,8 @@ Read at the start of every session. Update after every finished piece of work.
 
 - Review follow-ups (Nov 16): token scan clean (lab token in no repo file, git history, transcript or Pi data copy). `score.py --agree MM DEG`: original 1 mm/1 deg limits -> 7 of 7 pass, median 3.5 mm. Height error is the answer key's (lid reads the block top at 52.3-53.7 mm, real block 50.5; find_block always gives 50.8). Stats: Wilson 17/20 64-95%, 18/20 70-97%, 9/10 60-98%; exact McNemar p = 1.0 as run (S11 vs S13) and after the fix (S11). All added to `logs/project_brief.md`. Blaine's to-do from the review: topic approval (Groups sheet + Discord), pick a venue/template, Drive backup. Next candidate: offline replay package for graders.
 
+- **Offline replay package (Nov 16):** `replay/` (make_bundle.py, replay.py, README.md, requirements.txt). Bundle built at `C:/Users/blain/untagged_study_secrets/untagged_replay_bundle.zip` (22.5 MB, 124 files; not in git, goes to Drive/Zenodo). Replay on the laptop (Python 3.11.9, numpy 2.4.6, OpenCV 4.14) reproduces 9/10 GO (median 3.9 mm) and 7/7 under 1 mm/1 deg, and all 24 spots give identical answers to the Pi (0.00 mm): this also covers the skipped Pi-vs-WSL check.
+
 ## Done
 
 - Repo skeleton committed (`b876698`): untouched copy of camera_guided_robot_arm at `70235f0` in `arm/`, plus study folders, `PLAN.md`, `CLAUDE.md`.
