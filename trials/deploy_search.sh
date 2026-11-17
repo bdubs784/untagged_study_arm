@@ -11,6 +11,7 @@ DST=untagged_study_arm
 cd "$(dirname "$0")/.."
 SRC=arm/pi
 CHANGED="armlab/modes/grasp.py armlab/cli.py armlab/modes/lab.py"
+SYNC="tests/test_locator.py"      # the Pi's copy lacks the Nov 16 search test (checked Nov 17: it passes either way)
 NEW="armlab/modes/searchtest.py armlab/modes/relocate.py tests/test_search_strategy.py tests/test_searchtest.py \
      tests/test_relocate.py tests/test_lab_search.py"
 declare -A WAS=( [armlab/modes/grasp.py]=b2b4afcadecdc68c6f63a9d252435c08
@@ -18,7 +19,7 @@ declare -A WAS=( [armlab/modes/grasp.py]=b2b4afcadecdc68c6f63a9d252435c08
                  [armlab/modes/lab.py]=661b5b64bd98f236a523dd5edf476c00 )
 
 if [ "${1:-}" = "--rollback" ]; then
-  for f in $CHANGED; do ssh "$PI" "cp ~/$DST/$f.bak_nov17 ~/$DST/$f"; done
+  for f in $CHANGED $SYNC; do ssh "$PI" "cp ~/$DST/$f.bak_nov17 ~/$DST/$f"; done
   for f in $NEW; do ssh "$PI" "rm -f ~/$DST/$f"; done
   ssh "$PI" "rm -f ~/$DST/search_eval.py; rm -rf ~/$DST/example_strategy"
   echo "Rolled back to the Nov 16 study code."
@@ -29,12 +30,12 @@ for f in $CHANGED; do
   have="$(ssh "$PI" "md5sum ~/$DST/$f" | cut -d' ' -f1)"
   [ "$have" = "${WAS[$f]}" ] || { echo "NOT DEPLOYED: the Pi's $f is $have, not the Nov 16 study version ${WAS[$f]}" >&2; exit 1; }
 done
-for f in $CHANGED; do ssh "$PI" "cp ~/$DST/$f ~/$DST/$f.bak_nov17"; done
-for f in $CHANGED $NEW; do scp -q "$SRC/$f" "$PI:$DST/$f"; done
+for f in $CHANGED $SYNC; do ssh "$PI" "cp ~/$DST/$f ~/$DST/$f.bak_nov17"; done
+for f in $CHANGED $SYNC $NEW; do scp -q "$SRC/$f" "$PI:$DST/$f"; done
 scp -q trials/search_eval.py "$PI:$DST/search_eval.py"
 ssh "$PI" "mkdir -p ~/$DST/example_strategy"
 scp -q trials/example_strategy/search_strategy.py "$PI:$DST/example_strategy/search_strategy.py"
-for f in $CHANGED $NEW; do
+for f in $CHANGED $SYNC $NEW; do
   want="$(md5sum "$SRC/$f" | cut -d' ' -f1)"
   have="$(ssh "$PI" "md5sum ~/$DST/$f" | cut -d' ' -f1)"
   [ "$want" = "$have" ] || { echo "md5 mismatch on $f after copying: $have vs $want" >&2; exit 1; }
