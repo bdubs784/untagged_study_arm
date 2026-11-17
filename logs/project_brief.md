@@ -130,6 +130,21 @@ A spot is kept only if the two lid-on reads agree.
 - Tagged S11 and S12 failed because no camera saw the block from the hover. Untagged S11 held.
 - Tagged S02's counted run crashed during the set-down, after the squeeze had held, because one ESP32 reply was missing a field. It counts as held.
 
+**Analysis of the picks** (`report/analyze_picks.py`, details in `report/analysis.md`):
+- **Time:**
+  - median 49.9 s per held pick tagged, 58.7 s untagged;
+  - the extra time is the far looks (+2.7 s), the close look (+2.2 s) and set-down/home (+3.5 s), not the search;
+  - `find_block` was called 217 times on the Pi (5–18 per pick), median 0.49 s, 90th percentile 0.74 s, max 0.87 s, under the 1 s budget.
+- **Found from home:** 3 of 20 tagged, 5 of 20 untagged; the rest needed the search.
+- **The close look's correction** (how far the hand camera moved the block's position from the far estimate):
+  - tagged median 9.5 mm (2.7–13.0), untagged median 3.1 mm (0.3–14.5);
+  - this is self-consistency within each locator, not accuracy against truth;
+  - the tagged runs' lid puts the tag about 4 mm above the height the grasp program assumes for the tag, which can shift the far estimate, so part of the tagged number may be that.
+- **Set-down:** median 7.4 mm tagged, 9.1 mm untagged, between where the block was picked up and where it was put back.
+- **The agent's session:**
+  - 175 replies; 174k output tokens, 33.3M cache-read tokens, 351k cache-write tokens;
+  - about $12–13 at Opus 5.5 API prices (API-equivalent), mostly cache reads.
+
 ## 7. Changes made during the trials (in order)
 
 1. **The search was enabled for untagged.** The original plan turned the arm's search sweep off with `--locator untagged`, so a round would fail if the block wasn't seen from home. After the tagged run, only 3 of 20 tagged picks had found the block from home; 17 needed the search. The first untagged try (S01) failed from home with no search. The search was then enabled for untagged: same search pose and stops, `find_block` at each still stop. The tagged path was unchanged. That S01 try was redone.
