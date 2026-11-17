@@ -1,0 +1,207 @@
+% =====================================================================================================
+% Group 23 report skeleton: AGENT 2027 short paper format (IEEE conference, max 5 pages INCLUDING references).
+%
+% Red [bracketed] notes say what goes in each spot. They are directions, not text: replace every one
+% with your own writing, then delete the \note macro's uses. Facts and numbers: logs/project_brief.md
+% (section numbers below point into it). The class rule: the report text is written by you, not by AI.
+%
+% Build (MiKTeX is installed):   cd report/paper   then   latexmk -pdf main.tex
+% Rough page budget with these figures: text about 3 pages, figures + table about 1.5, references 0.5.
+% If you run over 5 pages, cut fig_agent_timeline first, then fig_accuracy (put its numbers in the text).
+% =====================================================================================================
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+\usepackage{cite}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage{url}
+\graphicspath{{../}}
+
+% A visible placeholder: delete every \note{...} before submitting.
+\newcommand{\note}[1]{\textcolor{red}{[#1]}}
+
+\begin{document}
+
+\title{\note{Title: short, says what was tested and the result, e.g. what replaced what, and how it did}}
+
+% Single-anonymous review, so the names go on the paper.
+\author{\IEEEauthorblockN{\note{Your name}}
+\IEEEauthorblockA{\textit{Department of Computer Science} \\
+\textit{Colorado State University}\\
+Fort Collins, CO, USA \\
+\note{email}}
+\and
+\IEEEauthorblockN{\note{Teammate's name}}
+\IEEEauthorblockA{\textit{Department of Computer Science} \\
+\textit{Colorado State University}\\
+Fort Collins, CO, USA \\
+\note{email}}
+}
+
+\maketitle
+
+% ---------------------------------------------------------------------------------------------------
+\begin{abstract}
+\note{150--200 words, one paragraph. In order: (1) the problem: the arm only finds blocks that carry an
+AprilTag; (2) what you did: a fresh, locked-down coding agent wrote the untagged block finder from camera
+tools and a world model alone, then you froze its code and plugged it into the unchanged grasp program;
+(3) how you tested it: same 20 squares, same block, tag lid on vs off; (4) the headline numbers (17/20 vs
+17/20; 18/20 after the search fix) and the accuracy check (9/10 spots); (5) the one-line takeaway (parity,
+small sample). Brief sections 1, 5, 6.}
+\end{abstract}
+
+\begin{IEEEkeywords}
+\note{4--6 keywords, e.g. the agent, robot grasping, perception, fiducial markers}
+\end{IEEEkeywords}
+
+% ---------------------------------------------------------------------------------------------------
+\section{Introduction}
+\note{About 0.6 column. Paragraph 1: why tags are a limitation (every object must be marked, and the arm
+can't handle anything plain). Paragraph 2: the idea: give a coding agent tools, not hints, and see whether
+its code can stand in for the tag. Paragraph 3: the research question in one sentence (brief section 1).
+Paragraph 4: contributions as a short bulleted list: the isolated agent setup with safe arm tools, the
+drop-in comparison on the real arm, and the result plus an honest list of what the study can't show.}
+
+% ---------------------------------------------------------------------------------------------------
+\section{Related Work}
+\note{About 0.5 column, 3 short paragraphs, each ending with how your work differs.
+(1) LLMs writing robot code: Code as Policies \cite{liang2023cap}, ProgPrompt \cite{singh2023progprompt}:
+the model writes the program the robot runs. (2) Agents in the loop: Agent as Policy
+\cite{jia2026agentaspolicy}: the agent stays in control during every task and has a depth camera. Yours
+wrote one component offline, then was removed, so the trials test the code alone. (3) Fiducial markers:
+AprilTag \cite{olson2011apriltag,wang2016apriltag2}, your baseline, and why marker-free perception is
+harder. Optional: CaP-X and RAPID (add their BibTeX first).}
+
+% ---------------------------------------------------------------------------------------------------
+\section{Method}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{fig_pipeline.png}
+\caption{\note{Caption: the two phases. Top: the agent's isolated session and what protected the arm.
+Bottom: the frozen code inside the unchanged grasp program, and how a pick was scored.}}
+\label{fig:pipeline}
+\end{figure*}
+
+\subsection{Hardware and the existing grasp program}
+\note{About 1 paragraph: the 6-joint arm and its Pi, the three cameras, the world model (camera poses, mat
+tags), and the grasp steps (find, hover, close look, grab, squeeze check). Say the safety checks stayed on.
+Brief section 2. Refer to Fig.~\ref{fig:pipeline}.}
+
+\subsection{The experiment agent and its isolation}
+\note{1--2 paragraphs: the fresh Claude Code session \cite{claudecode} and its three MCP tools \cite{mcp}
+(photo, look, hover); lab-mode protections (floor, temperature, motion budget, lock); the lockdown
+(sandbox, network allowlist, edit hook, nothing else enabled); what the brief contained and did NOT
+contain (no method hints); the function contract; the one question it asked and the two data requests.
+Brief section 3.}
+
+\subsection{Plugging the code in}
+\note{1 paragraph: the 	exttt{-{}-locator untagged} flag, the switches identical in both runs, the code review
+before use (banned words, imports only numpy and OpenCV \cite{bradski2000opencv}), and timing on the Pi.
+Brief section 4.}
+
+\subsection{Accuracy check before live picks}
+\note{1 paragraph: the 3D-printed tag lid as ground truth, the lid on / off / on procedure, the
+agreement rule, the pass bars (15 mm, 5 degrees, 70\%). Mention the lid offset (4.5 mm). Brief section 5.
+Fig.~\ref{fig:overlay} shows one spot.}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{fig_overlay.png}
+\caption{\note{Caption: same plain tower-camera photo (lid removed); left: block from the tag lid read
+just before; right: block from the agent's find\_block; how far apart they are (4.3 mm, 3.1 degrees).}}
+\label{fig:overlay}
+\end{figure}
+
+\subsection{Pick trials}
+\note{1 paragraph: 20 paper squares (hidden under the block), the same solid block in both runs (lid on =
+tagged, lid off = untagged), one try per square, same order, scoring = squeeze says held AND you saw it
+lift (watched live). Brief section 6. Mention the statistics you used: Wilson intervals
+\cite{wilson1927} and the paired exact McNemar test \cite{mcnemar1947}.}
+
+% ---------------------------------------------------------------------------------------------------
+\section{Results}
+
+\subsection{Accuracy check}
+\note{1 short paragraph: 9 of 10 spots pass (GO), median error, the one turn failure (A04), and the
+stricter re-score (7/7). Refer to Fig.~\ref{fig:accuracy}. Brief section 5.}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{fig_accuracy.png}
+\caption{\note{Caption: what each dot is, what the dashed bars are, and what filled vs hollow means.}}
+\label{fig:accuracy}
+\end{figure}
+
+\subsection{Pick trials}
+\note{1--2 paragraphs: Table~\ref{tab:results} numbers, then where the misses were
+(Fig.~\ref{fig:squares}): S07 failed the same way in both runs, S11 only tagged, S13 only untagged (as
+run). Report 17/20 as the headline and 18/20 as the post-hoc number, and say the difference is not
+significant. Brief sections 5 (Statistics) and 6.}
+
+\begin{table}[t]
+\caption{Pick results on the same 20 squares}
+\label{tab:results}
+\centering
+\begin{tabular}{@{}lccl@{}}
+\toprule
+Run & Held & 95\% CI\textsuperscript{a} & Misses \\
+\midrule
+Tagged (AprilTag lid)          & 17/20 & 64--95\% & S07, S11, S12 \\
+Untagged, as run               & 17/20 & 64--95\% & S07, S12, S13 \\
+Untagged, after search fix\textsuperscript{b} & 18/20 & 70--97\% & S07, S12 \\
+\bottomrule
+\end{tabular}
+
+\vspace{2pt}
+\begin{minipage}{\columnwidth}\footnotesize
+\textsuperscript{a}Wilson score interval. Paired exact McNemar vs.\ tagged: $p = 1.00$ for both untagged rows.\\
+\textsuperscript{b}\note{one line: what the fix was and that it was decided after seeing results}
+\end{minipage}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{fig_square_map.png}
+\caption{\note{Caption: the squares seen from above, what each marker means, and the dagger on S13.}}
+\label{fig:squares}
+\end{figure}
+
+\subsection{How the agent worked}
+\note{1 paragraph: session length, tool counts, how it used the data requests (blocks centred on mat tags
+so it could check itself), and anything interesting from its notes (untagged/NOTES.md). This answers your
+proposal's ``tactics and where it gets stuck''. Fig.~\ref{fig:timeline}. Brief section 3.}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{fig_agent_timeline.png}
+\caption{\note{Caption: what each row is, what the ticks and dashed lines mean.}}
+\label{fig:timeline}
+\end{figure}
+
+% ---------------------------------------------------------------------------------------------------
+\section{Discussion}
+\note{About 0.75 column. (1) What the result means: parity with the tag on this setup. (2) The changes made
+during the trials and why (brief section 7), stated plainly, including that one was post-hoc. (3) Threats to
+validity: small sample, one table and lighting, rough square placement, different search (sweep vs still
+looks), grip height with the lid, accuracy only measured from home, the height bias in the answer key
+(brief sections 5 and 8). (4) What you'd say about using an agent this way: what it was good at, what it
+needed from you.}
+
+% ---------------------------------------------------------------------------------------------------
+\section{Conclusion and Future Work}
+\note{About 0.3 column. One paragraph answering the research question. Then future work: blocks of
+different sizes or colours (the proposal's stretch goal), more trials and positions, the same search for
+both runs, letting the agent improve its code between rounds, other agents or models.}
+
+% ---------------------------------------------------------------------------------------------------
+\section*{Acknowledgment}
+\note{Optional, one line. If the venue or class wants an AI-use statement, put it here: which parts AI
+did (the experiment itself, setup code, figures) and that the text is yours.}
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}
