@@ -79,7 +79,12 @@ def main():
     p.add_argument("--locator", choices=("tag", "untagged"), default="tag",
                    help="grasp: how the block is found. tag (default): its AprilTag (cube.locate). untagged: the "
                         "find_block in pi/agent_locator/ (needs --hunt off --no-blind --no-watch --hand-rel "
-                        "--height-stop, and no search: the round fails if home does not see the block)")
+                        "--height-stop; when home does not see the block it searches with still looks)")
+    p.add_argument("--search", default=None,
+                   help="grasp, searchtest: with --locator untagged, how it searches when home does not see the "
+                        "block: patch (default: the stops, then a still look every 6 deg), original (the stops "
+                        "only, as before the Nov 16 fix), or a folder with search_strategy.py (next_look). Any "
+                        "--search also skips looking where the block was last seen, so every search starts blind")
     p.add_argument("--no-blind", action="store_true",
                    help="grasp: if the gripper camera never sees the block at the hover, stop instead of going on "
                         "the block filter's estimate")

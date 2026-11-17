@@ -467,7 +467,7 @@ def search(w, zone, check, speed):
         print(f"   seen from the search pose, without sweeping (base {arm_angles()[5]:+.1f})")
         return got
     lo, hi = BASE_RANGE
-    if LAST_BLOCK.get("xyz") is not None:
+    if LAST_BLOCK.get("xyz") is not None and not SEARCH_FAIR:
         t = aim_base_at(w, LAST_BLOCK["xyz"])
         if t is not None and abs(t - float(arm_angles()[5])) > 1.0:
             print(f"   looking where it was last seen first (base {t:+.1f})")
@@ -477,27 +477,18 @@ def search(w, zone, check, speed):
             if got is not None:
                 print(f"   found it at base {t:+.1f}")
                 return got
-    # --locator untagged: the same poses and stops, find_block at each still look. While the gripper camera is paused
-    # it gets no fresh frames, so find_block gets the base cameras' pictures (the tag search sees only those too).
-    # The moving sweeps watch for tag 7 only, so in their place it takes a still look every UNTAGGED_STEP_DEG over the
-    # whole base range (far end first, then back the other way), skipping the stops already looked from. Nov 16: two
-    # squares no still stop covers were found by the sweep in the tagged run and missed by the stops-only search.
-    untagged = S.locator == "untagged"
+    # --locator untagged: the same search pose, then still looks chosen by a search strategy (untagged_search):
+    # find_block at each one with the base cameras (the gripper camera is paused, so it gets no fresh frames up here).
+    # The moving sweeps below watch for tag 7 only, so untagged never uses them.
     b = float(arm_angles()[5])
+    if S.locator == "untagged":
+        return untagged_search(w, b, SEARCH_STRATEGY or "patch")
     stops = search_stops(w)
     if stops and abs(b - stops[-1]) < abs(b - stops[0]):    # start from the nearer end
         stops = stops[::-1]
     ends = [(t, True) for t in stops]                       # then sweep the whole range as a fallback
     far = hi if not stops or stops[-1] >= stops[0] else lo
-    if not untagged:
-        ends += [(far, False), (lo if far == hi else hi, False)]
-    else:
-        step, last, up = UNTAGGED_STEP_DEG, (ends[-1][0] if ends else b), far == hi
-        grid = [float(t) for t in np.arange(lo, hi + 1e-6, step)]
-        grid = [t for t in grid if all(abs(t - s_) > 1.0 for s_ in stops) and abs(t - b) > 1.0]
-        first = sorted([t for t in grid if (t > last) == up], reverse=not up)
-        second = sorted([t for t in grid if (t > last) != up], reverse=up)
-        ends += [(t, True) for t in first + second]
+    ends += [(far, False), (lo if far == hi else hi, False)]
     _pause_cams(SEARCH_PAUSE_CAMS)
     try:
         for end, still in ends:
@@ -507,7 +498,7 @@ def search(w, zone, check, speed):
             if hit is None and still:
                 # don't wait for the gripper camera here: it's paused, so the wait would time out every stop
                 wait_fresh(time.time() + 0.3, cams=BASE_CAMS)
-                got = find_cube(w, cams=BASE_CAMS)[3] if untagged else find_cube(w)[3]
+                got = find_cube(w)[3]
                 if got is not None:
                     print(f"   found it at base {end:+.1f}")
                     return got
@@ -526,6 +517,153 @@ def search(w, zone, check, speed):
         return None
     finally:
         _pause_cams(())
+
+
+# ---------------------------------------------------------------------------------------------- untagged search
+# A search strategy picks the next still look's base angle from what the earlier looks found; the arm does the moving
+# and find_block the looking, the same way for every strategy. Built in: "original" (the greedy search stops only,
+# as run before the Nov 16 fix, blind where no stop's picture reaches) and "patch" (those stops, then a still look
+# every UNTAGGED_STEP_DEG over the rest of the base range: the Nov 16 fix). --search <folder>: a strategy written
+# by someone else (search_strategy.py with next_look(history, info)), loaded after the same banned-word scan as
+# find_block. Whatever a strategy asks for, the angle is clamped to the base range and the search stops after
+# SEARCH_MAX_LOOKS looks or SEARCH_MAX_S seconds.
+SEARCH_STRATEGY = None             # --search: None (= "patch"), "original", "patch", or a loaded next_look function
+SEARCH_FAIR = False                # --search given: skip "look where it was last seen first" (a test starts blind)
+SEARCH_MAX_LOOKS = 40
+SEARCH_MAX_S = 240.0
+SEARCH_LOG = []                    # the last untagged search's looks, for the run file
+_SEARCH_AGENT = {}
+
+
+def untagged_plan(w, b, kind="patch"):
+    """The still-look base angles of a built-in strategy, starting from base b (the stops nearer end first)."""
+    from ..grasp import BASE_RANGE
+    lo, hi = BASE_RANGE
+    stops = search_stops(w)
+    if stops and abs(b - stops[-1]) < abs(b - stops[0]):
+        stops = stops[::-1]
+    seq = [float(t) for t in stops]
+    if kind == "original":
+        return seq
+    if kind != "patch":
+        raise ArmError(f"unknown search strategy {kind!r}")
+    far = hi if not stops or stops[-1] >= stops[0] else lo
+    last, up = (seq[-1] if seq else b), far == hi
+    grid = [float(t) for t in np.arange(lo, hi + 1e-6, UNTAGGED_STEP_DEG)]
+    grid = [t for t in grid if all(abs(t - s_) > 1.0 for s_ in stops) and abs(t - b) > 1.0]
+    first = sorted([t for t in grid if (t > last) == up], reverse=not up)
+    second = sorted([t for t in grid if (t > last) != up], reverse=up)
+    return seq + first + second
+
+
+def load_search(spec):
+    """--search: "original" / "patch", or a folder holding search_strategy.py with next_look(history, info).
+    ArmError if it can't be used (missing, banned words, no next_look)."""
+    if spec in (None, "", "patch", "original"):
+        return spec or None
+    folder = os.path.abspath(os.path.expanduser(spec))
+    if _SEARCH_AGENT.get("dir") == folder:
+        return _SEARCH_AGENT["fn"]
+    path = os.path.join(folder, "search_strategy.py")
+    if not os.path.exists(path):
+        raise ArmError(f"--search: no {path}")
+    hits = agent_scan(folder)
+    if hits:
+        raise ArmError("--search refused: the strategy's code has " + "; ".join(hits[:10])
+                       + (f" (and {len(hits) - 10} more)" if len(hits) > 10 else ""))
+    import importlib.util
+    if folder not in sys.path:
+        sys.path.insert(0, folder)
+    spec_ = importlib.util.spec_from_file_location("agent_search_strategy", path)
+    mod = importlib.util.module_from_spec(spec_)
+    spec_.loader.exec_module(mod)
+    fn = getattr(mod, "next_look", None)
+    if not callable(fn):
+        raise ArmError(f"--search: {path} has no next_look function")
+    _SEARCH_AGENT.update(dir=folder, fn=fn)
+    return fn
+
+
+def _look_record(t, got, t0):
+    look = {"base": round(float(t), 2), "found": got is not None, "t": round(time.time() - t0, 2)}
+    if got is not None:
+        cams = got.get("cams", [])
+        look.update(xyz=[round(float(v), 1) for v in got["xyz"]],
+                    yaw_deg=round(float(got.get("yaw_deg", 0.0)), 1),
+                    cams=sorted(str(c) for c in (cams.keys() if isinstance(cams, dict) else cams)))
+    return look
+
+
+def search_ready(args):
+    """--search: only with --locator untagged; load the strategy (ArmError if it can't be used) and start the
+    searches blind (no "look where it was last seen"). Without --search: today's search, unchanged."""
+    global SEARCH_STRATEGY, SEARCH_FAIR
+    spec = getattr(args, "search", None)
+    SEARCH_LOG.clear()
+    if not spec:
+        SEARCH_STRATEGY, SEARCH_FAIR = None, False
+        return
+    if S.locator != "untagged":
+        raise ArmError("--search is for --locator untagged (the tag search sweeps for tag 7 instead)")
+    SEARCH_STRATEGY, SEARCH_FAIR = load_search(spec), True
+
+
+def search_name():
+    """What searched, for the run file: "patch", "original", or the strategy folder's name."""
+    if SEARCH_STRATEGY is None or isinstance(SEARCH_STRATEGY, str):
+        return SEARCH_STRATEGY or "patch"
+    return "agent:" + os.path.basename(_SEARCH_AGENT.get("dir", "?"))
+
+
+def untagged_search(w, b, strategy="patch", log=None):
+    """Still looks from the search pose wherever the strategy says, find_block at each, until it finds the block,
+    gives up (None) or hits a cap. Returns the block or None. Every look goes into SEARCH_LOG (and log if given)."""
+    import math
+    from ..grasp import BASE_RANGE
+    lo, hi = BASE_RANGE
+    if isinstance(strategy, str):
+        plan = untagged_plan(w, b, strategy)
+        nxt = lambda hist, info: plan[len(hist)] if len(hist) < len(plan) else None   # noqa: E731
+    else:
+        nxt = strategy
+    info = {"base_range": (float(lo), float(hi)), "start_base": float(b), "max_looks": SEARCH_MAX_LOOKS,
+            "max_s": SEARCH_MAX_S, "original": untagged_plan(w, b, "original"), "patch": untagged_plan(w, b, "patch")}
+    hist = []
+    t0 = time.time()
+    _pause_cams(SEARCH_PAUSE_CAMS)
+    try:
+        while len(hist) < SEARCH_MAX_LOOKS and time.time() - t0 < SEARCH_MAX_S:
+            try:
+                t = nxt([dict(h) for h in hist], dict(info))
+            except Exception as e:                       # the strategy's own bug ends the search, not the program
+                print(f"   the search strategy failed ({type(e).__name__}: {e}): giving up")
+                hist.append({"error": f"{type(e).__name__}: {e}", "t": round(time.time() - t0, 2)})
+                break
+            if t is None:
+                break
+            try:
+                t = float(t)
+            except (TypeError, ValueError):
+                print(f"   the search strategy asked for {t!r}, not an angle: giving up")
+                break
+            if not math.isfinite(t):
+                break
+            t = min(max(t, lo), hi)
+            print(f"   turning the base to look from {t:+.0f}...")
+            with trace.span("base", f"search stop {t:+.0f}"):
+                _sweep_to(t)
+            wait_fresh(time.time() + 0.3, cams=BASE_CAMS)
+            got = find_cube(w, cams=BASE_CAMS)[3]
+            hist.append(_look_record(t, got, t0))
+            if got is not None:
+                print(f"   found it at base {t:+.1f}")
+                return got
+        return None
+    finally:
+        _pause_cams(())
+        SEARCH_LOG[:] = hist
+        if log is not None:
+            log[:] = hist
 
 
 def cube_text(cube, w=None):
@@ -1569,7 +1707,8 @@ def finish_run(result, blk=None, near=None, cube=None):
                "t0": round(LAPS.t0, 3), "trace": trace.dump(),
                "looks_raw": list(LOOKS_RAW), "slack_gp": dict(SLACK_GP) or None}
         if S.locator != "tag":
-            got.update(locator=S.locator, agent_calls=list(AGENT_CALLS))
+            got.update(locator=S.locator, agent_calls=list(AGENT_CALLS),
+                       search=search_name(), search_looks=list(SEARCH_LOG))
         if n.get("carry") is not None:
             got["carried_mm"] = [round(float(v), 1) for v in n["carry"]]
         if near is not None and cube is not None:            # how far the close-up look moved the estimate
@@ -1599,6 +1738,7 @@ def mode_grasp(args):
         raise ArmError("Say --snap (look and save, no planning), --dry (plan only), --hover (go above the block "
                        "and stop) or --grab (the whole grab).")
     untagged_ready()                      # --locator untagged: its switches and its code, before anything moves
+    search_ready(args)                    # --search: the strategy loads (and is allowed) before anything moves
     S.exact_table = True
     check = load()
     w = check.w
