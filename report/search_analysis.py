@@ -25,7 +25,7 @@ import matplotlib.pyplot as plt  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-from make_figures import wilson, mcnemar_exact, BLUE, ORANGE, AQUA, INK, INK2, GRID, COL  # noqa: E402
+from make_figures import wilson, mcnemar_exact, BLUE, ORANGE, AQUA, INK2, COL  # noqa: E402
 
 STRATS = ("original", "patch", "agent")
 COLORS = {"original": ORANGE, "patch": BLUE, "agent": AQUA}

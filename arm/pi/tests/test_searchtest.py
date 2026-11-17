@@ -66,7 +66,7 @@ def test_found_from_home_does_not_search(fake):
 
 def test_search_then_back_home(fake):
     T, G, st, args, tmp = fake
-    rec = T.mode_searchtest(args)
+    T.mode_searchtest(args)
     assert st["searched"] == 1 and st["home_calls"] == [0.0]
     run = read_run(tmp)
     assert run["found"] and not run["from_home"] and run["n_looks"] == 4 and run["xyz"][:2] == [250.0, -90.0]

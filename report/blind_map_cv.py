@@ -8,7 +8,6 @@ then predict the one left out.
 """
 import argparse
 import itertools
-import json
 import os
 import sys
 

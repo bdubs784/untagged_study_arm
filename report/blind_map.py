@@ -33,7 +33,6 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "arm", "pi"))
 from armlab.world import World  # noqa: E402
 from armlab.modes import grasp as G  # noqa: E402
-from armlab.grasp import BASE_RANGE  # noqa: E402
 from armlab import grasp as _g  # noqa: E402
 from armlab.cube import CUBE_MM  # noqa: E402
 

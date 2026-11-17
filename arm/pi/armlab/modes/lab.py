@@ -257,7 +257,6 @@ class Mover:
 
     def hover(self, x, y):
         """Plan grasp's hover for (x, y), check the floor all the way, then go there by grasp's own checked route."""
-        from . import grasp as MG
         p, cube = self.plan_hover(x, y)
         self.hover_checks(p)
         self._timed(self._hover, p, cube)

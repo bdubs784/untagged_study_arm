@@ -12,7 +12,6 @@ picked up, and for untagged picks every find_block call and its time on the Pi. 
 """
 import argparse
 import json
-import math
 import os
 import statistics as st
 import sys
@@ -25,7 +24,7 @@ import matplotlib.pyplot as plt  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-from make_figures import BLUE, ORANGE, INK, INK2, MUTED, GRID, COL, pick_log, outcomes  # noqa: E402
+from make_figures import INK, COL, pick_log  # noqa: E402
 
 PHASES = [("search", "search"), ("looks", "far looks"), ("to hover", "to hover"), ("close look", "close look"),
           ("in", "in + close + lift"), ("home", "set down + home")]
