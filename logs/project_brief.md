@@ -50,6 +50,15 @@ Our robot arm normally finds a block from an AprilTag on its top face (tag 7, 30
   | Write | 3 |
   | asked us a question | 1 |
 
+- **Code iterations** (from the transcript): 35 changes to `find_block.py` over the hour. That's 2 whole-file writes and 6 edits with Claude Code's edit tools, plus 27 patches from the shell (Python string replacements and `sed -i`, including parameter sweeps). It ran its own scripts often: `find_block.py` mentioned in 54 shell commands, its truth-check script `evalgt.py` 23 times.
+- **Its four attempts** (its own `NOTES.md`):
+  1. the method;
+  2. speed (down to 0.1–0.65 s per call on one core);
+  3. the hand camera's pose, by aligning the photo to a drawing of the table tags;
+  4. a second block layout and the sparse-texture case.
+
+  Its own whole-call check against the tag-centred blocks: max 3.6–4.1 mm, turn max 4.6°. It flagged the turn from the tower cameras as its tightest margin (4.6° against 5°), which matches A04, the one go/no-go fail.
+- **Its working files**, recovered from the WSL disk on Nov 17: `untagged_study_secrets/agent_data/` (99 photos with poses; `_agent_untagged_folder/` has `NOTES.md`, 11 scratch scripts and its debug images).
 - Its output, `untagged/find_block.py` (891 lines), was frozen at commit `a7a593a` and copied unchanged to the Pi.
 - Before use:
   - a banned-word scan (http, socket, VideoCapture, subprocess, `__import__`, importlib, exec, eval);

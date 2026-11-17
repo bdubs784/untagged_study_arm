@@ -242,9 +242,20 @@ def timeline(transcript, out):
         m = d.get("message") or {}
         for c in m.get("content") or [] if isinstance(m.get("content"), list) else []:
             if isinstance(c, dict) and c.get("type") == "tool_use":
-                calls.append(((t - t0).total_seconds() / 60, c["name"]))
+                calls.append(((t - t0).total_seconds() / 60, c["name"], c.get("input") or {}))
 
-    def group(name):
+    def changes_find_block(name, inp):
+        """A write to find_block.py: the Write/Edit tools, or a patch from the shell (python replace, sed -i, redirect)."""
+        if name in ("Write", "Edit"):
+            return str(inp.get("file_path", "")).endswith("find_block.py")
+        cmd = str(inp.get("command", "")) if name == "Bash" else ""
+        return bool(re.search(r"p=['\"]untagged/find_block\.py['\"]", cmd)
+                    or re.search(r"sed -i[^;|&]*untagged/find_block\.py", cmd)
+                    or re.search(r">\s*untagged/find_block\.py", cmd))
+
+    def group(name, inp):
+        if changes_find_block(name, inp):
+            return "change find_block"
         n = name.lower()
         if n.endswith("look"):
             return "look (arm)"
@@ -256,18 +267,16 @@ def timeline(transcript, out):
             return "run code (Bash)"
         if name in ("Read", "Grep", "Glob"):
             return "read"
-        if name in ("Edit", "Write"):
-            return "write code"
         return None
 
-    rows = ["look (arm)", "hover (arm)", "photo", "run code (Bash)", "read", "write code"]
+    rows = ["look (arm)", "hover (arm)", "photo", "change find_block", "run code (Bash)", "read"]
     by = collections.defaultdict(list)
-    for t, n in calls:
-        g = group(n)
+    for t, n, inp in calls:
+        g = group(n, inp)
         if g:
             by[g].append(t)
     rows = [r for r in rows if by[r]]
-    color = {"look (arm)": ORANGE, "hover (arm)": ORANGE, "photo": AQUA}
+    color = {"look (arm)": ORANGE, "hover (arm)": ORANGE, "photo": AQUA, "change find_block": AQUA}
     fig, ax = plt.subplots(figsize=(COL, 1.9))
     for i, r in enumerate(rows[::-1]):
         ax.vlines(by[r], i - 0.32, i + 0.32, color=color.get(r, BLUE), lw=0.9)
@@ -279,7 +288,7 @@ def timeline(transcript, out):
         ax.axvline(x, color=INK2, lw=0.7, ls=(0, (3, 2)), zorder=0)
         ax.text(x, len(rows) - 0.35, lab, fontsize=6, color=INK2, ha="center", va="bottom",
                 bbox=dict(fc=SURFACE, ec="none", pad=0.6))
-    end = max(t for t, _ in calls)
+    end = max(c[0] for c in calls)
     ax.set_xlim(0, math.ceil(end))
     ax.set_ylim(-0.6, len(rows) + 0.25)
     ax.set_yticks([])
