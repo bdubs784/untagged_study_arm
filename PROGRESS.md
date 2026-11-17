@@ -71,6 +71,8 @@ Read at the start of every session. Update after every finished piece of work.
 
 - Fact brief for review (not the report): `logs/project_brief.md`. Agent session stats from its transcript: ~1 h logged (19:19-20:21 UTC Nov 16), Bash 119, Read 53, hover 25, look 12, Edit 6, Write 3, 1 question.
 
+- help_log fixed from the transcript: data request 1 (tags 123/128/117, 19:38 UTC; then 4 looks, 15 hovers) moved from the help table to data requests; request 2 (474/129/106, 20:03 UTC; 4 looks, 9 hovers) completed; the block-colour question ("same cream blocks") added as help level 1. Brief updated.
+
 ## Done
 
 - Repo skeleton committed (`b876698`): untouched copy of camera_guided_robot_arm at `70235f0` in `arm/`, plus study folders, `PLAN.md`, `CLAUDE.md`.

@@ -34,7 +34,10 @@ Our robot arm normally finds a block from an AprilTag on its top face (tag 7, 30
   - the model pinned.
 - A sandbox test was run and passed before the real session, and passed again after fixes.
 - The brief gave it: the task, the function contract (`find_block(images, pose, world) -> {"xyz", "yaw_deg", "cams"} or None`), the block size, a ~1 s time budget per call, and the Pi's library versions. It contained no hints about the method.
-- It could ask us to move blocks. Those requests are logged in `logs/help_log.md`, under "Data requests".
+- It could ask us to move blocks. It did twice, both times asking for blocks centred on mat tags at chosen turns, so it could check its own answers against the tags' known positions:
+  - **Request 1:** tags 123, 128 (turned 45°) and 117. It then took 4 looks and 15 hovers.
+  - **Request 2:** tags 474, 129 and 106 (turned 45°). It then took 4 looks and 9 hovers.
+- It asked us one question: whether the test blocks would be the same cream colour (we said yes). We gave it no other help. Everything is logged in `logs/help_log.md`.
 - From the transcript, the session ran about 1 hour of logged time (19:19 to 20:21 UTC). Tool calls:
 
   | Tool | Calls |
