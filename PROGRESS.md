@@ -69,6 +69,8 @@ Read at the start of every session. Update after every finished piece of work.
 
 - **S12/S13 redos (Nov 16 18:00):** both found by the new still-look search (bases +51, +63). S12 went in and the squeeze said empty (fail; tagged S12 also failed). S13 held. **Final: tagged 17/20; untagged 17/20 as run, 18/20 after the search fix.** Videos (Blaine): S13 lifted, S12 didn't. All picks verified. Next: Drive backup (Pi data + videos), report figures.
 
+- Fact brief for review (not the report): `logs/project_brief.md`. Agent session stats from its transcript: ~1 h logged (19:19-20:21 UTC Nov 16), Bash 119, Read 53, hover 25, look 12, Edit 6, Write 3, 1 question.
+
 ## Done
 
 - Repo skeleton committed (`b876698`): untouched copy of camera_guided_robot_arm at `70235f0` in `arm/`, plus study folders, `PLAN.md`, `CLAUDE.md`.

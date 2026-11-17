@@ -1,0 +1,136 @@
+# Untagged block study: fact brief (not the report)
+
+Facts, numbers and decisions for reviewing against the assignment. Written with Claude as notes; the report itself is written by the students. All dates are Nov 16, 2026 unless noted.
+
+## 1. The question
+
+Our robot arm normally finds a block from an AprilTag on its top face (tag 7, 30 mm, family 36h11). Can a fresh AI coding agent, given only camera access and a model of the setup, write code that finds a plain, untagged block in 3D well enough for the arm's existing grasp program to pick it up as often as it does with the tag?
+
+## 2. Hardware and existing software
+
+- 6-joint hobby robot arm driven by an ESP32, controlled from a Raspberry Pi (Python, numpy 1.24.2, the Pi's own OpenCV; no scipy, no trained models allowed).
+- Three cameras: two on a tower beside the arm ("torre" and a webcam) and one on the gripper.
+- A calibrated world model (`world.json`): camera poses, about 170 AprilTags on the table mat with known positions, arm geometry and finger model.
+- The existing grasp program: find the block, plan a hover above it, take a close look with the gripper camera, go in, close, then check the squeeze. Safety checks (a safety map and an exact table check) stay on and were never loosened.
+
+## 3. The experiment agent and its isolation
+
+- A separate, brand-new Claude Code session (model Claude Opus 5.5 throughout; 175 replies, no model switches) ran in WSL2 on the laptop, in its own repo.
+- Its tools, through an MCP server on the laptop:
+  - `photo(cam)`;
+  - `look(base_angle)`: the arm at a fixed high pose, turning the base;
+  - `hover(x, y)`: the normal grab hover height over a spot.
+- Each tool saves a photo plus the arm pose. Motion goes through a "lab mode" on the Pi with:
+  - a token;
+  - a lock file, so lab mode and the grasp program never run together;
+  - a 66 mm table floor;
+  - a shoulder temperature limit (55 °C);
+  - a 10-minute motion budget.
+- Lockdown:
+  - Claude Code's sandbox with a strict network allowlist (Claude API and the MCP server only);
+  - no reads outside its folder;
+  - a hook that only allows edits in `untagged/`;
+  - skills, plugins, memory, sub-agents and cloud tools disabled;
+  - the model pinned.
+- A sandbox test was run and passed before the real session, and passed again after fixes.
+- The brief gave it: the task, the function contract (`find_block(images, pose, world) -> {"xyz", "yaw_deg", "cams"} or None`), the block size, a ~1 s time budget per call, and the Pi's library versions. It contained no hints about the method.
+- It could ask us to move blocks. Those requests are logged in `logs/help_log.md`, under "Data requests".
+- From the transcript, the session ran about 1 hour of logged time (19:19 to 20:21 UTC). Tool calls:
+
+  | Tool | Calls |
+  | --- | --- |
+  | Bash | 119 |
+  | Read | 53 |
+  | hover | 25 |
+  | look | 12 |
+  | Edit | 6 |
+  | Write | 3 |
+  | asked us a question | 1 |
+
+- Its output, `untagged/find_block.py` (891 lines), was frozen at commit `a7a593a` and copied unchanged to the Pi.
+- Before use:
+  - a banned-word scan (http, socket, VideoCapture, subprocess, `__import__`, importlib, exec, eval);
+  - a code check: it imports only time, numpy and cv2, has no file, network or environment access, has no hard-coded block positions, and uses only the photos, pose and world model it's given. Tag 7 is not in the world model.
+
+## 4. Plugging it in
+
+- A flag `--locator untagged` in the grasp program swaps the tag locator for `find_block`. With the flag off, the program behaves exactly as before; the tests show this (117 passing).
+- Switches identical in both runs:
+  - hunting off;
+  - the blind fallback off;
+  - the approach correction off;
+  - hand-relative close look on;
+  - a height stop on (stop if the block's top is more than 12 mm from the expected 50.8 mm).
+- Timing on the Pi: `find_block` took 0.12–0.87 s per call. It never raised an error or broke its contract in any run.
+
+## 5. Accuracy check before live picks (go/no-go)
+
+Ground truth came from a 3D-printed lid with tag 7 that fits over the plain block. The tag face sits 4.5 mm above the block's top (calipers: block 50.5 mm, block plus lid to the tag face 55.0 mm). Per spot:
+1. Lid on: read the tag 5 times.
+2. Lid off: save plain photos and the pose.
+3. Lid back on: read again.
+
+A spot is kept only if the two lid-on reads agree.
+
+- **Agreement limits:** loosened from 1 mm / 1° to 2 mm / 1.5° for far spots. Single-camera readings at about 400 mm varied by about 1.4 mm between lid swaps.
+- **Truth uses the tower camera only.** When both tower cameras saw the tag, the combined fit was bad (8–9 px, height about 10 mm off). Three early spots like that were excluded automatically (fit over 3 px).
+- **The lid offset was measured after capture.** Spots were taken with a 3.0 mm offset; the measured 4.5 mm was applied at scoring.
+- **Only far spots** (photos from the arm's home position) were collected. Hover spots were skipped once the go/no-go passed.
+
+**Result (the agent's code run on the Pi on the plain photos):**
+- **9 of 10 kept spots pass**, against bars of 15 mm and 5° and a needed 70%. That's a GO.
+- Median position error 3.9 mm; heights 1.5–2.9 mm low.
+- The one fail (A04) was on the turn: 5.7° against a 5° bar, with a 3.0 mm position error.
+- The planned check that WSL and the Pi give identical answers was skipped. Every scored number came from the Pi itself.
+
+## 6. Live pick trials
+
+- **Spots:** 20 paper squares (33 mm, taped once, hidden under the block, so no camera sees them). They span about 245–362 mm from the base axis, at bearings −45° to +49°.
+  - 14 were placed first; 6 more were added instead of repeating squares.
+  - Squares S02, S06 and S09 were moved before their tagged picks counted, because they were out of reach or too close. S09 was moved twice.
+- **Block:** the same solid block in both runs, the lid on for tagged and no lid for untagged. (Changed from the plan's old hollow tagged block, so the object is identical.) The lid means the tagged run grips about 4.5 mm higher up the block.
+- **Scoring:**
+  - A pick succeeds only if the raw squeeze check (logged before any tag-based lift check) says held **and** the video shows the block lifted.
+  - One try per square; the first counted try stands.
+  - Blaine watched every pick.
+- **Order:** S01–S20, in the same order in both runs.
+
+**Results**
+
+| | Held |
+| --- | --- |
+| Tagged | **17 / 20** (misses: S07, S11, S12) |
+| Untagged, as run | **17 / 20** (misses: S07, S12, S13) |
+| Untagged, after the search fix | **18 / 20** (misses: S07, S12) |
+
+- S07 failed the same way in both runs: the planner refused before the hover (the hand turn came too close to the block).
+- Tagged S11 and S12 failed because no camera saw the block from the hover. Untagged S11 held.
+- Tagged S02's counted run crashed during the set-down, after the squeeze had held, because one ESP32 reply was missing a field. It counts as held.
+
+## 7. Changes made during the trials (in order)
+
+1. **The search was enabled for untagged.** The original plan turned the arm's search sweep off with `--locator untagged`, so a round would fail if the block wasn't seen from home. After the tagged run, only 3 of 20 tagged picks had found the block from home; 17 needed the search. The first untagged try (S01) failed from home with no search. The search was then enabled for untagged: same search pose and stops, `find_block` at each still stop. The tagged path was unchanged. That S01 try was redone.
+2. **An S01 try was excluded.** Untagged S01 run 172320 had the lid still on: 4 tag-7 sightings, against 0 in every other untagged run. The next run (172445, held) counts.
+3. **The search gap was fixed, and S12 and S13 redone once each.** The untagged search skipped the tagged run's slow continuous sweep, because the sweep only watches for the tag. S12 and S13 sit where no still stop sees them; the tagged sweep found them at bases +41 and +43. Fix: still looks every 6° over the whole base range. One redo each: S13 held; S12 was found but the squeeze said empty, and the video confirmed it wasn't lifted. This change was made after seeing results, so both totals are reported.
+
+## 8. Known weak spots
+
+- **Small sample:** 20 picks per run, one table, one lighting setup, one day. The 17 vs 17 (or 18) difference is not statistically meaningful; it shows parity, not superiority.
+- **Rough square placement** and a wide spread of distances. Some squares are outside the 300–350 mm band we aimed for.
+- **Search differences:** the tagged run used a continuous sweep, and the untagged run uses still looks. The fix was decided after seeing the results.
+- **Grip height:** with the lid, the tagged block is gripped about 4.5 mm higher.
+- **The grab keeps the first look's turn.** In the first untagged test, the far and close looks differed by about 9.5° and the grab still held. The turn is the agent code's weakest number (the A04 fail).
+- **Accuracy was measured only from home** (no hover spots). The answer-spot truth relies on one tower camera, and its agreement limits were loosened.
+- **The WSL-vs-Pi equivalence was not checked.** All scoring was done on the Pi, so it doesn't affect the results.
+
+## 9. Where things are
+
+- Run files: `~/untagged_study_data/grasp_runs/` on the Pi.
+- Answer spots: `~/untagged_study_data/answers/` on the Pi.
+- Pick log: `trials/pick_log.md`.
+- Protocol: `trials/PROTOCOL.md`.
+- Plan: `PLAN.md`.
+- Progress log: `PROGRESS.md`.
+- Help and data-request log: `logs/help_log.md`.
+- Agent transcripts: outside git, in `untagged_study_secrets/agent_transcripts`.
+- Still to do: back up the data and videos to Google Drive; write the report (due Nov 27).
