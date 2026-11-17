@@ -18,7 +18,7 @@
 - Grasp mode, flag off: `python3 arm.py grasp --grab $G --hunt off --no-blind --no-watch --hand-rel --height-stop`,
   with `G="--data $HOME/untagged_study_data --grasp-depth 10 --table-margin 15 --hover-clear 0"`.
 - Record each pick: spot, raw squeeze (`squeeze_raw` in the run file: held, empty, or not seen, which counts as no),
-  attempts, video file. `python trials/tally_grabs.py <grasp_runs folder>` lists them.
+  attempts, whether Blaine saw it lift. `python trials/tally_grabs.py <grasp_runs folder>` lists them.
 
 ## Untagged picks (20 picks)
 
@@ -28,6 +28,6 @@
 
 ## A pick counts as a success only if
 
-The raw squeeze (`squeeze_raw`) says held **and** the video shows the block lifted. Not the program's own `RESULT`:
+The raw squeeze (`squeeze_raw`) says held **and** Blaine saw the block lifted (watched live; no video was recorded). Not the program's own `RESULT`:
 its lift check can turn "not seen" into held from the tag in the tagged runs but never in the untagged ones, and its
 after-set-down checks miss blocks that drifted when let go.

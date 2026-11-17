@@ -104,7 +104,7 @@ A spot is kept only if the two lid-on reads agree.
   - Squares S02, S06 and S09 were moved before their tagged picks counted, because they were out of reach or too close. S09 was moved twice.
 - **Block:** the same solid block in both runs, the lid on for tagged and no lid for untagged. (Changed from the plan's old hollow tagged block, so the object is identical.) The lid means the tagged run grips about 4.5 mm higher up the block.
 - **Scoring:**
-  - A pick succeeds only if the raw squeeze check (logged before any tag-based lift check) says held **and** the video shows the block lifted.
+  - A pick succeeds only if the raw squeeze check (logged before any tag-based lift check) says held **and** Blaine, watching live, saw the block lifted. No video was recorded.
   - One try per square; the first counted try stands.
   - Blaine watched every pick.
 - **Order:** S01–S20, in the same order in both runs.
@@ -125,7 +125,7 @@ A spot is kept only if the two lid-on reads agree.
 
 1. **The search was enabled for untagged.** The original plan turned the arm's search sweep off with `--locator untagged`, so a round would fail if the block wasn't seen from home. After the tagged run, only 3 of 20 tagged picks had found the block from home; 17 needed the search. The first untagged try (S01) failed from home with no search. The search was then enabled for untagged: same search pose and stops, `find_block` at each still stop. The tagged path was unchanged. That S01 try was redone.
 2. **An S01 try was excluded.** Untagged S01 run 172320 had the lid still on: 4 tag-7 sightings, against 0 in every other untagged run. The next run (172445, held) counts.
-3. **The search gap was fixed, and S12 and S13 redone once each.** The untagged search skipped the tagged run's slow continuous sweep, because the sweep only watches for the tag. S12 and S13 sit where no still stop sees them; the tagged sweep found them at bases +41 and +43. Fix: still looks every 6° over the whole base range. One redo each: S13 held; S12 was found but the squeeze said empty, and the video confirmed it wasn't lifted. This change was made after seeing results, so both totals are reported.
+3. **The search gap was fixed, and S12 and S13 redone once each.** The untagged search skipped the tagged run's slow continuous sweep, because the sweep only watches for the tag. S12 and S13 sit where no still stop sees them; the tagged sweep found them at bases +41 and +43. Fix: still looks every 6° over the whole base range. One redo each: S13 held; S12 was found but the squeeze said empty, and Blaine saw it wasn't lifted. This change was made after seeing results, so both totals are reported.
 
 ## 8. Known weak spots
 
@@ -146,4 +146,4 @@ A spot is kept only if the two lid-on reads agree.
 - Progress log: `PROGRESS.md`.
 - Help and data-request log: `logs/help_log.md`.
 - Agent transcripts: outside git, in `untagged_study_secrets/agent_transcripts`.
-- Still to do: back up the data and videos to Google Drive; write the report (due Nov 27).
+- Still to do: back up the data to Google Drive; write the report (due Nov 27).

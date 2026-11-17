@@ -192,3 +192,4 @@ Read at the start of every session. Update after every finished piece of work.
 
 ## Open questions
 
+- **Correction (Nov 17):** no pick videos exist. Blaine watched every pick live; "video shows lifted" in the docs meant his live check. Pick log, protocol, plan and brief reworded. The only images from the study are the answer-spot photos (`pi_data_nov16/answers/*/{torre,webcam,gripper}.jpg`) and the agent's look/hover photos; the grasp program saves none.

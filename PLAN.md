@@ -64,7 +64,7 @@ One wrapper, `locate_block`, in `modes/grasp.py`, called by `find_cube`, `look_u
 | Error from the far cameras | within 15 mm and 5 degrees |
 | Error up close at the hover | within 5 mm |
 | Detection rate | as close to 100% as possible |
-| Picks, 20 tagged vs 20 untagged at the same marked spots | squeeze test says held and the video shows it lifted |
+| Picks, 20 tagged vs 20 untagged at the same marked spots | squeeze test says held and Blaine sees it lift (live, no video) |
 | Attempts per pick | a missed look counts as a failed attempt |
 | Code iterations | the agent's commits |
 | Tool use | how many photos, looks and hovers it chose |
