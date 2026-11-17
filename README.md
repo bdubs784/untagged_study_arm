@@ -56,6 +56,20 @@ Small print: 20 picks per side is a small sample, so "a tie" means no detectable
 
 Photos and run data aren't in git. The data needed to check the accuracy result is on the **[Releases](https://github.com/bdubs784/untagged_study_arm/releases)** page.
 
+## Follow-up: can an agent search smarter? (built, not yet run)
+
+When the arm can't see the block from home, it searches by turning its base. Our original search missed two squares,
+and our patch fixed that by looking every 6°, but it's slow. The follow-up asks a fresh agent to write a better search
+strategy, tested on random spots against both of ours.
+
+- **`report/blind_map.py`:** where each search can see the block. Its visibility rule matches 39 of 40 real search looks.
+- **`report/search_sim.py`:** a simulator for search strategies, built on that rule.
+- **The commands:**
+  - `arm.py searchtest --search original|patch|<folder>`: one search from home, no grab;
+  - `arm.py relocate --to x,y`: moves the block with ordinary grabs.
+- **The experiment:** `trials/search_eval.py` (paired evaluation) and `agent_template_search/` (the agent's brief).
+- **Plan and steps:** `logs/search_experiment_plan.md` and `logs/search_runbook.md`.
+
 ## Try it
 
 **Re-check the accuracy result on your computer** (no robot needed):

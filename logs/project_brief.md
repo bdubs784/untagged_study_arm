@@ -171,3 +171,46 @@ A spot is kept only if the two lid-on reads agree.
 - Help and data-request log: `logs/help_log.md`.
 - Agent transcripts: outside git, in `untagged_study_secrets/agent_transcripts`.
 - Still to do: back up the data to Google Drive; write the report (due Nov 27).
+
+## 10. Why the original search missed S12 and S13, and the follow-up search experiment (Nov 17, offline)
+
+**A blind map** (`report/blind_map.py`, `fig_blind_map.png`):
+- **The visibility rule**, from the world model: a spot counts as seen from a search stop if the block's top is inside a tower camera's picture (torre ≥ 10 px from the edge, webcam ≥ 100 px) and the camera's line of sight passes ≥ 32 mm clear of the arm (upper arm, forearm and hand modelled as capsules).
+- **Checked against the 40 real still search looks** in the Nov 16 untagged run traces (the stop where each search found the block, and the stops before it that missed): **39 of 40 agree**.
+  - **Caveat:** the thresholds were chosen by looking at those same 40 looks, so this is a fit, not a held-out test. The runbook's step 1 tests it on the arm.
+- **Why S12 and S13 were missed:**
+  - only the webcam has them in its picture, from stops +70/+76 (~640 mm away);
+  - its line of sight passes just 8–25 mm from the arm there;
+  - `find_block` missed them at every such look, even on the redo searches. The redos found them at +51 and +63, where the line of sight was 41–54 mm clear.
+
+  So the original stops weren't too few: one camera saw the corner, but too close past the arm.
+- **Coverage over the area the stops were built for** (230–350 mm, bearing −45 to +50):
+
+  | Search | Area covered | Looks |
+  | --- | --- | --- |
+  | original | 81% | 7 |
+  | patch | 100% | 30 |
+
+  The patch reaches the S12/S13 corner only after 11–20 looks.
+
+**A simulator** (`report/search_sim.py`):
+- **How it works:** the same rule, plus a clock fitted on the Nov 16 traces (a base turn costs 0.084 s/deg + 0.46 s; a still look 1.64 s).
+- **Results on 500 random spots:**
+
+  | Search | Found | Mean time when it had to search |
+  | --- | --- | --- |
+  | original | 81% | 11.8 s |
+  | patch | 100% | 21.7 s |
+  | model-best fixed order (`report/search_bound.py`, 8 stops) | 100% | 14.3 s |
+
+**The follow-up experiment**, built but not run (`logs/search_experiment_plan.md`, `logs/search_runbook.md`):
+- **The question:** can a fresh agent write a search strategy that beats the patch?
+- **New code:**
+  - a strategy plug-in (`--search`);
+  - a search-only test mode (`searchtest`);
+  - a rough block mover (`relocate`; offline planner check 45/45);
+  - lab mode endpoints and MCP tools for the agent;
+  - its brief and lockdown;
+  - a paired evaluation on random spots.
+- **Status:** all tested offline (145 arm tests), not yet on the arm.
+
