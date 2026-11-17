@@ -1,71 +1,93 @@
-# Can a coding agent replace the AprilTag? (CS 440 final project, Group 23)
+# Can an AI coding agent teach a robot arm to see a plain block?
 
-Our robot arm finds blocks from an AprilTag on top. We gave a fresh, locked-down Claude Code session ("the experiment agent") camera tools and a read-only model of the setup, and no hints about the method. It wrote `find_block()`, which finds a **plain, untagged** block in 3D. We froze that code, plugged it into the unchanged grasp program with one flag, and compared picks on the same 20 squares with the tag lid on and with it off.
+A CS 440 final project (Group 23, Colorado State University, Fall 2026).
 
-**Result:** tagged held 17/20. Untagged held 17/20 as run, and 18/20 after a search fix made mid-trial. Paired exact McNemar p = 1.00, so this is parity, not a difference. Before the live picks, `find_block` passed 9 of 10 accuracy spots against the lid's tag (median 3.9 mm).
+![The study in one picture: the AI agent's session on top, its frozen code running the arm below](report/fig_pipeline.png)
 
-## Start here
+## The short version
 
-1. `agent_code/`: what the agent wrote: `find_block.py` (frozen at its commit `a7a593a`, MD5 `20e86b5b…`), its `NOTES.md` and its scratch scripts.
-2. `trials/pick_log.md`: every pick, with its run file, squeeze result and notes.
-3. `report/`: the paper (`report/paper/`), its figures, and the scripts that make them from the data.
-4. `logs/project_brief.md`: the facts and numbers in one place.
+We built a 3D-printed robot arm that picks up blocks on its own: **[camera_guided_robot_arm](https://github.com/bdubs784/camera_guided_robot_arm)**. It finds a block by reading an **AprilTag**, a printed QR-like square stuck on top. With no tag, the arm is blind.
 
-## What's where
+So we asked: **if we give an AI coding agent the arm's cameras and let it figure things out, can it write code that finds a plain block, with no tag, well enough to pick it up?**
 
-| Folder | What it holds |
+- **The agent:** a brand-new Claude Code session, locked in a sandbox. It got three tools (take a photo, turn the arm to look around, hover over a spot), a read-only description of the arm and cameras, and the task. It got **no hints about how to do it**.
+- **What it wrote:** in about an hour it wrote `find_block()`, 891 lines using only numpy and OpenCV. Then we froze the code and switched the agent off.
+- **The test:** we plugged that code into our unchanged grasp program with one switch (`--locator untagged`). Then we tried 20 picks with the tag and 20 without, on the same 20 spots with the same block.
+
+## The result
+
+| | Picks that held the block |
 | --- | --- |
-| `arm/` | The robot's code: Raspberry Pi (`pi/`), ESP32 firmware, hardware, simulation, tools. A copy of our arm repo at `70235f0`; the study's changes are one diff on top. The study added `--locator untagged` (`pi/armlab/modes/grasp.py`), lab mode for the agent (`pi/armlab/modes/lab.py`) and the lock file (`pi/armlab/lock.py`). |
-| `mcp_server/` | The laptop MCP server that gave the agent its three tools: `photo(cam)`, `look(base_angle)`, `hover(x, y)`. |
-| `lockdown/` | The agent's rules: Claude Code sandbox settings (no network but the API and our server), the edit-only-`untagged/` hook, WSL setup, the start scripts that refuse to run with anything missing, and the sandbox test. |
-| `agent_template/` | The agent's starting repo: its brief (`CLAUDE.md`, the task and function contract only) and `make_vendor.py`, which builds its read-only copy of the world model and arm code. |
-| `agent_code/` | The agent's output (see above). |
-| `groundtruth/` | The answer key: `answer_spot.py` reads the lid's tag (lid on), saves plain photos (lid off), reads again (lid on); `make_cap_tag.py` prints the lid's tag. |
-| `scoring/` | `run_agent.py` runs `find_block` on the saved plain photos; `score.py` compares its answers to the key. |
-| `replay/` | Re-runs the accuracy check offline from the data bundle, with no arm needed. |
-| `trials/` | The protocol, the printable squares, `tally_grabs.py` (reads the run files) and the pick log. |
-| `report/` | `make_figures.py`, `make_overlay.py`, `make_agent_figs.py`, the figures, and the LaTeX paper. |
-| `logs/` | Help and data-request log, fact brief, venue format, planning notes. |
-| `PLAN.md`, `PROGRESS.md`, `HANDOFF.md`, `CLAUDE.md`, `.claude/` | Our working plan, a dated progress log, the arm's handoff notes, and the instructions for the Claude Code session that built this setup. Kept as the record of how AI was used. |
+| With the tag (our normal arm) | **17 / 20** |
+| Without the tag (the agent's code) | **17 / 20** (18 / 20 after one fix to the search) |
 
-Data (photos, run files, answer spots, the agent's photos and transcript) is not in git. It lives in the replay bundle and our Drive backup.
+**A tie.** On this setup the agent's code did as well as the tag. Before the live picks we also measured its accuracy: on 10 test spots it was a median **3.9 mm** off, and 9 of 10 were inside our limits.
 
-## How to run
+![Same photo, two answers: where the tag says the block is, and where the agent's code says it is](report/fig_overlay.png)
 
-**Tests** (laptop or Pi; there's a GitHub Actions workflow too):
+Small print: 20 picks per side is a small sample, so "a tie" means no detectable difference, not proof they're equal. We also changed one thing mid-trial (the search fix) and report both numbers. The full list of caveats is in `logs/project_brief.md`.
+
+## Where to look
+
+| If you want… | Open |
+| --- | --- |
+| The code the AI wrote | [`agent_code/find_block.py`](agent_code/find_block.py), plus its own notes in [`agent_code/NOTES.md`](agent_code/NOTES.md) |
+| Every pick and how it went | [`trials/pick_log.md`](trials/pick_log.md) |
+| All the facts and numbers | [`logs/project_brief.md`](logs/project_brief.md) |
+| The paper and its figures | [`report/`](report/) |
+| How we kept the AI safe and honest | [`lockdown/`](lockdown/) and [`mcp_server/`](mcp_server/) |
+
+## What's in this repo
+
+| Folder | In plain words |
+| --- | --- |
+| `arm/` | The robot's own code, copied from [camera_guided_robot_arm](https://github.com/bdubs784/camera_guided_robot_arm). Our study changes are on top: the `--locator untagged` switch, a safe "lab mode" for the agent, and a lock so two programs never move the arm at once. |
+| `agent_code/` | What the AI agent wrote, unchanged. |
+| `agent_template/` | What the agent started with: its task description and a read-only copy of the arm's model. |
+| `mcp_server/` | The bridge that gave the agent its three tools (photo, look, hover). |
+| `lockdown/` | The agent's sandbox: no internet, no reading outside its folder, edits only in its own code folder. |
+| `groundtruth/` | The answer key. A lid with a tag fits over the plain block: tag on → we know where the block is; lid off → the photo the agent's code gets graded on. |
+| `scoring/` | Grades the agent's answers against the answer key. |
+| `replay/` | Re-runs that grading on any computer, no robot needed. |
+| `trials/` | How the picks were run, the printable spot markers, and the results log. |
+| `report/` | The paper (LaTeX), its figures, and the scripts that draw them from the data. |
+| `logs/`, `PLAN.md`, `PROGRESS.md` | Our notes: the plan, a dated diary of the build, and a log of every time the agent asked us for anything. |
+| `CLAUDE.md`, `.claude/` | Instructions for the Claude Code session that helped us build this setup. The class required using AI, so they stay as the record. |
+
+Photos and run data aren't in git. The data needed to check the accuracy result is on the **[Releases](https://github.com/bdubs784/untagged_study_arm/releases)** page.
+
+## Try it
+
+**Re-check the accuracy result on your computer** (no robot needed):
+1. Download `untagged_replay_bundle.zip` from [Releases](https://github.com/bdubs784/untagged_study_arm/releases) and unzip it here.
+2. Run:
+   ```
+   pip install -r replay/requirements.txt
+   python replay/replay.py untagged_replay_bundle
+   ```
+   It runs the agent's code on the 24 saved test photos, grades each one, and checks the answers match what the robot's Raspberry Pi got.
+
+**Run the tests:**
 ```
-cd arm/pi && python -m pytest -q          # arm code, incl. the locator flag, lab mode and the lock
-python -m pytest -q groundtruth scoring mcp_server
+pip install -r requirements.txt
+cd arm/pi && python -m pytest -q                    # the arm code (117 tests)
+cd ../.. && python -m pytest -q groundtruth scoring mcp_server
 ```
 
-**A pick on the arm** (Pi, from the study's code folder; same switches for both runs):
+**On the real arm** (Raspberry Pi; you need the hardware from [camera_guided_robot_arm](https://github.com/bdubs784/camera_guided_robot_arm)):
 ```
 G="--data $HOME/untagged_study_data --grasp-depth 10 --table-margin 15 --hover-clear 0"
-python3 arm.py grasp $G --hunt off --no-blind --no-watch --hand-rel --height-stop                      # tagged
-python3 arm.py grasp $G --hunt off --no-blind --no-watch --hand-rel --height-stop --locator untagged   # untagged
+python3 arm.py grasp $G --hunt off --no-blind --no-watch --hand-rel --height-stop                      # with the tag
+python3 arm.py grasp $G --hunt off --no-blind --no-watch --hand-rel --height-stop --locator untagged   # the agent's code
 ```
 
-**Lab mode for the agent** (Pi). Photos only unless someone is at the arm:
-```
-python3 arm.py lab --data $HOME/untagged_study_data            # add --lab-motion only with a person at the power switch
-```
-Then on the laptop: `lockdown/setup_wsl.sh` once, then `lockdown/start_agent.ps1` (see `lockdown/README.md`).
+**Re-run the whole experiment with a new agent:** see [`lockdown/README.md`](lockdown/README.md). In short:
+1. Set up WSL with `lockdown/setup_wsl.sh`.
+2. Start lab mode on the Pi (`python3 arm.py lab --data $HOME/untagged_study_data`; add `--lab-motion` only with someone at the power switch).
+3. Start the agent only through `lockdown/start_agent.ps1`.
 
-**Answer spot** (Pi, arm still): `python3 answer_spot.py --spot A01 --offset-mm 4.5 --block-mm 50.5 --truth-cams torre`
-
-**Replay the accuracy check** (any machine, no arm). Download `untagged_replay_bundle.zip` (22.5 MB: the 24 answer spots' plain photos, poses and lid-measured answers, the world model, the agent's code) from this repo's **Releases** page, then unzip it:
-```
-pip install -r replay/requirements.txt
-python replay/replay.py untagged_replay_bundle
-```
-It runs `find_block` on every spot's photos, scores them against the lid's tag (9/10 pass, median 3.9 mm), re-scores under the stricter 1 mm / 1° agreement (7/7), and checks the answers match the ones the Pi gave. `MD5SUMS.txt` in the bundle lets you check nothing changed.
-
-**Figures and the paper:**
-```
-python report/make_figures.py --data <pi_data> --bundle <untagged_replay_bundle> --transcript <agent .jsonl> --out report
-cd report/paper && latexmk -pdf main.tex
-```
+**Redraw the figures:** `python report/make_figures.py --help`.
 
 ## Requirements
 
-`requirements.txt` lists the packages. The Pi runs Python 3.11 with numpy 1.24.2 and its own OpenCV. `find_block` uses only numpy and OpenCV (with `cv2.aruco`, 4.7 or newer).
+Python 3.11, numpy and OpenCV 4.7 or newer (it needs `cv2.aruco`). The full list is in `requirements.txt`. The robot's Pi ran numpy 1.24.2 and its own OpenCV, and the agent's code was held to the same.
