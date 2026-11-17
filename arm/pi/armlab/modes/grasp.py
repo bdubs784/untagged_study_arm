@@ -476,13 +476,18 @@ def search(w, zone, check, speed):
             if got is not None:
                 print(f"   found it at base {t:+.1f}")
                 return got
+    # --locator untagged: the same poses and stops, find_block at each still look. While the gripper camera is paused
+    # it gets no fresh frames, so find_block gets the base cameras' pictures (the tag search sees only those too).
+    # The moving sweeps watch for tag 7 only, so they are skipped: they could never find a plain block.
+    untagged = S.locator == "untagged"
     b = float(arm_angles()[5])
     stops = search_stops(w)
     if stops and abs(b - stops[-1]) < abs(b - stops[0]):    # start from the nearer end
         stops = stops[::-1]
     ends = [(t, True) for t in stops]                       # then sweep the whole range as a fallback
     far = hi if not stops or stops[-1] >= stops[0] else lo
-    ends += [(far, False), (lo if far == hi else hi, False)]
+    if not untagged:
+        ends += [(far, False), (lo if far == hi else hi, False)]
     _pause_cams(SEARCH_PAUSE_CAMS)
     try:
         for end, still in ends:
@@ -492,7 +497,7 @@ def search(w, zone, check, speed):
             if hit is None and still:
                 # don't wait for the gripper camera here: it's paused, so the wait would time out every stop
                 wait_fresh(time.time() + 0.3, cams=BASE_CAMS)
-                got = find_cube(w)[3]
+                got = find_cube(w, cams=BASE_CAMS)[3] if untagged else find_cube(w)[3]
                 if got is not None:
                     print(f"   found it at base {end:+.1f}")
                     return got
@@ -1637,9 +1642,6 @@ def mode_grasp(args):
         print("   (up high and no camera sees the block: going down to home first)")
         go_home(Zone(args.margin), STAY_UP["base"], args.speed)
         a, off, fit, cube, _ = find_cube(w)
-    if cube is None and S.locator == "untagged":
-        raise ArmError("find_block did not find the block from here, and --locator untagged does not search: "
-                       "this round failed.")
     if cube is None:
         if args.dry:
             raise ArmError("No camera sees the block's tag (7). Put it on the mat where the tower camera or the webcam "
@@ -1651,7 +1653,7 @@ def mode_grasp(args):
         if cube is None:
             go_home(zone, b_home, args.speed)
             raise ArmError("Searched the whole base range: no camera saw the block's tag (7). Is it face up and on the mat?")
-        a, off, fit, _, _ = find_cube(w)
+        a, off, fit, _, _ = find_cube(w, block=False)
     LAPS.lap("find" if b_home is None else "search")
     if cube is not None:
         live_block(w, cube, off=off, fit=fit)

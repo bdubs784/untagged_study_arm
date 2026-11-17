@@ -50,7 +50,7 @@ It does not get the grasp program, the planner, any way to grab, or the answers.
 One wrapper, `locate_block`, in `modes/grasp.py`, called by `find_cube`, `look_up_close` and `hand_rel`.
 
 - Flag off, `cube.locate` like now. Flag on, the agent's `find_block`. The wrapper fills `above_table_mm`, `px` (2.0), `cams` values (2.0) and `tops` ({}).
-- With the flag on, search sweep off, so the round fails if the block isn't seen from home.
+- With the flag on, the search runs too (changed Nov 16, Blaine: 17 of 20 tagged baseline picks needed it). Same search pose, same still stops; at each still look `find_block` gets the base cameras' pictures (the gripper camera is paused there, as in the tag search). The moving sweeps are skipped, since they only watch for tag 7. The first untagged pick (S01, no search) is redone.
 - `--hunt off`, the blind fallback off, and `--no-watch` for the approach correction, in **both** runs.
 - With the flag on, a close look counts only if the gripper camera is in the agent's cams.
 - `held is None` counts as a failed pick in both runs.

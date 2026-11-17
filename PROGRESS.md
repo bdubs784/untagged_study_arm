@@ -61,6 +61,8 @@ Read at the start of every session. Update after every finished piece of work.
 
 - Code check of the frozen `find_block.py` (md5 20e86b5b..., 891 lines, on the Pi), done by Claude for Blaine (Nov 16): imports only time, numpy, cv2; no file, network or environment access; no hard-coded block positions (search covers the whole table); uses only what it's handed (photos, pose, world model; tag 7 isn't in the world model, so the cap can't help it). Block size hard-coded from the brief. It looks for the block's cream colour: untagged picks must use the same cream block it practised on. Blaine still writes the method description for the report himself.
 
+- **Untagged search added (Nov 16, Blaine approved):** only 3 of 20 tagged picks found the block from home; the rest used the search, which `--locator untagged` had off. Now the untagged run searches too: same search pose and still stops, `find_block` with the base cameras at each still stop, no moving sweeps (they watch for tag 7 only). Tagged path unchanged (117 tests pass, new test `test_untagged_search_looks_with_find_block_at_the_stops_only`). The S01 untagged try before this (no search, find_block none from home) is redone. Needs a first test with Blaine's hand on the switch, then redeploy check.
+
 ## Done
 
 - Repo skeleton committed (`b876698`): untouched copy of camera_guided_robot_arm at `70235f0` in `arm/`, plus study folders, `PLAN.md`, `CLAUDE.md`.

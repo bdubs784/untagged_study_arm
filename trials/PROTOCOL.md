@@ -23,7 +23,7 @@
 ## Untagged picks (20 picks)
 
 - The same block, no cap, on the same squares in the same order. No snap: picks are scored on outcome only.
-- Same settings as the baseline plus `--locator untagged`.
+- Same settings as the baseline plus `--locator untagged`. It searches like the baseline (still stops only, Nov 16).
 - Record each pick the same way.
 
 ## A pick counts as a success only if

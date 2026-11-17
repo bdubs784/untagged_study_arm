@@ -233,3 +233,57 @@ def test_untagged_hand_rel_is_gripper_only_without_slack(untagged, monkeypatch):
     st["answer"] = {"xyz": [300.0, 5.0, 50.0], "yaw_deg": 0.0, "cams": ["gripper"]}
     c = G.hand_rel(w, a, 0.0, [])                        # no tag sightings at all: still asks find_block
     assert c is not None and c["close"] and st["calls"][-1][0] == ["gripper"] and st["calls"][-1][1]["slack"] is None
+
+
+def test_untagged_search_looks_with_find_block_at_the_stops_only(monkeypatch):
+    """--locator untagged: the same search poses and still stops, find_block (base cameras: the gripper is paused)
+    at each; no moving sweeps, which only watch for tag 7."""
+    import types
+    from armlab import hardware
+    from armlab.modes import grasp as G
+    from armlab.modes import survey
+    base = {"b": 0.0, "goal": 0.0}
+
+    def base_angle():
+        b = base["b"]
+        base["b"] += max(-1.0, min(1.0, base["goal"] - b))
+        return b
+    calls, looks = [], []
+
+    def http_json(url, tries=3):
+        if "/setall" in url:
+            base["goal"] = float(url.split(",,,,,")[1].split("&")[0])
+        calls.append(url)
+        return {"ok": 1}
+
+    def find_cube(w, cams=None, dq=None, block=True):
+        looks.append((base["b"], cams))
+        return None, 0.0, 1.0, ({"xyz": np.zeros(3)} if base["b"] < -10 else None), []
+    monkeypatch.setattr(S, "locator", "untagged")
+    monkeypatch.setattr(hardware, "base_angle", base_angle)
+    monkeypatch.setattr(hardware, "http_json", http_json)
+    monkeypatch.setattr(hardware, "arm_stop", lambda: base.update(goal=base["b"]) or True)
+    monkeypatch.setattr(G, "arm_angles", lambda: [100.0, 60.0, 60.0, 42.0, 80.0, base["b"]])
+    monkeypatch.setattr(G, "sightings_now", lambda: [])
+    monkeypatch.setattr(G, "wait_fresh", lambda after, secs=1.2, cams=None: None)
+    monkeypatch.setattr(G, "move_to", lambda q, zone, speed=None, slow_finish=False: calls.append(("arm", list(q))))
+    monkeypatch.setattr(G, "move_base", lambda t, fb=True, closed=None, settle=True: base.update(b=t, goal=t))
+    monkeypatch.setattr(survey, "set_hand", lambda roll=None, grip=None, secs=0.8, wait=True: None)
+    monkeypatch.setattr(G.time, "sleep", lambda s: None)
+    monkeypatch.setattr(G, "find_cube", find_cube)
+    monkeypatch.setattr(S, "base_speed_cmd", True)
+    monkeypatch.setattr(G, "search_stops", lambda w: [30.0, -15.0])
+    monkeypatch.setattr(G, "LAST_BLOCK", {})
+    zone = types.SimpleNamespace(contains=lambda q: True, path_ok=lambda a, b: True)
+    check = types.SimpleNamespace(gaps=lambda q, b: (100.0, 110.0))
+    assert G.search(None, zone, check, 10.0) is not None
+    assert looks[0][1] is None                                   # at the search pose, before the pause: every camera
+    assert [c for _, c in looks[1:]] == [G.BASE_CAMS]            # the nearer stop (-15) first, and it's there
+    sweeps = [float(c.split(",,,,,")[1].split("&")[0]) for c in calls if isinstance(c, str) and "/setall" in c]
+    assert sweeps == [-15.0]
+    monkeypatch.setattr(G, "find_cube", lambda w, cams=None, dq=None, block=True: (None, 0.0, 1.0, None, []))
+    base.update(b=0.0, goal=0.0)
+    calls.clear()
+    assert G.search(None, zone, check, 10.0) is None             # not found anywhere: no sweep over the whole range
+    sweeps = [float(c.split(",,,,,")[1].split("&")[0]) for c in calls if isinstance(c, str) and "/setall" in c]
+    assert sweeps == [-15.0, 30.0]
