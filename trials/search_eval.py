@@ -55,13 +55,20 @@ def done_keys(path):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--spots", required=True)
-    ap.add_argument("--agent", required=True, help="the frozen agent strategy folder (search_strategy.py) on the Pi")
+    ap.add_argument("--agent", default=None, help="the frozen agent strategy folder (search_strategy.py) on the Pi")
+    ap.add_argument("--strategies", default="original,patch,agent",
+                    help="which to run at each spot, e.g. original,patch for a baseline check without the agent")
     ap.add_argument("--data", default=os.path.expanduser("~/untagged_study_data"))
     ap.add_argument("--arm", default="arm.py")
     ap.add_argument("--match-mm", type=float, default=30.0)
     ap.add_argument("--pause", action="store_true")
     ap.add_argument("--dry", action="store_true")
     a = ap.parse_args()
+    strategies = tuple(x.strip() for x in a.strategies.split(",") if x.strip())
+    if set(strategies) - set(STRATEGIES):
+        sys.exit(f"--strategies: only {', '.join(STRATEGIES)}")
+    if "agent" in strategies and not a.agent:
+        sys.exit("--agent is needed when the strategies include agent")
     spots = json.load(open(a.spots))
     seed = int(spots.get("seed", 0))
     out_dir = os.path.join(a.data, "search_eval")
@@ -70,7 +77,8 @@ def main():
     done = done_keys(res_path)
     base = [sys.executable, a.arm]
     common = FLAGS + ["--data", a.data]
-    names = {"original": "original", "patch": "patch", "agent": os.path.abspath(os.path.expanduser(a.agent))}
+    names = {"original": "original", "patch": "patch",
+             "agent": os.path.abspath(os.path.expanduser(a.agent)) if a.agent else None}
 
     def record(row):
         row["t"] = time.strftime("%Y-%m-%d %H:%M:%S")
@@ -79,7 +87,7 @@ def main():
                 f.write(json.dumps(row) + "\n")
 
     for k, s in enumerate(spots["spots"]):
-        todo = [st for st in STRATEGIES if (s["spot"], st) not in done]
+        todo = [st for st in strategies if (s["spot"], st) not in done]
         if not todo:
             continue
         landed = None
@@ -102,7 +110,7 @@ def main():
                         "off_mm": rep.get("off_mm")})
                 if rc != 0 or landed is None:
                     sys.exit(f"Stopped: relocating to {s['spot']} failed (exit {rc}). Check the block, then run again.")
-        order = list(STRATEGIES)
+        order = list(strategies)
         random.Random(seed * 1000 + k).shuffle(order)
         for st in order:
             if (s["spot"], st) in done:
