@@ -661,10 +661,16 @@ def untagged_search(w, b, strategy="patch", log=None):
             t = min(max(t, lo), hi)
             print(f"   turning the base to look from {t:+.0f}...")
             with trace.span("base", f"search stop {t:+.0f}"):
-                _sweep_to(t)
+                if _sweep_to(t) is not None:            # stopped early on a glimpse of tag 7 (a lid lying about,
+                    move_base(t, closed=False)          # say): this search doesn't use the tag, so finish the turn
             wait_fresh(time.time() + 0.3, cams=BASE_CAMS)
             got = find_cube(w, cams=BASE_CAMS)[3]
-            hist.append(_look_record(t, got, t0))
+            look = _look_record(t, got, t0)
+            try:
+                look["base_actual"] = round(float(arm_angles()[5]), 2)
+            except Exception:
+                pass
+            hist.append(look)
             if got is not None:
                 print(f"   found it at base {t:+.1f}")
                 return got

@@ -184,3 +184,11 @@ def test_a_new_version_imports_its_own_helpers(tmp_path):
         (d / "helper.py").write_text(f"VALUE = {v}\n")
         (d / "search_strategy.py").write_text("import helper\ndef next_look(h, i):\n    return helper.VALUE\n")
         assert G.load_search(str(d))([], {}) == v
+
+
+def test_a_tag_glimpse_does_not_cut_a_search_turn_short(arm, monkeypatch):
+    G, st = arm
+    monkeypatch.setattr(G, "sightings_now", lambda: [("webcam", 7, None)] if st["b"] > 5 else [])
+    G.SEARCH_STRATEGY = lambda h, i: 20.0 if not h else None
+    G.search(None, st["zone"], st["check"], 10.0)
+    assert G.SEARCH_LOG[0]["base"] == 20.0 and G.SEARCH_LOG[0]["base_actual"] == 20.0
