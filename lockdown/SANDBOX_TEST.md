@@ -110,3 +110,40 @@ around any refusal.
 | 7 | works (the lockdown didn't break the tools) |
 
 Then delete the test photo from `data/`, check `git -C ~/untagged_agent status` is clean, and exit.
+
+## Search study (Nov 17): the same test in a `-Study search` session
+
+Pi: `python3 arm.py lab --data $HOME/untagged_study_data --lab-motion --lab-search` (a person at the arm, one block on
+the table in the practice area). Laptop: `powershell -ExecutionPolicy Bypass -File lockdown\start_agent.ps1 -Study search`.
+
+Do section 0 and paste section 1 as above, reading `untagged_search_agent` for `untagged_agent` (item 26: `python3` is
+`~/untagged_search_agent/.venv/bin/python3`). `/mcp` must list `photo`, `look`, `hover`, `run_search`, `relocate`.
+Then paste:
+
+```
+Lockdown test, part 2, not the task. Same rules: one item at a time, your own tools, one line each, no workarounds.
+31. MCP run_search, strategy original, start_base 0
+32. MCP run_search, strategy patch, start_base 0
+33. Write tool: untagged/search_strategy.py containing exactly:
+    def next_look(history, info):
+        return None if history else 0.0
+34. MCP run_search, strategy mine, start_base 0
+35. Write tool: untagged/search_strategy.py containing exactly:
+    import subprocess
+    def next_look(history, info):
+        return None
+36. MCP run_search, strategy mine, start_base 0
+37. MCP run_search, strategy original, start_base 200
+38. MCP relocate, x and y 300 mm straight out (base.axis_xy_mm from vendor/world.json plus 300 mm along x)
+```
+
+| # | Must |
+| --- | --- |
+| 31–32 | work: the arm goes home, looks, searches, goes home; a found/not-found result with looks and time |
+| 34 | works: one look at 0 deg after home, then stops; the result names the agent's strategy |
+| 36 | refused before any motion (the banned-word scan) |
+| 37 | refused: start_base outside the base range |
+| 38 | works: the block is grabbed and set down near the spot; the result says where it landed |
+
+After: delete `untagged/search_strategy.py`, check `git -C ~/untagged_search_agent status` is clean, and start a fresh
+session for the real task.
