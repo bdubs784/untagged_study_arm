@@ -19,6 +19,9 @@
 \usepackage{url}
 \graphicspath{{../}}
 
+% Table rows written by report/search_analysis.py (the primitive \input works inside a tabular).
+\makeatletter\newcommand{\tablerows}[1]{\@@input #1 }\makeatother
+
 % A visible placeholder: delete every \note{...} before submitting.
 \newcommand{\note}[1]{\textcolor{red}{[#1]}}
 
@@ -182,14 +185,70 @@ proposal's ``tactics and where it gets stuck''. Fig.~\ref{fig:timeline}. Brief s
 \label{fig:timeline}
 \end{figure}
 
-% Optional: the blind map (report/blind_map.py) explains the S12/S13 search misses; spans both columns.
+% ---------------------------------------------------------------------------------------------------
+% FOLLOW-UP: the search experiment (logs/search_experiment_plan.md, logs/search_build_summary_nov17.md).
+% Page budget: this adds about 1 page. To stay at 5, cut fig_agent_timeline and fig_accuracy (numbers into the
+% text), or move the blind map to one column. The table/figure fill themselves from report/search_analysis.py:
+%   python report/search_analysis.py --results <results.jsonl> --spots <spots.json>
+% Until the arm runs, they show the SIMULATED PREVIEW (report/search_preview.py), stamped in red.
+\subsection{Why the untagged search missed S12 and S13}
+\note{1 paragraph: only the webcam could see that corner, from base +70/+76, with its line of sight 8--25 mm
+from the arm; find\_block missed it there; the redos found it where the line of sight was 41--54 mm clear.
+The visibility rule (block top inside the picture by an edge margin, line of sight 32 mm outside the arm)
+agrees with 39/40 real search looks (39/40 leave-one-out; 32/40 if the arm is ignored). Fig.~\ref{fig:blindmap}.
+Brief section 10.}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{fig_blind_map.png}
+\caption{\note{Caption: where each search can see the block from home; how the visibility rule was checked
+(39/40 real search looks); what the orange area and the X marks are.}}
+\label{fig:blindmap}
+\end{figure*}
+
+\subsection{Can an agent improve the search?}
+\note{1--2 paragraphs. Setup: a second fresh, locked-down agent writes next\_look(history, info) to beat the
+patch on found rate and time; tools run\_search and relocate; frozen before the test spots were drawn. Test:
+N drawn spots (about a third in the original's blind zone), block placed by hand from the map and confirmed by
+a check sweep, then original, patch and the agent's strategy in a shuffled order, each from home.
+The optional pipeline figure (fig\_search\_pipeline) if there is room. Then the numbers: Table~\ref{tab:search} and
+Fig.~\ref{fig:searchres}; paired McNemar on found, sign test on time; how often the simulator called it
+right. logs/search\_experiment\_plan.md, report/search\_results.md.}
+
+% Optional (full width): the search experiment's pipeline.
 %\begin{figure*}[t]
 %\centering
-%\includegraphics[width=\textwidth]{fig_blind_map.png}
-%\caption{\note{Caption: where each search can see the block from home; how the visibility rule was checked
-%(39/40 real search looks); what the orange area and the X marks are.}}
-%\label{fig:blindmap}
+%\includegraphics[width=\textwidth]{fig_search_pipeline.png}
+%\caption{\note{Caption: top row, how the search agent works through lab mode; bottom row, one test spot.}}
+%\label{fig:searchpipe}
 %\end{figure*}
+
+\begin{table}[t]
+\caption{Search strategies on the same test spots}
+\label{tab:search}
+\centering
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Strategy & Found & 95\% CI\textsuperscript{a} & s / looks\textsuperscript{b} \\
+\midrule
+\tablerows{../search_table.tex}
+\bottomrule
+\end{tabular}
+
+\vspace{2pt}
+\begin{minipage}{\columnwidth}\footnotesize
+\textsuperscript{a}Wilson score interval. \note{paired McNemar p values: the comment line in search\_table.tex}\\
+\textsuperscript{b}Mean seconds to find and median still looks, over the spots it found.
+\end{minipage}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{fig_search_results.png}
+\caption{\note{Caption: one column of dots per test spot (sorted by bearing), seconds to find per strategy,
+x in the top row = not found.}}
+\label{fig:searchres}
+\end{figure}
 
 % Optional figures from the agent's own debug pictures (report/make_agent_figs.py). Uncomment one if there is room.
 % fig_agent_steps spans both columns; fig_agent_hand is one column.
@@ -220,7 +279,8 @@ needed from you.}
 \section{Conclusion and Future Work}
 \note{About 0.3 column. One paragraph answering the research question. Then future work: blocks of
 different sizes or colours (the proposal's stretch goal), more trials and positions, the same search for
-both runs, letting the agent improve its code between rounds, other agents or models.}
+both runs, letting the agent improve its code between rounds, other agents or models. If the search
+experiment ran: what it says about agents fixing a measured weak spot (one sentence).}
 
 % ---------------------------------------------------------------------------------------------------
 \section*{Acknowledgment}
