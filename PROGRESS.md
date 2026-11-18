@@ -264,3 +264,4 @@ Read at the start of every session. Update after every finished piece of work.
 - **Timelapse note (Nov 17):** no photos were saved during the agent's searches and relocates (only look/hover/photo save them); README caption says so, and the timelapse's dimmed panel now says it too.
 - **Replay idea (Nov 17):** not redoing the agent session (a new agent writes different code). Instead: film the frozen strategy (film.py) doing a relocate into the corner and a patch-vs-agent race, labelled as a replay filmed after the study.
 - **Replay filmed (Nov 17, after the study):** relocate to 290,-30 (first try: no camera saw the block from the hover, no grab; second: landed 13 mm off), then patch 49.7 s / 9 looks vs the frozen agent strategy 31.8 s / 3 looks on that spot. docs/media/search_race_replay.webp, relocate_replay.webp (labelled as a replay); films in untagged_study_secrets/replay_films/. README updated.
+- **README:** relocate replay shown inline (Nov 17).
