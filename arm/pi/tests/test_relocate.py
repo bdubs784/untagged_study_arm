@@ -63,13 +63,14 @@ def rounds(monkeypatch, tmp_path):
     monkeypatch.setattr(S, "data_dir", str(tmp_path))
     monkeypatch.setattr(G, "PRACTICE_R", (230.0, 350.0))
     monkeypatch.setattr(G, "PRACTICE_BEARING", (-45.0, 50.0))
-    st = {"landings": [], "held": True, "carry_to": []}
+    st = {"landings": [], "held": True, "carried": True, "carry_to": []}
 
     def mode_grasp(args):
         st["carry_to"].append(None if G.CARRY_TO_XY is None else list(G.CARRY_TO_XY))
         landed = st["landings"].pop(0)
         path = os.path.join(str(tmp_path), f"grasp_{len(st['carry_to'])}.json")
-        json.dump({"outcome": {"held": st["held"], "result": "GRABBED", "found_xyz": landed}}, open(path, "w"))
+        json.dump({"outcome": {"held": st["held"], "carried": st["carried"], "result": "GRABBED",
+                               "found_xyz": landed}}, open(path, "w"))
         G.LAST_RUN_PATH[0] = path
     monkeypatch.setattr(G, "mode_grasp", mode_grasp)
     args = types.SimpleNamespace(to="250,-100", to_polar=None, within=None, rounds_relocate=None, search="patch")
@@ -109,3 +110,15 @@ def test_polar_target(rounds):
     args.to_polar = None
     with pytest.raises(ArmError):
         RL.parse_target(args, fake_world())
+
+
+def test_unread_squeeze_counts_if_carried_and_a_tipped_block_stops(rounds):
+    RL, G, st, args, tmp = rounds
+    st["landings"], st["held"] = [[255.0, -100.0, 50.8]], None                  # squeeze not seen, but carried
+    assert RL.mode_relocate(args)["off_mm"] < 25
+    st["landings"], st["carried"] = [[255.0, -100.0, 50.8]], False               # not seen and not carried
+    with pytest.raises(ArmError, match="did not pick"):
+        RL.mode_relocate(args)
+    st["landings"], st["held"], st["carried"] = [[255.0, -100.0, 39.7]], True, True   # on its side
+    with pytest.raises(ArmError, match="tipped"):
+        RL.mode_relocate(args)

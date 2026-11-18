@@ -18,12 +18,14 @@ import os
 
 import numpy as np
 
+from ..cube import CUBE_MM
 from ..errors import ArmError
 from ..state import S
 from . import grasp as G
 
 ROUNDS = 3
 WITHIN_MM = 25.0
+STANDING_TOL_MM = 6.0      # the set-down look's top height must be this close to CUBE_MM (standing: within ~3)
 
 
 def parse_target(args, w):
@@ -84,11 +86,16 @@ def mode_relocate(args):
             found = o.get("found_xyz")
             report["rounds"].append({"run": path and os.path.basename(path), "result": o.get("result"),
                                      "landed": found})
-            if not o.get("held"):
+            held = o.get("held")
+            if held is False or (held is None and not o.get("carried")):     # squeeze unread: the carry decides
                 raise ArmError(f"relocate: round {i} did not pick the block up ({o.get('result') or 'no result'})")
             if found is None:
                 raise ArmError(f"relocate: after round {i} no camera saw the block where it was set down. It may have "
                                "tipped over: check it before the next search.")
+            top = float(found[2]) - float(w.table_height(found[0], found[1]))
+            if abs(top - CUBE_MM) > STANDING_TOL_MM:                         # on its side the top is ~11 mm lower
+                raise ArmError(f"relocate: after round {i} the block's top reads {top:.0f} mm up, not ~{CUBE_MM:.0f}: "
+                               "it may have tipped over. Stand it up before the next search.")
             off = float(np.linalg.norm(np.asarray(found[:2], float) - target))
             print(f"   landed at {polar_text(w, found)}, {off:.0f} mm from the target")
             if off <= within:
