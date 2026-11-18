@@ -35,6 +35,10 @@ Demo runs filmed after the study, **sped up** (the grabs 2.5x, the agent's sessi
 | --- | --- |
 | ![The arm finds the block by its AprilTag lid and picks it up, 2.5x speed](docs/media/grab_lid_on_all_cams.webp) | ![The arm finds the plain block with the agent's code and picks it up, 2.5x speed](docs/media/grab_lid_off_all_cams.webp) |
 
+**The first agent writing `find_block`** (Nov 16, about 1 hour at 80x). We didn't record its screen, so this one is **reconstructed**: the terminal is redrawn from its real session log (its own messages and tool calls, at their real times), and the photos are the ones it had the arm take, shown when it took them. Its arm requests are in orange.
+
+![Reconstructed timelapse of the first agent's session: its messages and tool calls from the log, and the photos it had the arm take](docs/media/find_block_agent_replay.webp)
+
 **The follow-up agent at work** (55 minutes at 80x): its terminal on the left; on the right, the photos from its latest look at the table, shown at the moment it took them, and what it asked the arm to do.
 
 ![Timelapse of the search agent's session: its terminal and the photos from each of its 50 looks](docs/media/search_agent_timelapse.webp)
