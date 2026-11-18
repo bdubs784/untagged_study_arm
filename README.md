@@ -39,6 +39,8 @@ Demo runs filmed after the study, **sped up** (the grabs 2.5x, the agent's sessi
 
 ![Timelapse of the search agent's session: its terminal and the photos from each of its 50 looks](docs/media/search_agent_timelapse.webp)
 
+*Oops: in the second half, when the agent was running searches and relocating the block, we didn't save any pictures (only its `look` tool does). So the photo panel just dims and shows its last look while the arm carries on.*
+
 Phone-only versions: [with the tag](docs/media/grab_lid_on.webp), [without the tag](docs/media/grab_lid_off.webp).
 
 ## Where to look
