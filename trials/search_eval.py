@@ -82,6 +82,35 @@ def which_way(at, want, axis):
     return ", ".join(w) or "about right"
 
 
+LIVE = {"dir": None}
+
+
+def live(**row):
+    """--map: what the map page shows (live.json next to it)."""
+    if LIVE["dir"]:
+        tmp = os.path.join(LIVE["dir"], "live.json.tmp")
+        json.dump(row, open(tmp, "w"))
+        os.replace(tmp, os.path.join(LIVE["dir"], "live.json"))
+
+
+def serve_map(path, port):
+    """Serve the map page and live.json from a folder of their own, in a background thread."""
+    import functools
+    import http.server
+    import shutil
+    import tempfile
+    import threading
+    d = tempfile.mkdtemp(prefix="spot_map_")
+    shutil.copy(path, os.path.join(d, "index.html"))
+    LIVE["dir"] = d
+    live(spot=None, status="starting")
+    h = functools.partial(http.server.SimpleHTTPRequestHandler, directory=d)
+    h.log_message = lambda *a, **k: None
+    srv = http.server.ThreadingHTTPServer(("", port), h)
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    print(f"Map: open http://raspberrypi:{port}/ on the laptop (it follows each spot and check)")
+
+
 def place(s, a, base, common, record):
     """--hand: wait for the block at s, check it with the sweep, repeat until close. Returns where it is, or None
     (skipped)."""
@@ -89,6 +118,7 @@ def place(s, a, base, common, record):
     t = math.radians(s["bearing_deg"])
     axis = (s["x"] - s["r_mm"] * math.cos(t), s["y"] - s["r_mm"] * math.sin(t))   # the base axis, from the spot
     msg = f"\nSpot {s['spot']}: put the block on the X ({s['r_mm']:.0f} mm out, {s['bearing_deg']:+.0f} deg). Enter to check, s to skip: "
+    live(spot=s["spot"], status="put the block on the X, then press Enter on the Pi")
     while True:
         if input(msg).strip().lower() == "s":
             record({"spot": s["spot"], "what": "place", "rc": 0, "skipped": True})
@@ -105,9 +135,13 @@ def place(s, a, base, common, record):
             sys.exit(f"Stopped: the check at {s['spot']} ended with an error (exit {rc}). Check the arm, then run again.")
         xyz = rec.get("xyz") if rec.get("found") else None
         if xyz is None:
+            live(spot=s["spot"], status="the check couldn't see the block anywhere")
             msg = "   The check couldn't see it anywhere. Move it a little (or check it's upright), Enter, or s to skip: "
             continue
         off = ((xyz[0] - want[0]) ** 2 + (xyz[1] - want[1]) ** 2) ** 0.5
+        live(spot=s["spot"], xyz=xyz[:2], off=round(off, 1),
+             status=(f"good: {off:.0f} mm off" if off <= a.match_mm else
+                     f"{off:.0f} mm off: move it {which_way(xyz, want, axis)}, then Enter on the Pi"))
         if off <= a.match_mm:
             print(f"   good: {off:.0f} mm off (block at x {xyz[0]:.0f}, y {xyz[1]:.0f})")
             record({"spot": s["spot"], "what": "place", "rc": 0, "file": path, "landed": xyz, "off_mm": round(off, 1)})
@@ -128,6 +162,9 @@ def main():
     ap.add_argument("--pause", action="store_true")
     ap.add_argument("--dry", action="store_true")
     ap.add_argument("--hand", action="store_true", help="place by hand (spot_map.html) and check, instead of relocate")
+    ap.add_argument("--map", default=None, help="--hand: serve this spot_map.html at http://<pi>:PORT/ and show "
+                    "each check's reading on it live")
+    ap.add_argument("--port", type=int, default=8097)
     ap.add_argument("--check", default=os.path.join(os.path.dirname(os.path.abspath(__file__)), "check_strategy"),
                     help="the check sweep's strategy folder (for --hand)")
     a = ap.parse_args()
@@ -136,6 +173,8 @@ def main():
         sys.exit(f"--strategies: only {', '.join(STRATEGIES)}")
     if "agent" in strategies and not a.agent:
         sys.exit("--agent is needed when the strategies include agent")
+    if a.map and a.hand:
+        serve_map(a.map, a.port)
     spots = json.load(open(a.spots))
     seed = int(spots.get("seed", 0))
     out_dir = os.path.join(a.data, "search_eval")

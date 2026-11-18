@@ -39,6 +39,7 @@ svg{width:100%;height:auto;background:var(--card);border-radius:10px;display:blo
 </style></head><body><main>
 <h1>Where to put the block</h1>
 <div class="muted">Rough is fine: the arm checks it and tells you if it's off.</div>
+<div class="card" id="live" hidden></div>
 <div class="bar"><button id="prev">&larr; Back</button><span class="big" id="name"></span><button id="next">Next &rarr;</button>
 <span class="muted" id="count"></span></div>
 <div class="card"><div class="big" id="where"></div><div id="near"></div></div>
@@ -139,6 +140,24 @@ document.getElementById("show").onclick = () => {
   const x = parseFloat(document.getElementById("rx").value), y = parseFloat(document.getElementById("ry").value);
   real = isFinite(x) && isFinite(y) ? [x, y] : null; draw();
 };
+let liveSeen = "";
+async function poll() {                          // served by search_eval --hand --map: follow the Pi live
+  try {
+    const r = await fetch("live.json", {cache: "no-store"});
+    if (!r.ok) return;
+    const L = await r.json(), key = JSON.stringify(L);
+    if (key === liveSeen) return;
+    liveSeen = key;
+    const i = D.spots.findIndex(s => s.spot === L.spot);
+    if (i >= 0 && i !== k) { k = i; real = null; }
+    real = L.xyz ? [L.xyz[0], L.xyz[1]] : null;
+    const box = document.getElementById("live");
+    box.hidden = false;
+    box.innerHTML = `<b>Live from the Pi:</b> ${L.status}` + (L.xyz ? ` &middot; the check sees the block at x ${L.xyz[0].toFixed(0)}, y ${L.xyz[1].toFixed(0)} (blue square)` : "");
+    draw();
+  } catch (e) {}
+}
+if (location.protocol.startsWith("http")) { poll(); setInterval(poll, 1500); }
 document.addEventListener("keydown", e => { if (e.target.tagName === "INPUT") return; if (e.key === "ArrowRight") go(1); if (e.key === "ArrowLeft") go(-1); });
 draw();
 </script></body></html>
