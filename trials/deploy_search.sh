@@ -21,7 +21,7 @@ declare -A WAS=( [armlab/modes/grasp.py]=b2b4afcadecdc68c6f63a9d252435c08
 if [ "${1:-}" = "--rollback" ]; then
   for f in $CHANGED $SYNC; do ssh "$PI" "cp ~/$DST/$f.bak_nov17 ~/$DST/$f"; done
   for f in $NEW; do ssh "$PI" "rm -f ~/$DST/$f"; done
-  ssh "$PI" "rm -f ~/$DST/search_eval.py; rm -rf ~/$DST/example_strategy"
+  ssh "$PI" "rm -f ~/$DST/search_eval.py; rm -rf ~/$DST/example_strategy ~/$DST/check_strategy"
   echo "Rolled back to the Nov 16 study code."
   exit 0
 fi
@@ -31,7 +31,7 @@ for f in $CHANGED; do
   [ "$have" = "${WAS[$f]}" ] || { echo "NOT DEPLOYED: the Pi's $f is $have, not the Nov 16 study version ${WAS[$f]}" >&2; exit 1; }
 done
 # Deploy exactly what is committed (LF line endings, no uncommitted edits), not the Windows working copy.
-[ -z "$(git status --porcelain -- "$SRC" trials/search_eval.py trials/example_strategy)" ]   || { echo "NOT DEPLOYED: uncommitted changes under $SRC or trials/: commit them first" >&2; exit 1; }
+[ -z "$(git status --porcelain -- "$SRC" trials/search_eval.py trials/example_strategy trials/check_strategy)" ]   || { echo "NOT DEPLOYED: uncommitted changes under $SRC or trials/: commit them first" >&2; exit 1; }
 TMP="$(mktemp -d)"
 for f in $CHANGED $SYNC $NEW; do mkdir -p "$TMP/$(dirname "$f")"; git show "HEAD:$SRC/$f" > "$TMP/$f"; done
 git show HEAD:trials/search_eval.py > "$TMP/search_eval.py"
@@ -41,6 +41,9 @@ for f in $CHANGED $SYNC $NEW; do scp -q "$TMP/$f" "$PI:$DST/$f"; done
 scp -q "$TMP/search_eval.py" "$PI:$DST/search_eval.py"
 ssh "$PI" "mkdir -p ~/$DST/example_strategy"
 scp -q "$TMP/example_search_strategy.py" "$PI:$DST/example_strategy/search_strategy.py"
+ssh "$PI" "mkdir -p ~/$DST/check_strategy"
+git show HEAD:trials/check_strategy/search_strategy.py > "$TMP/check_search_strategy.py"
+scp -q "$TMP/check_search_strategy.py" "$PI:$DST/check_strategy/search_strategy.py"
 for f in $CHANGED $SYNC $NEW; do
   want="$(md5sum "$TMP/$f" | cut -d' ' -f1)"
   have="$(ssh "$PI" "md5sum ~/$DST/$f" | cut -d' ' -f1)"
