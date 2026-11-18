@@ -17,6 +17,7 @@
 \usepackage{booktabs}
 \usepackage{xcolor}
 \usepackage{url}
+\usepackage{placeins}   % \FloatBarrier: every figure lands before the Acknowledgment and references
 \graphicspath{{../}}
 
 % Table rows written by report/search_analysis.py (the primitive \input works inside a tabular).
@@ -176,14 +177,14 @@ Untagged, after search fix\textsuperscript{b} & 18/20 & 70--97\% & S07, S12 \\
 \note{1 paragraph: session length, tool counts, how it used the data requests (blocks centred on mat tags
 so it could check itself), its 35 changes to find\_block over 4 attempts, and what its notes say
 (untagged\_study\_secrets/agent\_data/\_agent\_untagged\_folder/NOTES.md). This answers your
-proposal's ``tactics and where it gets stuck''. Fig.~\ref{fig:timeline}. Brief section 3.}
+proposal's ``tactics and where it gets stuck''. the agent timeline figure (switched off for space). Brief section 3.}
 
-\begin{figure}[t]
-\centering
-\includegraphics[width=\columnwidth]{fig_agent_timeline.png}
-\caption{\note{Caption: what each row is, what the ticks and dashed lines mean.}}
-\label{fig:timeline}
-\end{figure}
+%\begin{figure}[t]
+%\centering
+%\includegraphics[width=\columnwidth]{fig_agent_timeline.png}
+%\caption{\note{Caption: what each row is, what the ticks and dashed lines mean.}}
+%\label{fig:timeline}
+%\end{figure}
 
 % ---------------------------------------------------------------------------------------------------
 % FOLLOW-UP: the search experiment (logs/search_experiment_plan.md, logs/search_build_summary_nov17.md).
@@ -264,6 +265,27 @@ x in the top row = not found.}}
 \label{fig:searchres}
 \end{figure}
 
+% New (Nov 17): what the search agent worked out by itself (report/fig_agent_mask.py). One column.
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{fig_agent_mask.png}
+\caption{\note{Caption: the search agent's own mask (orange) of where the arm sits in the webcam's picture, drawn
+over one of its photos. It found the arm occlusion from photos alone; our blind map (Fig.~\ref{fig:blindmap}) found
+the same cause from the world model.}}
+\label{fig:agentmask}
+\end{figure}
+
+% New (Nov 17): how well our simulator predicted the final test (report/fig_sim_vs_arm.py). One column.
+% If over 5 pages: cut this one first and keep its numbers in the text (71/72, rank corr. 0.82, +7 s).
+%\begin{figure}[t]
+%\centering
+%\includegraphics[width=\columnwidth]{fig_sim_vs_arm.png}
+%\caption{\note{Caption: simulator vs arm for the 72 final searches: found/not found right on 71; where both found it,
+%the arm took about 7 s longer (the climb to the search pose, which the simulator leaves out), rank correlation 0.82;
+%the two dots at the right are one spot the simulator thought hard and a look caught early.}}
+%\label{fig:simarm}
+%\end{figure}
+
 % Optional figures from the agent's own debug pictures (report/make_agent_figs.py). Uncomment one if there is room.
 % fig_agent_steps spans both columns; fig_agent_hand is one column.
 %\begin{figure*}[t]
@@ -297,6 +319,7 @@ both runs, letting the agent improve its code between rounds, other agents or mo
 experiment ran: what it says about agents fixing a measured weak spot (one sentence).}
 
 % ---------------------------------------------------------------------------------------------------
+\FloatBarrier
 \section*{Acknowledgment}
 \note{Optional, one line. If the venue or class wants an AI-use statement, put it here: which parts AI
 did (the experiment itself, setup code, figures) and that the text is yours.}
