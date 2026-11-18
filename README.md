@@ -98,8 +98,8 @@ cd ../.. && python -m pytest -q groundtruth scoring mcp_server
 **On the real arm** (Raspberry Pi; you need the hardware from [camera_guided_robot_arm](https://github.com/bdubs784/camera_guided_robot_arm)):
 ```
 G="--data $HOME/untagged_study_data --grasp-depth 10 --table-margin 15 --hover-clear 0"
-python3 arm.py grasp $G --hunt off --no-blind --no-watch --hand-rel --height-stop                      # with the tag
-python3 arm.py grasp $G --hunt off --no-blind --no-watch --hand-rel --height-stop --locator untagged   # the agent's code
+python3 arm.py grasp --grab $G --hunt off --no-blind --no-watch --hand-rel --height-stop                      # with the tag
+python3 arm.py grasp --grab $G --hunt off --no-blind --no-watch --hand-rel --height-stop --locator untagged   # the agent's code
 ```
 
 **Re-run the whole experiment with a new agent:** see [`lockdown/README.md`](lockdown/README.md). In short:
