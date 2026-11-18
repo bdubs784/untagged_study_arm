@@ -41,6 +41,10 @@ Demo runs filmed after the study, **sped up** (the grabs 2.5x, the agent's sessi
 
 *Oops: in the second half, when the agent was running searches and relocating the block, we didn't save any pictures (only its `look` tool does). So the photo panel just dims and shows its last look while the arm carries on.*
 
+**What it was doing in that second half, replayed:** the agent's frozen strategy against our patch, the same block in the blind corner, filmed after the study by the arm's own cameras (2.5x). Patch: 9 looks, 49.7 s. The agent's: 3 looks, 31.8 s. And the [relocate tool](docs/media/relocate_replay.webp) it used to move the block between tests.
+
+![Replay: patch takes 9 looks and 49.7 s, the agent's strategy 3 looks and 31.8 s, for the same block in the blind corner](docs/media/search_race_replay.webp)
+
 Phone-only versions: [with the tag](docs/media/grab_lid_on.webp), [without the tag](docs/media/grab_lid_off.webp).
 
 ## Where to look
