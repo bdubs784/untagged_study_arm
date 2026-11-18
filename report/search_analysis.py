@@ -44,11 +44,15 @@ def sign_test(diffs):
     return min(1.0, 2 * sum(math.comb(n, i) for i in range(k + 1)) / 2 ** n)
 
 
-def load(results, spots):
+def load(results, spots, predictions=None):
     rows = [json.loads(l) for l in open(results) if l.strip()]
     global PREVIEW
     PREVIEW = any(r.get("preview") for r in rows)
     sp = {s["spot"]: s for s in json.load(open(spots))["spots"]}
+    if predictions:                              # search_predict.py: the agent's (and all) simulator predictions
+        for k, v in json.load(open(predictions))["predicted"].items():
+            if k in sp:
+                sp[k] = dict(sp[k], predicted=v)
     table = {}
     skipped = sorted({r["spot"] for r in rows if r["what"] == "place" and r.get("skipped")})
     if skipped:                                  # --hand: spots the check never confirmed (say so in the report)
@@ -92,16 +96,17 @@ def analyse(table, sp, done, strats=STRATS):
         L.append(f"- {a_} vs {b_}: found by {a_} only {b}, by {b_} only {c}, McNemar p = {mcnemar_exact(b, c):.3f}; "
                  f"where both found it ({len(both)}), {a_} was faster on {faster}, median difference "
                  f"{np.median(d) if d else 0:+.1f} s, sign test p = {sign_test(d):.3f}")
-    agree = {"original": [0, 0], "patch": [0, 0]}
+    agree = {st: [0, 0] for st in strats}
     for s in done:
-        for st in ("original", "patch"):
+        for st in strats:
             pred = sp[s].get("predicted", {}).get(st, {}).get("found")
             if pred is not None:
                 agree[st][0] += int(pred == table[s][st]["ok"])
                 agree[st][1] += 1
     L += ["", "Simulator vs arm (did search_sim predict found / not found right):", ""]
     for st, (k, m) in agree.items():
-        L.append(f"- {st}: {k}/{m} spots")
+        if m:
+            L.append(f"- {st}: {k}/{m} spots")
     return "\n".join(L) + "\n"
 
 
@@ -169,8 +174,9 @@ def main():
     ap.add_argument("--results", required=True)
     ap.add_argument("--spots", required=True)
     ap.add_argument("--out", default=HERE)
+    ap.add_argument("--predictions", default=None, help="search_predict.py's file: adds the agent to the simulator check")
     a = ap.parse_args()
-    table, sp, done, strats = load(a.results, a.spots)
+    table, sp, done, strats = load(a.results, a.spots, a.predictions)
     if not done:
         raise SystemExit("no spot has every strategy yet")
     txt = analyse(table, sp, done, strats)

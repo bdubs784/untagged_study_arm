@@ -1,0 +1,414 @@
+{
+ "spots": "trials/search_spots.json",
+ "agent": "C:\\Users\\blain\\untagged_study_secrets\\search_agent_frozen\\untagged",
+ "predicted": {
+  "T01": {
+   "original": {
+    "found": true,
+    "looks": 3,
+    "s": 8.2
+   },
+   "patch": {
+    "found": true,
+    "looks": 3,
+    "s": 8.2
+   },
+   "agent": {
+    "found": true,
+    "looks": 3,
+    "s": 7.8
+   }
+  },
+  "T02": {
+   "original": {
+    "found": true,
+    "looks": 4,
+    "s": 14.1
+   },
+   "patch": {
+    "found": true,
+    "looks": 4,
+    "s": 14.1
+   },
+   "agent": {
+    "found": true,
+    "looks": 4,
+    "s": 13.8
+   }
+  },
+  "T03": {
+   "original": {
+    "found": false,
+    "looks": 7,
+    "s": 25.4
+   },
+   "patch": {
+    "found": true,
+    "looks": 13,
+    "s": 42.4
+   },
+   "agent": {
+    "found": true,
+    "looks": 5,
+    "s": 17.7
+   }
+  },
+  "T04": {
+   "original": {
+    "found": true,
+    "looks": 2,
+    "s": 3.6
+   },
+   "patch": {
+    "found": true,
+    "looks": 2,
+    "s": 3.6
+   },
+   "agent": {
+    "found": true,
+    "looks": 2,
+    "s": 3.6
+   }
+  },
+  "T05": {
+   "original": {
+    "found": false,
+    "looks": 7,
+    "s": 25.4
+   },
+   "patch": {
+    "found": true,
+    "looks": 13,
+    "s": 42.4
+   },
+   "agent": {
+    "found": true,
+    "looks": 5,
+    "s": 17.7
+   }
+  },
+  "T06": {
+   "original": {
+    "found": true,
+    "looks": 4,
+    "s": 14.1
+   },
+   "patch": {
+    "found": true,
+    "looks": 4,
+    "s": 14.1
+   },
+   "agent": {
+    "found": true,
+    "looks": 4,
+    "s": 13.8
+   }
+  },
+  "T07": {
+   "original": {
+    "found": false,
+    "looks": 7,
+    "s": 25.4
+   },
+   "patch": {
+    "found": true,
+    "looks": 12,
+    "s": 39.8
+   },
+   "agent": {
+    "found": true,
+    "looks": 5,
+    "s": 17.7
+   }
+  },
+  "T08": {
+   "original": {
+    "found": false,
+    "looks": 7,
+    "s": 25.4
+   },
+   "patch": {
+    "found": true,
+    "looks": 21,
+    "s": 63.3
+   },
+   "agent": {
+    "found": true,
+    "looks": 3,
+    "s": 7.8
+   }
+  },
+  "T09": {
+   "original": {
+    "found": true,
+    "looks": 2,
+    "s": 3.6
+   },
+   "patch": {
+    "found": true,
+    "looks": 2,
+    "s": 3.6
+   },
+   "agent": {
+    "found": true,
+    "looks": 2,
+    "s": 3.6
+   }
+  },
+  "T10": {
+   "original": {
+    "found": true,
+    "looks": 2,
+    "s": 3.6
+   },
+   "patch": {
+    "found": true,
+    "looks": 2,
+    "s": 3.6
+   },
+   "agent": {
+    "found": true,
+    "looks": 2,
+    "s": 3.6
+   }
+  },
+  "T11": {
+   "original": {
+    "found": true,
+    "looks": 3,
+    "s": 8.2
+   },
+   "patch": {
+    "found": true,
+    "looks": 3,
+    "s": 8.2
+   },
+   "agent": {
+    "found": true,
+    "looks": 3,
+    "s": 7.8
+   }
+  },
+  "T12": {
+   "original": {
+    "found": false,
+    "looks": 7,
+    "s": 25.4
+   },
+   "patch": {
+    "found": true,
+    "looks": 13,
+    "s": 42.4
+   },
+   "agent": {
+    "found": true,
+    "looks": 5,
+    "s": 17.7
+   }
+  },
+  "T13": {
+   "original": {
+    "found": true,
+    "looks": 4,
+    "s": 14.1
+   },
+   "patch": {
+    "found": true,
+    "looks": 4,
+    "s": 14.1
+   },
+   "agent": {
+    "found": true,
+    "looks": 4,
+    "s": 13.8
+   }
+  },
+  "T14": {
+   "original": {
+    "found": true,
+    "looks": 3,
+    "s": 8.2
+   },
+   "patch": {
+    "found": true,
+    "looks": 3,
+    "s": 8.2
+   },
+   "agent": {
+    "found": true,
+    "looks": 3,
+    "s": 7.8
+   }
+  },
+  "T15": {
+   "original": {
+    "found": true,
+    "looks": 2,
+    "s": 3.6
+   },
+   "patch": {
+    "found": true,
+    "looks": 2,
+    "s": 3.6
+   },
+   "agent": {
+    "found": true,
+    "looks": 2,
+    "s": 3.6
+   }
+  },
+  "T16": {
+   "original": {
+    "found": true,
+    "looks": 3,
+    "s": 8.2
+   },
+   "patch": {
+    "found": true,
+    "looks": 3,
+    "s": 8.2
+   },
+   "agent": {
+    "found": true,
+    "looks": 3,
+    "s": 7.8
+   }
+  },
+  "T17": {
+   "original": {
+    "found": true,
+    "looks": 2,
+    "s": 3.6
+   },
+   "patch": {
+    "found": true,
+    "looks": 2,
+    "s": 3.6
+   },
+   "agent": {
+    "found": true,
+    "looks": 2,
+    "s": 3.6
+   }
+  },
+  "T18": {
+   "original": {
+    "found": true,
+    "looks": 2,
+    "s": 3.6
+   },
+   "patch": {
+    "found": true,
+    "looks": 2,
+    "s": 3.6
+   },
+   "agent": {
+    "found": true,
+    "looks": 2,
+    "s": 3.6
+   }
+  },
+  "T19": {
+   "original": {
+    "found": false,
+    "looks": 7,
+    "s": 25.4
+   },
+   "patch": {
+    "found": true,
+    "looks": 10,
+    "s": 34.6
+   },
+   "agent": {
+    "found": true,
+    "looks": 6,
+    "s": 20.6
+   }
+  },
+  "T20": {
+   "original": {
+    "found": true,
+    "looks": 1,
+    "s": 0.0
+   },
+   "patch": {
+    "found": true,
+    "looks": 1,
+    "s": 0.0
+   },
+   "agent": {
+    "found": true,
+    "looks": 1,
+    "s": 0.0
+   }
+  },
+  "T21": {
+   "original": {
+    "found": false,
+    "looks": 7,
+    "s": 25.4
+   },
+   "patch": {
+    "found": true,
+    "looks": 11,
+    "s": 37.2
+   },
+   "agent": {
+    "found": true,
+    "looks": 5,
+    "s": 17.7
+   }
+  },
+  "T22": {
+   "original": {
+    "found": false,
+    "looks": 7,
+    "s": 25.4
+   },
+   "patch": {
+    "found": true,
+    "looks": 11,
+    "s": 37.2
+   },
+   "agent": {
+    "found": true,
+    "looks": 5,
+    "s": 17.7
+   }
+  },
+  "T23": {
+   "original": {
+    "found": true,
+    "looks": 3,
+    "s": 8.2
+   },
+   "patch": {
+    "found": true,
+    "looks": 3,
+    "s": 8.2
+   },
+   "agent": {
+    "found": true,
+    "looks": 20,
+    "s": 68.5
+   }
+  },
+  "T24": {
+   "original": {
+    "found": true,
+    "looks": 2,
+    "s": 3.6
+   },
+   "patch": {
+    "found": true,
+    "looks": 2,
+    "s": 3.6
+   },
+   "agent": {
+    "found": true,
+    "looks": 2,
+    "s": 3.6
+   }
+  }
+ }
+}
