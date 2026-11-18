@@ -53,3 +53,5 @@ Flags for every pick: `$G --hunt off --no-blind --no-watch --hand-rel --height-s
 | S18 | grasp_20261116_174454 | held | yes (Blaine, Nov 16) |  |
 | S19 | grasp_20261116_174611 | held | yes (Blaine, Nov 16) |  |
 | S20 | grasp_20261116_174723 | held | yes (Blaine, Nov 16) |  |
+
+**Note (Nov 17):** S20 was placed at S01's position with the block turned, not on a square of its own: 19 distinct positions over the 20 picks of each run.
