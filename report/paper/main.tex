@@ -213,7 +213,21 @@ N drawn spots (about a third in the original's blind zone), block placed by hand
 a check sweep, then original, patch and the agent's strategy in a shuffled order, each from home.
 The optional pipeline figure (fig\_search\_pipeline) if there is room. Then the numbers: Table~\ref{tab:search} and
 Fig.~\ref{fig:searchres}; paired McNemar on found, sign test on time; how often the simulator called it
-right. logs/search\_experiment\_plan.md, report/search\_results.md.}
+right. logs/search\_experiment\_plan.md, report/search\_results.md.
+Also: the 10-spot baseline before the agent (original 6/10, patch 10/10, McNemar $p = 0.125$; equal times where
+both found it; two home-look flips at $-26$/$-30^\circ$), and the agent's session: about 55 min, no help asked, it
+found the arm occlusion by itself (arm masks per camera), learnt a webcam visibility rule from 49 looks, and tuned a
+look order; its own 7 real spots: 16.1 s vs patch 22.8 s. Our simulator's prediction for the 24 final spots:
+agent 12.5 s vs patch 18.7 s, both 24/24 (report/search\_predictions\_final.json). PROGRESS.md, Nov 17.}
+
+% Optional: the search agent's session (report/fig_search_agent_timeline.py).
+%\begin{figure}[t]
+%\centering
+%\includegraphics[width=\columnwidth]{fig_search_agent_timeline.png}
+%\caption{\note{Caption: one row per kind of tool call, a tick per call; dashed lines are its commits, grey is the
+%arm's forced rest.}}
+%\label{fig:searchtimeline}
+%\end{figure}
 
 % Optional (full width): the search experiment's pipeline.
 %\begin{figure*}[t]
