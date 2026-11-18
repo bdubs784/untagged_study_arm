@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Start the experiment agent's Claude Code session, locked down. The only way it should ever be started.
-# Runs inside WSL (Ubuntu-24.04); lockdown\start_agent.ps1 calls it from Windows.
+# Runs inside WSL (UbuntuStudy, the fresh distro since Nov 17); lockdown\start_agent.ps1 calls it from Windows.
 # Refuses to start if anything the lockdown depends on is missing or loosened.
 set -euo pipefail
 

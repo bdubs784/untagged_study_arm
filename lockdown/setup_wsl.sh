@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# One-time setup of the experiment agent's side in WSL (Ubuntu-24.04). Read it before running it.
+# One-time setup of the experiment agent's side in WSL (the UbuntuStudy distro). Read it before running it.
 #   PI_PYTHON=3.11 PI_NUMPY=1.24.2 PI_OPENCV=5.0.0 PI_OPENCV_PIP=opencv-python==5.0.0.93 bash /mnt/c/Users/blain/music/untagged-study-setup/lockdown/setup_wsl.sh
 #   (use the Pi's real numbers)
 # Needs, before running: the Pi's calib_*.json copied to /mnt/c/Users/blain/untagged_study_secrets/calib/
