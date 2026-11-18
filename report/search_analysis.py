@@ -45,6 +45,9 @@ def load(results, spots):
     rows = [json.loads(l) for l in open(results) if l.strip()]
     sp = {s["spot"]: s for s in json.load(open(spots))["spots"]}
     table = {}
+    skipped = sorted({r["spot"] for r in rows if r["what"] == "place" and r.get("skipped")})
+    if skipped:                                  # --hand: spots the check never confirmed (say so in the report)
+        print(f"skipped at placement (not in the results): {len(skipped)} spot(s): {', '.join(skipped)}")
     for r in rows:
         if r["what"] not in STRATS:
             continue

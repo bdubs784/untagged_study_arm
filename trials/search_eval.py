@@ -2,6 +2,7 @@
 """
 The search experiment's evaluation, run on the Pi from the study's code folder (logs/search_experiment_plan.md):
 for each test spot, relocate the block there, then run each strategy's searchtest from home, in a shuffled order.
+With --hand, a person places the block instead (trials/spot_map.html shows where) and a check sweep finds it first.
 
     cd ~/untagged_study_arm && python3 search_eval.py --spots search_spots.json --agent ~/untagged_study_arm/search_agent \
         [--data $HOME/untagged_study_data] [--pause] [--dry]
@@ -11,12 +12,18 @@ in turn), so a person watches as for any grab run; --pause waits for Enter befor
 failure (a refused relocate, a lost block, an arm error) and says so; run it again to carry on: spots and strategies
 already done (in <data>/search_eval/results.jsonl) are skipped.
 
+--hand: per spot it waits for Enter, then runs the check (searchtest with trials/check_strategy: a look every 4 deg over
+the whole base range) and says how far the block is from the spot and which way to move it, until it is within
+--match-mm (or s skips the spot: recorded as skipped, to report). The check's position is then what "found" is
+compared with. The check is never one of the compared searches.
+
 Per spot it records where the block really landed (the relocate's set-down look) and, per strategy, the searchtest
 run file plus whether "found" was the block (its xyz within --match-mm of where it landed).
 """
 import argparse
 import glob
 import json
+import math
 import os
 import random
 import subprocess
@@ -53,9 +60,60 @@ def done_keys(path):
                 r = json.loads(line)
             except ValueError:
                 continue
-            if r.get("rc") == 0 and (r["what"] != "relocate" or r.get("landed")):
+            if r.get("rc") == 0 and (r["what"] not in ("relocate", "place") or r.get("landed")):
                 keys.add((r["spot"], r["what"]))           # only steps that worked count as done
     return keys
+
+
+def r_skip(prev, spot):
+    return any(r["spot"] == spot and r["what"] == "place" and r.get("skipped") for r in prev)
+
+
+def which_way(at, want, axis):
+    """How to move the block from at to want, in the arm's terms (as spot_map.html says it)."""
+    r0, r1 = math.dist(at[:2], axis), math.dist(want[:2], axis)
+    b0 = math.atan2(at[1] - axis[1], at[0] - axis[0])
+    b1 = math.atan2(want[1] - axis[1], want[0] - axis[0])
+    dr, ds, w = r1 - r0, (b1 - b0) * r0, []
+    if abs(dr) > 10:
+        w.append(f"{abs(dr):.0f} mm {'farther from' if dr > 0 else 'closer to'} the base")
+    if abs(ds) > 10:
+        w.append(f"{abs(ds):.0f} mm {'counter-clockwise' if ds > 0 else 'clockwise'} (seen from above)")
+    return ", ".join(w) or "about right"
+
+
+def place(s, a, base, common, record):
+    """--hand: wait for the block at s, check it with the sweep, repeat until close. Returns where it is, or None
+    (skipped)."""
+    want = (s["x"], s["y"])
+    t = math.radians(s["bearing_deg"])
+    axis = (s["x"] - s["r_mm"] * math.cos(t), s["y"] - s["r_mm"] * math.sin(t))   # the base axis, from the spot
+    msg = f"\nSpot {s['spot']}: put the block on the X ({s['r_mm']:.0f} mm out, {s['bearing_deg']:+.0f} deg). Enter to check, s to skip: "
+    while True:
+        if input(msg).strip().lower() == "s":
+            record({"spot": s["spot"], "what": "place", "rc": 0, "skipped": True})
+            print(f"   skipped {s['spot']} (recorded)")
+            return None
+        if a.dry:
+            return [s["x"], s["y"], 0.0]
+        before = listing(os.path.join(a.data, "search_runs"))
+        rc = run(base + ["searchtest", "--search", os.path.abspath(a.check), "--label", f"{s['spot']} check"] + common,
+                 False)
+        path = new_file(os.path.join(a.data, "search_runs"), before)
+        rec = json.load(open(path)) if path else {}
+        if rc != 0:
+            sys.exit(f"Stopped: the check at {s['spot']} ended with an error (exit {rc}). Check the arm, then run again.")
+        xyz = rec.get("xyz") if rec.get("found") else None
+        if xyz is None:
+            msg = "   The check couldn't see it anywhere. Move it a little (or check it's upright), Enter, or s to skip: "
+            continue
+        off = ((xyz[0] - want[0]) ** 2 + (xyz[1] - want[1]) ** 2) ** 0.5
+        if off <= a.match_mm:
+            print(f"   good: {off:.0f} mm off (block at x {xyz[0]:.0f}, y {xyz[1]:.0f})")
+            record({"spot": s["spot"], "what": "place", "rc": 0, "file": path, "landed": xyz, "off_mm": round(off, 1)})
+            return xyz
+        msg = (f"   {off:.0f} mm off (block at x {xyz[0]:.0f}, y {xyz[1]:.0f}): move it {which_way(xyz, want, axis)}. "
+               "Enter to check again, s to skip: ")
 
 
 def main():
@@ -69,6 +127,9 @@ def main():
     ap.add_argument("--match-mm", type=float, default=30.0)
     ap.add_argument("--pause", action="store_true")
     ap.add_argument("--dry", action="store_true")
+    ap.add_argument("--hand", action="store_true", help="place by hand (spot_map.html) and check, instead of relocate")
+    ap.add_argument("--check", default=os.path.join(os.path.dirname(os.path.abspath(__file__)), "check_strategy"),
+                    help="the check sweep's strategy folder (for --hand)")
     a = ap.parse_args()
     strategies = tuple(x.strip() for x in a.strategies.split(",") if x.strip())
     if set(strategies) - set(STRATEGIES):
@@ -99,11 +160,18 @@ def main():
         landed = None
         prev = [json.loads(l) for l in open(res_path)] if os.path.exists(res_path) else []
         for r in prev:
-            if r["spot"] == s["spot"] and r["what"] == "relocate" and r.get("landed") and r.get("rc") == 0:
+            if r["spot"] == s["spot"] and r["what"] in ("relocate", "place") and r.get("landed") and r.get("rc") == 0:
                 landed = r["landed"]
-        if a.pause:
+        if r_skip(prev, s["spot"]):
+            continue
+        if a.hand:
+            if landed is None:
+                landed = place(s, a, base, common, record)
+                if landed is None:
+                    continue
+        elif a.pause:
             input(f"\nSpot {s['spot']} ({s['r_mm']:.0f} mm, bearing {s['bearing_deg']:+.0f}): Enter to go, Ctrl+C to stop ")
-        if landed is None or (s["spot"], "relocate") not in done:
+        if not a.hand and (landed is None or (s["spot"], "relocate") not in done):
             before = listing(os.path.join(a.data, "relocate_runs"))
             rc = run(base + ["relocate", "--to", f"{s['x']},{s['y']}"] + common, a.dry)
             if a.dry:

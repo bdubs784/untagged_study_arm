@@ -91,3 +91,19 @@ def test_baseline_only_needs_no_agent():
     r = run(sp, arm, data, "--strategies", "original,patch")
     assert r.returncode == 0, r.stderr
     assert sorted({x["what"] for x in rows(data)}) == ["original", "patch", "relocate"]
+
+
+def test_hand_placement_checks_then_searches():
+    tmp = tempfile.mkdtemp()
+    sp, arm, data = setup(tmp)
+    json.dump({"spots": sp}, open(os.path.join(data, "fake.json"), "w"))
+    r = subprocess.run([sys.executable, os.path.join(HERE, "search_eval.py"), "--spots", sp, "--arm", arm, "--data", data,
+                        "--strategies", "original,patch", "--hand"], input="\ns\n", capture_output=True, text=True)
+    assert r.returncode == 0, r.stderr
+    got = rows(data)
+    assert not any(x["what"] == "relocate" for x in got)
+    place = {x["spot"]: x for x in got if x["what"] == "place"}
+    assert place["T01"]["off_mm"] == 5.0 and place["T02"]["skipped"]                # T01 checked, T02 skipped
+    assert sorted(x["what"] for x in got if x["spot"] == "T01") == ["original", "patch", "place"]
+    assert all(x["correct"] for x in got if x["spot"] == "T01" and x["what"] != "place")
+    assert not any(x["spot"] == "T02" and x["what"] in ("original", "patch") for x in got)
