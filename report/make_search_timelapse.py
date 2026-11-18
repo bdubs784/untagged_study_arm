@@ -73,9 +73,12 @@ def text(img, s, org, scale=0.6, color=(255, 255, 255)):
     cv2.putText(img, s, org, cv2.FONT_HERSHEY_SIMPLEX, scale, color, 1, cv2.LINE_AA)
 
 
-def fit(path, w, h):
+def fit(path, w, h, crop_left=0.0):
     img = cv2.imread(path) if path else None
-    return np.zeros((h, w, 3), np.uint8) if img is None else cv2.resize(img, (w, h), interpolation=cv2.INTER_AREA)
+    if img is None:
+        return np.zeros((h, w, 3), np.uint8)
+    img = img[:, int(img.shape[1] * crop_left):]          # the webcam's left edge sees the room: keep it out
+    return cv2.resize(img, (w, h), interpolation=cv2.INTER_AREA)
 
 
 def main():
@@ -102,7 +105,7 @@ def main():
         right = np.zeros((H, W1, 3), np.uint8)
         if past:
             t0, cams, base = past[-1]
-            right[:H1] = fit(cams.get("webcam"), W1, H1)
+            right[:H1] = fit(cams.get("webcam"), W1, H1, crop_left=0.15)
             right[H1:, :W2] = fit(cams.get("torre"), W2, H2)
             right[H1:, W2:] = fit(cams.get("gripper"), W2, H2)
             if now - t0 > dt.timedelta(minutes=3):
