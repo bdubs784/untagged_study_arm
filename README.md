@@ -27,6 +27,20 @@ So we asked: **if we give an AI coding agent the arm's cameras and let it figure
 
 Small print: 20 picks per side is a small sample, so "a tie" means no detectable difference, not proof they're equal. We also changed one thing mid-trial (the search fix) and report both numbers. The full list of caveats is in `logs/project_brief.md`.
 
+## See it run
+
+Demo runs filmed after the study, **sped up** (the grabs 2.5x, the agent's session 80x). On the left, a phone. On the right, the arm's own three cameras (tower, webcam, gripper), filmed by the Pi at the same time.
+
+| With the tag | Without the tag (the agent's code) |
+| --- | --- |
+| ![The arm finds the block by its AprilTag lid and picks it up, 2.5x speed](docs/media/grab_lid_on_all_cams.webp) | ![The arm finds the plain block with the agent's code and picks it up, 2.5x speed](docs/media/grab_lid_off_all_cams.webp) |
+
+**The follow-up agent at work** (55 minutes at 80x): its terminal on the left; on the right, the photos from its latest look at the table, shown at the moment it took them, and what it asked the arm to do.
+
+![Timelapse of the search agent's session: its terminal and the photos from each of its 50 looks](docs/media/search_agent_timelapse.webp)
+
+Phone-only versions: [with the tag](docs/media/grab_lid_on.webp), [without the tag](docs/media/grab_lid_off.webp).
+
 ## Where to look
 
 | If you want… | Open |
