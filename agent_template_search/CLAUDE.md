@@ -41,14 +41,14 @@ Every search, whatever the strategy, starts the same way: one look from home, th
 Each tool saves what it returns into `data/`.
 
 - **run_search(strategy, start_base=0):** one whole search from home, no grab: `original`, `patch`, or `mine` (sends every `.py` file in `untagged/` to the arm and runs your `next_look`). Returns found or not, where, how long, and every look. The arm goes home again afterwards.
-- **relocate(x, y):** moves the block to about (x, y) (table frame, mm) with ordinary grabs. It lands within about 25 mm; the reply says where it really landed. Refused outside the area.
+- **relocate(x, y):** moves the block to about (x, y) (table frame, mm) with one ordinary grab. It usually lands within a few cm (it can slide when let go); the reply says where it really landed. Refused outside the area. If it doesn't land where you need it, or tips over, ask Blaine to move it instead (below).
 - **look(base_angle):** the arm moves to a fixed high look pose and the base turns to `base_angle` (-57 to +90), then one photo from every camera.
 - **photo(cam):** one photo from one camera, no movement.
 - **hover(x, y):** the hand above a table spot, then one photo from every camera.
 
 The arm can move for 10 minutes, then has to rest for 4, and it won't move while its shoulder is too warm. If a tool refuses, it tells you why. A search or a relocate takes from a few seconds to a few minutes.
 
-You can also ask us to put the block somewhere, or to take it away. Say exactly what you want.
+You can also ask Blaine, the person at the arm, to put the block somewhere or take it away. He places it by hand, so say where in terms he can see on the table: the AprilTags taped to it (their ids and positions are in `vendor/world.json` under `tags`, the ones `"on": "W"`), e.g. "on tag 128" or "centred 40 mm from tag 130 toward the base". Give the table-frame x, y as well, so the next look can confirm it.
 
 ## What you can read
 

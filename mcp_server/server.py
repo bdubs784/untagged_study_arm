@@ -22,7 +22,7 @@ POSE_KEYS = ("joints", "grip", "base", "base_offset", "slack")   # exactly what 
 TIMEOUT_S = 20.0
 LOOK_TIMEOUT_S = 180.0           # a look moves the arm up and turns the base before its photos
 SEARCH_TIMEOUT_S = 300.0         # a search: home, the search pose, up to 40 still looks, home again
-RELOCATE_TIMEOUT_S = 900.0       # a relocate: up to three whole grabs
+RELOCATE_TIMEOUT_S = 900.0       # a relocate: one whole grab (allows for a rest wait)
 MAX_FILES = 10
 
 
@@ -180,9 +180,10 @@ def main():
         def run_search(strategy: str, start_base: float = 0.0) -> dict:
             return run_search_tool(strategy, start_base, url, token, data, code_dir)
 
-        @srv.tool(description="Move the block to about (x, y) (table frame, mm) with ordinary grabs: it lands within "
-                              "about 25 mm, and the reply says where it really landed. Refused outside the area "
-                              "blocks may be set down in, and while the arm has to rest.")
+        @srv.tool(description="Move the block to about (x, y) (table frame, mm) with one ordinary grab: it usually "
+                              "lands within a few cm, and the reply says where it really landed. Refused outside the "
+                              "area blocks may be set down in, and while the arm has to rest. If it doesn't land "
+                              "where you need it, ask the person at the arm to move it (see your brief).")
         def relocate(x: float, y: float) -> dict:
             return relocate_tool(x, y, url, token, data)
 

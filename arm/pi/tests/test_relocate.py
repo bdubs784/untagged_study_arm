@@ -73,7 +73,7 @@ def rounds(monkeypatch, tmp_path):
                                "found_xyz": landed}}, open(path, "w"))
         G.LAST_RUN_PATH[0] = path
     monkeypatch.setattr(G, "mode_grasp", mode_grasp)
-    args = types.SimpleNamespace(to="250,-100", to_polar=None, within=None, rounds_relocate=None, search="patch")
+    args = types.SimpleNamespace(to="250,-100", to_polar=None, within=None, rounds_relocate=3, search="patch")
     return RL, G, st, args, tmp_path
 
 
@@ -100,6 +100,14 @@ def test_refuses_outside_the_area_and_stops_on_a_lost_block(rounds):
     with pytest.raises(ArmError, match="did not pick"):
         RL.mode_relocate(args)
     assert G.CARRY_TO_XY is None
+
+
+def test_one_round_by_default(rounds):
+    RL, G, st, args, tmp = rounds
+    args.rounds_relocate = None
+    st["landings"] = [[290.0, -40.0, 50.8]]                                     # 72 mm off: reported, not retried
+    rep = RL.mode_relocate(args)
+    assert len(rep["rounds"]) == 1 and rep["off_mm"] > 25
 
 
 def test_polar_target(rounds):

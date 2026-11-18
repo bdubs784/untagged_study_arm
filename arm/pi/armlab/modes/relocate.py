@@ -23,7 +23,7 @@ from ..errors import ArmError
 from ..state import S
 from . import grasp as G
 
-ROUNDS = 3
+ROUNDS = 1                 # one grab by default (Nov 17): a person moves it by hand if it lands too far off
 WITHIN_MM = 25.0
 STANDING_TOL_MM = 6.0      # the set-down look's top height must be this close to CUBE_MM (standing: within ~3)
 
