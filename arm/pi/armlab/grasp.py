@@ -23,7 +23,7 @@ from .world import PARTS
 
 GRIP_OPEN = 55.0              # ~67 mm between the pads (the block is 39.7 mm). Opening further mostly slides the
                               # fingers back rather than apart
-GRIP_CLOSE = 114.0            # closed on the block: ~38.5 mm between the pads, a firm grip
+GRIP_CLOSE = 115.0            # closed on the block, a firm grip (114 until Nov 17: blocks swung in the fingers on relocate carries and set down tipped)
 DEPTH_MM = 20.0               # default grasp depth: fingertips this far below the block's top (show uses 10)
 HOVER_MM = 60.0               # the hover is this far back along the way in
 GRASP_MARGIN_MM = 12.0        # table margin for the last part of the way in only (the fingers have to get down beside
