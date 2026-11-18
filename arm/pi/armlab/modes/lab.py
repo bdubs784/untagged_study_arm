@@ -14,6 +14,7 @@ Requests (header X-Lab-Token: <the token>):
                                 Refused while the shoulder is over 55 C or has no reading, and after 10 minutes of
                                 moving until it has rested 4. --confirm N asks for Enter on this terminal before each of
                                 the first N arm moves.
+    (with --lab-motion: IDLE_HOME_S after the last move, if the arm isn't home, lab mode takes it home by itself)
     GET /hover?x=<mm>&y=<mm>    (only with --lab-motion) grasp's own hover for a block at (x, y) turned 0 deg (the
                                 study's settings), reached by grasp's own checked route, then one picture from every
                                 camera. Refused unless every part of the arm stays 66 mm above the table the whole
@@ -99,6 +100,7 @@ FINGER_MIN_MM = 50.0              # the fingertips never lower than this above t
 SHOULDER_MAX_C = 55.0             # no move above this shoulder temperature (survey's --shoulder-hot)
 MOVE_BUDGET_S = 600.0             # at most 10 minutes of moving...
 REST_S = 240.0                    # ...then this long without moving before the next move
+IDLE_HOME_S = 60.0                # left out of home (a hover, a look) this long with no move: lab mode takes it home
 SWEEP_STEP_DEG = 2.0
 HOVER_FLOOR_MM = 66.0             # every part of the arm stays this high everywhere lab mode takes it (a 51 mm block
                                   # + 15), except rising from home: lab mode doesn't know where the blocks are
@@ -143,7 +145,7 @@ class Mover:
                     raise ArmError(f"the {name} is not clear at base {b:+.0f}: {gap:.0f} mm to the table (needs "
                                    f"{SEARCH_CLEAR_MM:.0f}), fingertips {up:.0f} mm up (needs {FINGER_MIN_MM:.0f}), "
                                    f"lowest point {low:.0f} mm (needs {HOVER_FLOOR_MM:.0f})")
-        self.moving_s, self.last_move = 0.0, None
+        self.moving_s, self.last_move, self.parked = 0.0, None, False
 
     @staticmethod
     def _base_range(grasp_range):
@@ -200,7 +202,32 @@ class Mover:
         set_hand(*self.level)
         move_to(list(HIGH_POSE), self.zone, self.speed)
 
+    def park_if_idle(self, now=None):
+        """IDLE_HOME_S after the last move, if the arm isn't home: up (checked) and home by grasp's own go_home, so
+        it doesn't hold a hover or a look under load. Waits while a rest rule says no moves. True if it went home."""
+        from ..hardware import arm_angles
+        from . import grasp as MG
+        now = time.time() if now is None else now
+        if self.parked or self.last_move is None or now - self.last_move < IDLE_HOME_S:
+            return False
+        q = arm_angles()
+        if max(abs(float(q[i]) - float(self.zone.home[i])) for i in range(3)) <= MG.START_TOL_DEG:
+            self.parked = True                             # already home (searches and relocates end there)
+            return False
+        if self.ready() is not None:
+            return False
+        print(f"   no move for {IDLE_HOME_S:.0f} s: taking the arm home to rest")
+        self._timed(self._park)
+        self.parked = True
+        return True
+
+    def _park(self):
+        from . import grasp as MG
+        self._up()
+        MG.go_home(self.zone, 0.0, self.speed)
+
     def _timed(self, fn, *a):
+        self.parked = False
         t0 = time.time()
         try:
             return fn(*a)
@@ -593,6 +620,11 @@ def mode_lab(args):
     try:
         while time.time() < deadline:
             srv.handle_request()
+            if mover is not None:
+                try:
+                    mover.park_if_idle()
+                except ArmError as e:
+                    print(f"   could not take the arm home to rest: {e}")
             if time.time() - last > 300:
                 last = time.time()
                 print(f"   {max(0.0, deadline - time.time()) / 60:.0f} min left; photos {lab.counts['photo']}, "

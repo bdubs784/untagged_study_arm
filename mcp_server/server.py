@@ -158,13 +158,15 @@ def main():
 
     @srv.tool(description="Move the arm to a fixed high look pose, turn the base to base_angle (degrees, within the "
                           "allowed range; refused outside it), then one raw photo from every camera, each saved into "
-                          "data/ with its pose. Refused while the arm has to rest.")
+                          "data/ with its pose. Refused while the arm has to rest. If no tool moves the arm for "
+                          "60 s, it goes home by itself: photo() after that is from home.")
     def look(base_angle: float) -> dict:
         return look_tool(base_angle, url, token, data)
 
     @srv.tool(description="Move the hand to the grab's hover above the table spot (x, y) (table frame, mm), then "
                           "one raw photo from every camera, each saved into data/ with its pose. Refused for spots "
-                          "where the arm would come too low, and while the arm has to rest.")
+                          "where the arm would come too low, and while the arm has to rest. If no tool moves the "
+                          "arm for 60 s, it goes home by itself: photo() after that is from home.")
     def hover(x: float, y: float) -> dict:
         return hover_tool(x, y, url, token, data)
 

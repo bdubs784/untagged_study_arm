@@ -46,7 +46,7 @@ Each tool saves what it returns into `data/`.
 - **photo(cam):** one photo from one camera, no movement.
 - **hover(x, y):** the hand above a table spot, then one photo from every camera.
 
-The arm can move for 10 minutes, then has to rest for 4, and it won't move while its shoulder is too warm. If a tool refuses, it tells you why. A search or a relocate takes from a few seconds to a few minutes.
+The arm can move for 10 minutes, then has to rest for 4, and it won't move while its shoulder is too warm. If no tool moves it for 60 seconds, it goes home by itself to rest, so take any photos you want from a look or a hover right after it; a later `photo` is from home (the saved pose always says where it was). If a tool refuses, it tells you why. A search or a relocate takes from a few seconds to a few minutes.
 
 You can also ask Blaine, the person at the arm, to put the block somewhere or take it away. He places it by hand, so say where in terms he can see on the table: the AprilTags taped to it (their ids and positions are in `vendor/world.json` under `tags`, the ones `"on": "W"`), e.g. "on tag 128" or "centred 40 mm from tag 130 toward the base". Give the table-frame x, y as well, so the next look can confirm it.
 
