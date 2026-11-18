@@ -1,0 +1,574 @@
+{
+ "seed": 20261118,
+ "n": 24,
+ "blind_share": 0.3333333333333333,
+ "area": {
+  "r_mm": [
+   230,
+   350
+  ],
+  "bearing_deg": [
+   -45,
+   50
+  ]
+ },
+ "spots": [
+  {
+   "spot": "T01",
+   "x": 192.2,
+   "y": 194.3,
+   "r_mm": 312.8,
+   "bearing_deg": 43.9,
+   "original_blind_predicted": false,
+   "check_bases": [
+    -35.0
+   ],
+   "predicted": {
+    "original": {
+     "found": true,
+     "looks": 3,
+     "s": 8.2
+    },
+    "patch": {
+     "found": true,
+     "looks": 3,
+     "s": 8.2
+    }
+   }
+  },
+  {
+   "spot": "T02",
+   "x": 217.3,
+   "y": -57.1,
+   "r_mm": 252.9,
+   "bearing_deg": -7.8,
+   "original_blind_predicted": false,
+   "check_bases": [
+    25.0
+   ],
+   "predicted": {
+    "original": {
+     "found": true,
+     "looks": 4,
+     "s": 14.1
+    },
+    "patch": {
+     "found": true,
+     "looks": 4,
+     "s": 14.1
+    }
+   }
+  },
+  {
+   "spot": "T03",
+   "x": 187.8,
+   "y": -96.9,
+   "r_mm": 233.2,
+   "bearing_deg": -18.6,
+   "original_blind_predicted": true,
+   "check_bases": [
+    39.0
+   ],
+   "predicted": {
+    "original": {
+     "found": false,
+     "looks": 7,
+     "s": 25.4
+    },
+    "patch": {
+     "found": true,
+     "looks": 13,
+     "s": 42.4
+    }
+   }
+  },
+  {
+   "spot": "T04",
+   "x": 281.3,
+   "y": -26.3,
+   "r_mm": 314.6,
+   "bearing_deg": -0.7,
+   "original_blind_predicted": false,
+   "check_bases": [
+    11.0,
+    -21.0
+   ],
+   "predicted": {
+    "original": {
+     "found": true,
+     "looks": 2,
+     "s": 3.6
+    },
+    "patch": {
+     "found": true,
+     "looks": 2,
+     "s": 3.6
+    }
+   }
+  },
+  {
+   "spot": "T05",
+   "x": 217.4,
+   "y": -125.5,
+   "r_mm": 271.0,
+   "bearing_deg": -22.3,
+   "original_blind_predicted": true,
+   "check_bases": [
+    37.0
+   ],
+   "predicted": {
+    "original": {
+     "found": false,
+     "looks": 7,
+     "s": 25.4
+    },
+    "patch": {
+     "found": true,
+     "looks": 13,
+     "s": 42.4
+    }
+   }
+  },
+  {
+   "spot": "T06",
+   "x": 203.2,
+   "y": -3.8,
+   "r_mm": 237.3,
+   "bearing_deg": 4.6,
+   "original_blind_predicted": false,
+   "check_bases": [
+    15.0
+   ],
+   "predicted": {
+    "original": {
+     "found": true,
+     "looks": 4,
+     "s": 14.1
+    },
+    "patch": {
+     "found": true,
+     "looks": 4,
+     "s": 14.1
+    }
+   }
+  },
+  {
+   "spot": "T07",
+   "x": 207.2,
+   "y": -139.1,
+   "r_mm": 267.2,
+   "bearing_deg": -25.8,
+   "original_blind_predicted": true,
+   "check_bases": [
+    43.0
+   ],
+   "predicted": {
+    "original": {
+     "found": false,
+     "looks": 7,
+     "s": 25.4
+    },
+    "patch": {
+     "found": true,
+     "looks": 12,
+     "s": 39.8
+    }
+   }
+  },
+  {
+   "spot": "T08",
+   "x": 209.9,
+   "y": 100.7,
+   "r_mm": 272.6,
+   "bearing_deg": 26.9,
+   "original_blind_predicted": true,
+   "check_bases": [
+    -13.0
+   ],
+   "predicted": {
+    "original": {
+     "found": false,
+     "looks": 7,
+     "s": 25.4
+    },
+    "patch": {
+     "found": true,
+     "looks": 21,
+     "s": 63.3
+    }
+   }
+  },
+  {
+   "spot": "T09",
+   "x": 270.6,
+   "y": 78.8,
+   "r_mm": 320.3,
+   "bearing_deg": 18.5,
+   "original_blind_predicted": false,
+   "check_bases": [
+    -9.0,
+    -39.0
+   ],
+   "predicted": {
+    "original": {
+     "found": true,
+     "looks": 2,
+     "s": 3.6
+    },
+    "patch": {
+     "found": true,
+     "looks": 2,
+     "s": 3.6
+    }
+   }
+  },
+  {
+   "spot": "T10",
+   "x": 216.6,
+   "y": 64.9,
+   "r_mm": 264.7,
+   "bearing_deg": 19.3,
+   "original_blind_predicted": false,
+   "check_bases": [
+    -3.0
+   ],
+   "predicted": {
+    "original": {
+     "found": true,
+     "looks": 2,
+     "s": 3.6
+    },
+    "patch": {
+     "found": true,
+     "looks": 2,
+     "s": 3.6
+    }
+   }
+  },
+  {
+   "spot": "T11",
+   "x": 153.9,
+   "y": 184.3,
+   "r_mm": 279.0,
+   "bearing_deg": 47.9,
+   "original_blind_predicted": false,
+   "check_bases": [
+    -35.0
+   ],
+   "predicted": {
+    "original": {
+     "found": true,
+     "looks": 3,
+     "s": 8.2
+    },
+    "patch": {
+     "found": true,
+     "looks": 3,
+     "s": 8.2
+    }
+   }
+  },
+  {
+   "spot": "T12",
+   "x": 235.0,
+   "y": -143.0,
+   "r_mm": 294.0,
+   "bearing_deg": -24.2,
+   "original_blind_predicted": true,
+   "check_bases": [
+    37.0
+   ],
+   "predicted": {
+    "original": {
+     "found": false,
+     "looks": 7,
+     "s": 25.4
+    },
+    "patch": {
+     "found": true,
+     "looks": 13,
+     "s": 42.4
+    }
+   }
+  },
+  {
+   "spot": "T13",
+   "x": 252.2,
+   "y": -73.4,
+   "r_mm": 289.9,
+   "bearing_deg": -10.1,
+   "original_blind_predicted": false,
+   "check_bases": [
+    23.0
+   ],
+   "predicted": {
+    "original": {
+     "found": true,
+     "looks": 4,
+     "s": 14.1
+    },
+    "patch": {
+     "found": true,
+     "looks": 4,
+     "s": 14.1
+    }
+   }
+  },
+  {
+   "spot": "T14",
+   "x": 196.1,
+   "y": 123.8,
+   "r_mm": 272.1,
+   "bearing_deg": 32.5,
+   "original_blind_predicted": false,
+   "check_bases": [
+    -17.0
+   ],
+   "predicted": {
+    "original": {
+     "found": true,
+     "looks": 3,
+     "s": 8.2
+    },
+    "patch": {
+     "found": true,
+     "looks": 3,
+     "s": 8.2
+    }
+   }
+  },
+  {
+   "spot": "T15",
+   "x": 245.3,
+   "y": 81.5,
+   "r_mm": 297.3,
+   "bearing_deg": 20.5,
+   "original_blind_predicted": false,
+   "check_bases": [
+    -9.0
+   ],
+   "predicted": {
+    "original": {
+     "found": true,
+     "looks": 2,
+     "s": 3.6
+    },
+    "patch": {
+     "found": true,
+     "looks": 2,
+     "s": 3.6
+    }
+   }
+  },
+  {
+   "spot": "T16",
+   "x": 212.8,
+   "y": 186.4,
+   "r_mm": 322.9,
+   "bearing_deg": 40.3,
+   "original_blind_predicted": false,
+   "check_bases": [
+    -31.0,
+    -57.0
+   ],
+   "predicted": {
+    "original": {
+     "found": true,
+     "looks": 3,
+     "s": 8.2
+    },
+    "patch": {
+     "found": true,
+     "looks": 3,
+     "s": 8.2
+    }
+   }
+  },
+  {
+   "spot": "T17",
+   "x": 197.9,
+   "y": 88.0,
+   "r_mm": 256.3,
+   "bearing_deg": 25.6,
+   "original_blind_predicted": false,
+   "check_bases": [
+    -9.0
+   ],
+   "predicted": {
+    "original": {
+     "found": true,
+     "looks": 2,
+     "s": 3.6
+    },
+    "patch": {
+     "found": true,
+     "looks": 2,
+     "s": 3.6
+    }
+   }
+  },
+  {
+   "spot": "T18",
+   "x": 217.0,
+   "y": 50.7,
+   "r_mm": 260.8,
+   "bearing_deg": 16.3,
+   "original_blind_predicted": false,
+   "check_bases": [
+    1.0
+   ],
+   "predicted": {
+    "original": {
+     "found": true,
+     "looks": 2,
+     "s": 3.6
+    },
+    "patch": {
+     "found": true,
+     "looks": 2,
+     "s": 3.6
+    }
+   }
+  },
+  {
+   "spot": "T19",
+   "x": 154.0,
+   "y": -164.9,
+   "r_mm": 235.2,
+   "bearing_deg": -37.2,
+   "original_blind_predicted": true,
+   "check_bases": [
+    59.0
+   ],
+   "predicted": {
+    "original": {
+     "found": false,
+     "looks": 7,
+     "s": 25.4
+    },
+    "patch": {
+     "found": true,
+     "looks": 10,
+     "s": 34.6
+    }
+   }
+  },
+  {
+   "spot": "T20",
+   "x": 297.1,
+   "y": -109.7,
+   "r_mm": 341.7,
+   "bearing_deg": -14.8,
+   "original_blind_predicted": false,
+   "check_bases": [
+    23.0,
+    -9.0,
+    49.0
+   ],
+   "predicted": {
+    "original": {
+     "found": true,
+     "looks": 1,
+     "s": 0.0
+    },
+    "patch": {
+     "found": true,
+     "looks": 1,
+     "s": 0.0
+    }
+   }
+  },
+  {
+   "spot": "T21",
+   "x": 197.2,
+   "y": -162.2,
+   "r_mm": 269.5,
+   "bearing_deg": -31.2,
+   "original_blind_predicted": true,
+   "check_bases": [
+    47.0
+   ],
+   "predicted": {
+    "original": {
+     "found": false,
+     "looks": 7,
+     "s": 25.4
+    },
+    "patch": {
+     "found": true,
+     "looks": 11,
+     "s": 37.2
+    }
+   }
+  },
+  {
+   "spot": "T22",
+   "x": 196.4,
+   "y": -193.3,
+   "r_mm": 286.2,
+   "bearing_deg": -36.6,
+   "original_blind_predicted": true,
+   "check_bases": [
+    51.0
+   ],
+   "predicted": {
+    "original": {
+     "found": false,
+     "looks": 7,
+     "s": 25.4
+    },
+    "patch": {
+     "found": true,
+     "looks": 11,
+     "s": 37.2
+    }
+   }
+  },
+  {
+   "spot": "T23",
+   "x": 172.1,
+   "y": 205.7,
+   "r_mm": 307.1,
+   "bearing_deg": 48.0,
+   "original_blind_predicted": false,
+   "check_bases": [
+    -37.0
+   ],
+   "predicted": {
+    "original": {
+     "found": true,
+     "looks": 3,
+     "s": 8.2
+    },
+    "patch": {
+     "found": true,
+     "looks": 3,
+     "s": 8.2
+    }
+   }
+  },
+  {
+   "spot": "T24",
+   "x": 244.3,
+   "y": 19.4,
+   "r_mm": 280.8,
+   "bearing_deg": 8.6,
+   "original_blind_predicted": false,
+   "check_bases": [
+    5.0
+   ],
+   "predicted": {
+    "original": {
+     "found": true,
+     "looks": 2,
+     "s": 3.6
+    },
+    "patch": {
+     "found": true,
+     "looks": 2,
+     "s": 3.6
+    }
+   }
+  }
+ ]
+}
