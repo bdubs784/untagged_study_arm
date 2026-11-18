@@ -45,11 +45,11 @@ def new_file(folder, before):
     return max(files, key=os.path.getmtime) if files else None
 
 
-def run(cmd, dry):
+def run(cmd, dry, env=None):
     print("$ " + " ".join(cmd), flush=True)
     if dry:
         return 0
-    return subprocess.call(cmd)
+    return subprocess.call(cmd, env=env)
 
 
 def done_keys(path):
@@ -104,8 +104,10 @@ def serve_map(path, port):
     shutil.copy(path, os.path.join(d, "index.html"))
     LIVE["dir"] = d
     live(spot=None, status="starting")
-    h = functools.partial(http.server.SimpleHTTPRequestHandler, directory=d)
-    h.log_message = lambda *a, **k: None
+    class Quiet(http.server.SimpleHTTPRequestHandler):
+        def log_message(self, *args):                  # keep the Pi terminal for the arm's own output
+            pass
+    h = functools.partial(Quiet, directory=d)
     srv = http.server.ThreadingHTTPServer(("", port), h)
     threading.Thread(target=srv.serve_forever, daemon=True).start()
     print(f"Map: open http://raspberrypi:{port}/ on the laptop (it follows each spot and check)")
@@ -127,8 +129,9 @@ def place(s, a, base, common, record):
         if a.dry:
             return [s["x"], s["y"], 0.0]
         before = listing(os.path.join(a.data, "search_runs"))
+        env = dict(os.environ, CHECK_BASES=",".join(f"{b:g}" for b in s.get("check_bases", [])))
         rc = run(base + ["searchtest", "--search", os.path.abspath(a.check), "--label", f"{s['spot']} check"] + common,
-                 False)
+                 False, env)
         path = new_file(os.path.join(a.data, "search_runs"), before)
         rec = json.load(open(path)) if path else {}
         if rc != 0:

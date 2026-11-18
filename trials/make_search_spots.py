@@ -48,13 +48,34 @@ def main():
     idx_b = rng.permutation(np.flatnonzero(blind))[:n_blind]
     idx_s = rng.permutation(np.flatnonzero(~blind))[:a.n - len(idx_b)]
     order = rng.permutation(np.concatenate([idx_b, idx_s]))
+    # For the --hand placement check only (never a compared search): the base angles the model says see each spot,
+    # the middle of the widest run of them first, so the check looks there before sweeping everything.
+    from armlab.grasp import BASE_RANGE
+    cands = np.arange(BASE_RANGE[0], BASE_RANGE[1] + 1e-6, 2.0)
+    V = np.array([sim.vis(pool, "search", b) for b in cands])          # [angle, spot]
+
+    def check_bases(i):
+        ok = cands[V[:, i]]
+        if not len(ok):
+            return []
+        runs, cur = [], [ok[0]]
+        for b in ok[1:]:
+            if b - cur[-1] <= 2.0 + 1e-6:
+                cur.append(b)
+            else:
+                runs.append(cur)
+                cur = [b]
+        runs.append(cur)
+        runs.sort(key=len, reverse=True)
+        return [round(float(r[len(r) // 2]), 1) for r in runs[:3]]
+
     spots = []
     for k, i in enumerate(order, 1):
         x, y = float(pool[i][0]), float(pool[i][1])
         dx, dy = x - w.axis[0], y - w.axis[1]
         spots.append({"spot": f"T{k:02d}", "x": round(x, 1), "y": round(y, 1), "r_mm": round(math.hypot(dx, dy), 1),
                       "bearing_deg": round(math.degrees(math.atan2(dy, dx)), 1),
-                      "original_blind_predicted": bool(blind[i]),
+                      "original_blind_predicted": bool(blind[i]), "check_bases": check_bases(i),
                       "predicted": {"original": {"found": orig[i][0], "looks": orig[i][1], "s": round(orig[i][2], 1)},
                                     "patch": {"found": patch[i][0], "looks": patch[i][1], "s": round(patch[i][2], 1)}}})
     out = {"seed": a.seed, "n": len(spots), "blind_share": a.blind_share, "area": {"r_mm": [230, 350],
