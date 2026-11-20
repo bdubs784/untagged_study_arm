@@ -236,11 +236,14 @@ def timeline(transcript, out):
             d = json.loads(line)
         except ValueError:
             continue
-        ts = d.get("timestamp")
+        ts = d.get("timestamp") or d.get("t")          # the raw session file, or the published extract on Releases
         if not ts:
             continue
-        t = dt.datetime.fromisoformat(ts.replace("Z", "+00:00"))
+        t = dt.datetime.fromisoformat(ts.replace("Z", "+00:00")).replace(tzinfo=None)
         t0 = t0 or t
+        if "tool" in d:                                # published extract: one tool call per line
+            calls.append(((t - t0).total_seconds() / 60, d["tool"], d.get("input") or {}))
+            continue
         m = d.get("message") or {}
         for c in m.get("content") or [] if isinstance(m.get("content"), list) else []:
             if isinstance(c, dict) and c.get("type") == "tool_use":
@@ -357,7 +360,8 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--data", required=True, help="the Pi data copy (has grasp_runs/)")
     ap.add_argument("--bundle", required=True, help="the replay bundle (answers/, world.json, replay_answers.json)")
-    ap.add_argument("--transcript", required=True, help="the agent session's .jsonl")
+    ap.add_argument("--transcript", help="the agent session's .jsonl (raw, or study1_find_block_agent.jsonl from "
+                                         "untagged_agent_transcripts.zip); without it the timeline is skipped")
     ap.add_argument("--out", default=FIG)
     a = ap.parse_args()
     os.makedirs(a.out, exist_ok=True)
@@ -367,7 +371,10 @@ def main():
     table(res, RES if a.out == FIG else a.out)
     square_map(res, log, a.data, World(os.path.join(a.bundle, "world.json")), a.out)
     accuracy(a.bundle, a.out)
-    timeline(a.transcript, a.out)
+    if a.transcript:
+        timeline(a.transcript, a.out)
+    else:
+        print("timeline skipped (no --transcript)")
     pipeline(a.out)
 
 
