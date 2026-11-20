@@ -42,21 +42,26 @@ def grab(url, cam):
 
 
 def record(url, path, fps, stop):
-    writer, t0, n = None, time.time(), 0
+    """Keeps the video on real time: a grab that takes longer than a frame is written as many times as the frames it
+    covered, so second N of the video is second N of the run (the old version drifted when grabs were slow)."""
+    writer, t0, n, shots = None, time.time(), 0, 0
     while not stop.is_set():
         t = time.time()
         frame = np.hstack([grab(url, c) for c in CAMS])
-        stamp = f"{t - t0:5.1f} s"
-        cv2.putText(frame, stamp, (frame.shape[1] - 150, 32), cv2.FONT_HERSHEY_SIMPLEX, 0.9, (0, 0, 0), 4)
-        cv2.putText(frame, stamp, (frame.shape[1] - 150, 32), cv2.FONT_HERSHEY_SIMPLEX, 0.9, (255, 255, 255), 2)
+        stamp = f"{t - t0:5.1f} s  {time.strftime('%H:%M:%S', time.localtime(t))}"
+        cv2.putText(frame, stamp, (frame.shape[1] - 290, 32), cv2.FONT_HERSHEY_SIMPLEX, 0.9, (0, 0, 0), 4)
+        cv2.putText(frame, stamp, (frame.shape[1] - 290, 32), cv2.FONT_HERSHEY_SIMPLEX, 0.9, (255, 255, 255), 2)
         if writer is None:
             writer = cv2.VideoWriter(path, cv2.VideoWriter_fourcc(*"mp4v"), fps, (frame.shape[1], frame.shape[0]))
-        writer.write(frame)
-        n += 1
+        shots += 1
+        while n < int((time.time() - t0) * fps) + 1:     # catch the video up to the clock
+            writer.write(frame)
+            n += 1
         time.sleep(max(0.0, 1.0 / fps - (time.time() - t)))
     if writer is not None:
         writer.release()
-    print(f"film: {n} frames, {time.time() - t0:.0f} s -> {path}")
+    took = time.time() - t0
+    print(f"film: {shots} pictures, {n} frames = {n / fps:.0f} s of video for {took:.0f} s of run -> {path}")
 
 
 def main():
@@ -72,6 +77,7 @@ def main():
         sys.exit("give the command to film after --, e.g.  python3 film.py --name x -- python3 arm.py grasp --grab ...")
     os.makedirs(a.out, exist_ok=True)
     path = os.path.join(a.out, f"{a.name}_{time.strftime('%Y%m%d_%H%M%S')}.mp4")
+    print(f"film: started {time.strftime('%H:%M:%S')} (clap or show the clock to the phone now to sync it)")
     stop = threading.Event()
     rec = threading.Thread(target=record, args=(a.cam_url, path, a.fps, stop), daemon=True)
     rec.start()

@@ -1,5 +1,6 @@
 % =====================================================================================================
-% Group 23 report skeleton: AGENT 2027 short paper format (IEEE conference, max 5 pages INCLUDING references).
+% Group 23 report: AGENT 2027 short paper format (IEEE conference). The venue's limit is 5 pages; for the class
+% ("4 pages or more") we use up to 6, with fig_agent_timeline and fig_sim_vs_arm back in.
 %
 % Red [bracketed] notes say what goes in each spot. They are directions, not text: replace every one
 % with your own writing, then delete the \note macro's uses. Facts and numbers: logs/project_brief.md
@@ -7,7 +8,7 @@
 %
 % Build (MiKTeX is installed):   cd report/paper   then   latexmk -pdf main.tex
 % Rough page budget with these figures: text about 3 pages, figures + table about 1.5, references 0.5.
-% If you run over 5 pages, cut fig_agent_timeline first, then fig_accuracy (put its numbers in the text).
+% If you run over 6 pages, cut fig_agent_timeline first, then fig_sim_vs_arm (its numbers into the text).
 % =====================================================================================================
 \documentclass[conference]{IEEEtran}
 \IEEEoverridecommandlockouts
@@ -179,19 +180,18 @@ so it could check itself), its 35 changes to find\_block over 4 attempts, and wh
 (untagged\_study\_secrets/agent\_data/\_agent\_untagged\_folder/NOTES.md). This answers your
 proposal's ``tactics and where it gets stuck''. the agent timeline figure (switched off for space). Brief section 3.}
 
-%\begin{figure}[t]
-%\centering
-%\includegraphics[width=\columnwidth]{fig_agent_timeline.png}
-%\caption{\note{Caption: what each row is, what the ticks and dashed lines mean.}}
-%\label{fig:timeline}
-%\end{figure}
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{fig_agent_timeline.png}
+\caption{\note{Caption: what each row is, what the ticks and dashed lines mean.}}
+\label{fig:timeline}
+\end{figure}
 
 % ---------------------------------------------------------------------------------------------------
 % FOLLOW-UP: the search experiment (logs/search_experiment_plan.md, logs/search_build_summary_nov17.md).
 % Page budget: this adds about 1 page. To stay at 5, cut fig_agent_timeline and fig_accuracy (numbers into the
 % text), or move the blind map to one column. The table/figure fill themselves from report/scripts/search_analysis.py:
 %   python report/scripts/search_analysis.py --results <results.jsonl> --spots <spots.json>
-% Until the arm runs, they show the SIMULATED PREVIEW (report/scripts/search_preview.py), stamped in red.
 \subsection{Why the untagged search missed S12 and S13}
 \note{1 paragraph: only the webcam could see that corner, from base +70/+76, with its line of sight 8--25 mm
 from the arm; find\_block missed it there; the redos found it where the line of sight was 41--54 mm clear.
@@ -276,15 +276,14 @@ the same cause from the world model.}}
 \end{figure}
 
 % New (Nov 17): how well our simulator predicted the final test (report/scripts/fig_sim_vs_arm.py). One column.
-% If over 5 pages: cut this one first and keep its numbers in the text (71/72, rank corr. 0.82, +7 s).
-%\begin{figure}[t]
-%\centering
-%\includegraphics[width=\columnwidth]{fig_sim_vs_arm.png}
-%\caption{\note{Caption: simulator vs arm for the 72 final searches: found/not found right on 71; where both found it,
-%the arm took about 7 s longer (the climb to the search pose, which the simulator leaves out), rank correlation 0.82;
-%the two dots at the right are one spot the simulator thought hard and a look caught early.}}
-%\label{fig:simarm}
-%\end{figure}
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{fig_sim_vs_arm.png}
+\caption{\note{Caption: simulator vs arm for the 72 final searches: found/not found right on 71; where both found it,
+the arm took about 7 s longer (the climb to the search pose, which the simulator leaves out), rank correlation 0.82;
+the two dots at the right are one spot the simulator thought hard and a look caught early.}}
+\label{fig:simarm}
+\end{figure}
 
 % Optional figures from the agent's own debug pictures (report/scripts/make_agent_figs.py). Uncomment one if there is room.
 % fig_agent_steps spans both columns; fig_agent_hand is one column.
