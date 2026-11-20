@@ -134,7 +134,11 @@ CLAUDE.md, .claude/  instructions for the Claude Code session that helped us bui
 | `agent_sandbox/mcp_server/` | The bridge that gave the agents their arm tools (photo, look, hover; search and relocate in study 2). |
 | `report/` | `paper/` (LaTeX), `figures/`, `scripts/` (draw the figures from the data), `results/` (tables and numbers). |
 
-Photos and run data aren't in git. The data needed to check the accuracy result is on the **[Releases](https://github.com/bdubs784/untagged_study_arm/releases)** page.
+Photos and run data aren't in git. The **[Releases](https://github.com/bdubs784/untagged_study_arm/releases)** page has:
+- `untagged_replay_bundle.zip`: study 1's 24 test photo sets with their answers, and the agent's frozen code;
+- `untagged_study_data.zip`: the search test's raw results and the run file of every pick;
+- `untagged_agent_transcripts.zip`: both agents' full sessions (every message, reasoning step and tool call; photos
+  left out), so you can see exactly what each was told and what it did.
 
 ## Follow-up: can an agent search smarter?
 
