@@ -7,8 +7,8 @@ secrets.h
 # data lives on Google Drive, only manifests are committed
 data/**
 !data/.gitkeep
-agent_template/data/**
-!agent_template/data/.gitkeep
+*/agent_template/data/**
+!*/agent_template/data/.gitkeep
 *_images/
 calib_*.json
 arm_data/
@@ -34,4 +34,4 @@ report/refs/
 .claude/UNATTENDED_MODE.count
 
 # hand-placement map pages (generated)
-trials/spot_map*.html
+study2_search/eval/spot_map*.html

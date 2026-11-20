@@ -11,4 +11,4 @@ jobs:
       - run: pip install numpy scipy numba opencv-python-headless pytest ruff
       - run: ruff check --select F,E9 arm/pi arm/tools
       - run: cd arm/pi && python -m pytest -q
-      - run: python -m pytest -q trials/test_search_eval.py mcp_server/test_search_tools.py
+      - run: python -m pytest -q study2_search/eval/test_search_eval.py agent_sandbox/mcp_server/test_search_tools.py

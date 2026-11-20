@@ -2,7 +2,7 @@
 
 A CS 440 final project (Group 23, Colorado State University, Fall 2026).
 
-![The study in one picture: the AI agent's session on top, its frozen code running the arm below](report/fig_pipeline.png)
+![The study in one picture: the AI agent's session on top, its frozen code running the arm below](report/figures/fig_pipeline.png)
 
 ## The short version
 
@@ -23,7 +23,7 @@ So we asked: **if we give an AI coding agent the arm's cameras and let it figure
 
 **A tie.** On this setup the agent's code did as well as the tag. Before the live picks we also measured its accuracy: on 10 test spots it was a median **3.9 mm** off, and 9 of 10 were inside our limits.
 
-![Same photo, two answers: where the tag says the block is, and where the agent's code says it is](report/fig_overlay.png)
+![Same photo, two answers: where the tag says the block is, and where the agent's code says it is](report/figures/fig_overlay.png)
 
 Small print: 20 picks per side is a small sample, so "a tie" means no detectable difference, not proof they're equal. We also changed one thing mid-trial (the search fix) and report both numbers. The full list of caveats is in `logs/project_brief.md`.
 
@@ -59,31 +59,40 @@ Phone-only versions: [with the tag](docs/media/grab_lid_on.webp), [without the t
 
 | If you want… | Open |
 | --- | --- |
-| The code the AI wrote | [`agent_code/find_block.py`](agent_code/find_block.py), plus its own notes in [`agent_code/NOTES.md`](agent_code/NOTES.md) |
-| Every pick and how it went | [`trials/pick_log.md`](trials/pick_log.md) |
+| The code the AI wrote | [`study1_find_block/agent_code/find_block.py`](study1_find_block/agent_code/find_block.py), plus its own notes in [`study1_find_block/agent_code/NOTES.md`](study1_find_block/agent_code/NOTES.md) |
+| Every pick and how it went | [`study1_find_block/trials/pick_log.md`](study1_find_block/trials/pick_log.md) |
 | All the facts and numbers | [`logs/project_brief.md`](logs/project_brief.md) |
 | The paper and its figures | [`report/`](report/) |
-| How we kept the AI safe and honest | [`lockdown/`](lockdown/) and [`mcp_server/`](mcp_server/) |
+| How we kept the AI safe and honest | [`agent_sandbox/lockdown/`](agent_sandbox/lockdown/) and [`agent_sandbox/mcp_server/`](agent_sandbox/mcp_server/) |
 
 ## What's in this repo
 
+```
+arm/                 the robot's code (Raspberry Pi + ESP32), with our study changes on top
+study1_find_block/   study 1: can an agent write code that finds a plain block?
+study2_search/       study 2 (follow-up): can an agent write a faster search?
+agent_sandbox/       how both agents were locked in, and the tools they got
+report/              the paper, its figures, the scripts that draw them, and the result tables
+docs/                the animations in this README, and the script that filmed them
+logs/                our notes: plan, dated build diary, help log, facts for the report
+CLAUDE.md, .claude/  instructions for the Claude Code session that helped us build this (kept as the AI-use record)
+```
+
 | Folder | In plain words |
 | --- | --- |
-| `arm/` | The robot's own code, copied from [camera_guided_robot_arm](https://github.com/bdubs784/camera_guided_robot_arm). Our study changes are on top: the `--locator untagged` switch, a safe "lab mode" for the agent, and a lock so two programs never move the arm at once. |
-| `agent_code/` | What the first agent wrote (`find_block`), unchanged. |
-| `agent_template/` | What the first agent started with: its task description and a read-only copy of the arm's model. |
-| `agent_code_search/` | What the second agent (the search follow-up) wrote, frozen: its search strategy. |
-| `agent_template_search/` | What the second agent started with: its brief. |
-| `mcp_server/` | The bridge that gave the agent its three tools (photo, look, hover). |
-| `lockdown/` | The agent's sandbox: no internet, no reading outside its folder, edits only in its own code folder. |
-| `groundtruth/` | The answer key. A lid with a tag fits over the plain block: tag on → we know where the block is; lid off → the photo the agent's code gets graded on. |
-| `scoring/` | Grades the agent's answers against the answer key. |
-| `replay/` | Re-runs that grading on any computer, no robot needed. |
-| `trials/` | How the picks were run, the printable spot markers, and the results log. |
-| `report/` | The paper (LaTeX), its figures, and the scripts that draw them from the data. |
-| `docs/media/` | The animations shown in this README. |
-| `logs/` (with `PLAN.md`, `PROGRESS.md`, `HANDOFF.md`) | Our notes: the plan, a dated diary of the build, and a log of every time the agent asked us for anything. |
-| `CLAUDE.md`, `.claude/` | Instructions for the Claude Code session that helped us build this setup. The class required using AI, so they stay as the record. |
+| `arm/` | Copied from [camera_guided_robot_arm](https://github.com/bdubs784/camera_guided_robot_arm). Our changes: the `--locator untagged` switch, a safe "lab mode" for the agent, `searchtest` and `relocate`, and a lock so two programs never move the arm at once. |
+| `study1_find_block/agent_template/` | What the first agent started with: its task and a read-only copy of the arm's model. |
+| `study1_find_block/agent_code/` | What it wrote (`find_block`), unchanged. |
+| `study1_find_block/groundtruth/` | The answer key. A lid with a tag fits over the plain block: tag on → we know where the block is; lid off → the photo the agent's code gets graded on. |
+| `study1_find_block/scoring/` | Grades the agent's answers against the answer key. |
+| `study1_find_block/replay/` | Re-runs that grading on any computer, no robot needed. |
+| `study1_find_block/trials/` | How the 40 picks were run, the printable spot markers, and the pick log. |
+| `study2_search/agent_template/` | What the second agent started with: its brief. |
+| `study2_search/agent_code/` | What it wrote (its search strategy), frozen. |
+| `study2_search/eval/` | The search test: placing the block from a map, running the three searches, the spots. |
+| `agent_sandbox/lockdown/` | The sandbox: no internet, no reading outside its folder, edits only in its own code folder. |
+| `agent_sandbox/mcp_server/` | The bridge that gave the agents their arm tools (photo, look, hover; search and relocate in study 2). |
+| `report/` | `paper/` (LaTeX), `figures/`, `scripts/` (draw the figures from the data), `results/` (tables and numbers). |
 
 Photos and run data aren't in git. The data needed to check the accuracy result is on the **[Releases](https://github.com/bdubs784/untagged_study_arm/releases)** page.
 
@@ -93,18 +102,18 @@ When the arm can't see the block from home, it searches by turning its base. Our
 and our patch fixed that by looking every 6°, but it's slow. The follow-up asks a fresh agent to write a better search
 strategy, tested on random spots against both of ours.
 
-- **Why the original missed S12/S13** (`report/blind_map.py`, `fig_blind_map.png`): the tower cameras turn with the
+- **Why the original missed S12/S13** (`report/scripts/blind_map.py`, `report/figures/fig_blind_map.png`): the tower cameras turn with the
   arm, and the only camera that could see that corner looked past the arm too closely. The visibility rule behind the
   map matches 39 of 40 real search looks.
-- **`report/search_sim.py`:** a simulator for search strategies, built on that rule (its clock is within 0.6 s of
+- **`report/scripts/search_sim.py`:** a simulator for search strategies, built on that rule (its clock is within 0.6 s of
   the real searches).
 - **The commands:**
   - `arm.py searchtest --search original|patch|<folder>`: one search from home, no grab;
   - `arm.py relocate --to x,y`: moves the block with ordinary grabs.
-- **The test:** `trials/search_eval.py --hand`. You place the block by eye from a map page (`trials/spot_map.py`),
+- **The test:** `study2_search/eval/search_eval.py --hand`. You place the block by eye from a map page (`study2_search/eval/spot_map.py`),
   a check sweep confirms where it is, then all three searches run from home in a shuffled order.
-- **The agent:** `agent_template_search/` (its brief), `lockdown/search/` (its sandbox) and `agent_code_search/` (what it wrote).
-- **The results:** `report/search_analysis.py` writes the table, figure and `search_results.md`.
+- **The agent:** `study2_search/agent_template/` (its brief), `agent_sandbox/lockdown/search/` (its sandbox) and `study2_search/agent_code/` (what it wrote).
+- **The results:** `report/scripts/search_analysis.py` writes the table, figure and `report/results/search_results.md`.
 - **Plan and steps:** `logs/search_experiment_plan.md` and `logs/search_runbook.md`.
 
 ## Try it
@@ -113,8 +122,8 @@ strategy, tested on random spots against both of ours.
 1. Download `untagged_replay_bundle.zip` from [Releases](https://github.com/bdubs784/untagged_study_arm/releases) and unzip it here.
 2. Run:
    ```
-   pip install -r replay/requirements.txt
-   python replay/replay.py untagged_replay_bundle
+   pip install -r study1_find_block/replay/requirements.txt
+   python study1_find_block/replay/replay.py untagged_replay_bundle
    ```
    It runs the agent's code on the 24 saved test photos, grades each one, and checks the answers match what the robot's Raspberry Pi got.
 
@@ -122,7 +131,7 @@ strategy, tested on random spots against both of ours.
 ```
 pip install -r requirements.txt
 cd arm/pi && python -m pytest -q                    # the arm code
-cd ../.. && python -m pytest -q groundtruth scoring mcp_server
+cd ../.. && python -m pytest -q study1_find_block agent_sandbox study2_search/eval
 ```
 
 **On the real arm** (Raspberry Pi; you need the hardware from [camera_guided_robot_arm](https://github.com/bdubs784/camera_guided_robot_arm)):
@@ -132,12 +141,12 @@ python3 arm.py grasp --grab $G --hunt off --no-blind --no-watch --hand-rel --hei
 python3 arm.py grasp --grab $G --hunt off --no-blind --no-watch --hand-rel --height-stop --locator untagged   # the agent's code
 ```
 
-**Re-run the whole experiment with a new agent:** see [`lockdown/README.md`](lockdown/README.md). In short:
-1. Set up WSL with `lockdown/setup_wsl.sh`.
+**Re-run the whole experiment with a new agent:** see [`agent_sandbox/lockdown/README.md`](agent_sandbox/lockdown/README.md). In short:
+1. Set up WSL with `agent_sandbox/lockdown/setup_wsl.sh`.
 2. Start lab mode on the Pi (`python3 arm.py lab --data $HOME/untagged_study_data`; add `--lab-motion` only with someone at the power switch).
-3. Start the agent only through `lockdown/start_agent.ps1`.
+3. Start the agent only through `agent_sandbox/lockdown/start_agent.ps1`.
 
-**Redraw the figures:** `python report/make_figures.py --help`.
+**Redraw the figures:** `python report/scripts/make_figures.py --help`.
 
 ## Requirements
 
