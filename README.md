@@ -103,7 +103,7 @@ strategy, tested on random spots against both of ours.
   - `arm.py relocate --to x,y`: moves the block with ordinary grabs.
 - **The test:** `trials/search_eval.py --hand`. You place the block by eye from a map page (`trials/spot_map.py`),
   a check sweep confirms where it is, then all three searches run from home in a shuffled order.
-- **The agent:** `agent_template_search/` (its brief) and `lockdown/search/` (its sandbox).
+- **The agent:** `agent_template_search/` (its brief), `lockdown/search/` (its sandbox) and `agent_code_search/` (what it wrote).
 - **The results:** `report/search_analysis.py` writes the table, figure and `search_results.md`.
 - **Plan and steps:** `logs/search_experiment_plan.md` and `logs/search_runbook.md`.
 
