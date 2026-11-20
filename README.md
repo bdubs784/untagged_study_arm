@@ -31,11 +31,11 @@ Small print: 20 picks per side is a small sample, so "a tie" means no detectable
 
 **Study 2: can a second agent write a faster search?** 24 test spots, each searched from home by all three:
 
-| Search | Found | Mean time where a search was needed (21 spots) |
+| Search | Found | Mean search time, including misses (the 21 spots that needed a search) |
 | --- | --- | --- |
-| Our original look order | 17 / 24 | (missed the blind corner) |
+| Our original look order | 17 / 24 | 22.0 s (gave up after 7 looks on the 7 it missed) |
 | Our patch (a look every 6°) | 24 / 24 | 25.9 s |
-| The agent's strategy | **24 / 24** | **19.9 s** (23% faster) |
+| The agent's strategy | **24 / 24** | **19.9 s** (23% faster than the patch) |
 
 All of the difference is in the corner the arm hides from the webcam: there the patch took 45-55 s and the agent's
 strategy 28-35 s. Everywhere else all three made the same stops.

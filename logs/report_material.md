@@ -12,6 +12,10 @@ Sources: `PROGRESS.md` (Nov 17 entries), `report/search_results.md`, the backups
   - on the 21 spots the home look missed: agent **19.9 s** vs patch **25.9 s** (−6.0 s, **−23%**);
   - the agent was faster on 19 of 24 (sign test **p = 0.007**, as `search_analysis.py` prints it: every spot where the
     times differed); by more than 2 s on 8 spots, slower by more than 2 s on none. Wilcoxon over all 24: p = 0.0004.
+  - The original on those 21, counting its misses at the time it gave up: **22.0 s** (it found 14; on the 7 it
+    missed it stopped after its 7 looks, about 37 s each). Only quote it with that context: it is quicker than the
+    patch because it quits, not because it finds the block sooner. On the 14 it found, all three take about the same
+    (14.2, 14.2, 13.7 s).
   - **Use in the paper (Blaine, Nov 19):** 25.9 vs 19.9 s (the 21 spots that needed a search) and p = 0.007. The
     all-24 means (22.8 vs 17.6 s) are what Table II shows, so label which is which.
 - **Where the difference is:** all of it is in the blind corner (bearing −37° to −19°):
