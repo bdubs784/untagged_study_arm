@@ -70,8 +70,10 @@ Phone-only versions: [with the tag](docs/media/grab_lid_on.webp), [without the t
 | Folder | In plain words |
 | --- | --- |
 | `arm/` | The robot's own code, copied from [camera_guided_robot_arm](https://github.com/bdubs784/camera_guided_robot_arm). Our study changes are on top: the `--locator untagged` switch, a safe "lab mode" for the agent, and a lock so two programs never move the arm at once. |
-| `agent_code/` | What the AI agent wrote, unchanged. |
-| `agent_template/` | What the agent started with: its task description and a read-only copy of the arm's model. |
+| `agent_code/` | What the first agent wrote (`find_block`), unchanged. |
+| `agent_template/` | What the first agent started with: its task description and a read-only copy of the arm's model. |
+| `agent_code_search/` | What the second agent (the search follow-up) wrote, frozen: its search strategy. |
+| `agent_template_search/` | What the second agent started with: its brief. |
 | `mcp_server/` | The bridge that gave the agent its three tools (photo, look, hover). |
 | `lockdown/` | The agent's sandbox: no internet, no reading outside its folder, edits only in its own code folder. |
 | `groundtruth/` | The answer key. A lid with a tag fits over the plain block: tag on → we know where the block is; lid off → the photo the agent's code gets graded on. |
@@ -79,12 +81,13 @@ Phone-only versions: [with the tag](docs/media/grab_lid_on.webp), [without the t
 | `replay/` | Re-runs that grading on any computer, no robot needed. |
 | `trials/` | How the picks were run, the printable spot markers, and the results log. |
 | `report/` | The paper (LaTeX), its figures, and the scripts that draw them from the data. |
+| `docs/media/` | The animations shown in this README. |
 | `logs/` (with `PLAN.md`, `PROGRESS.md`, `HANDOFF.md`) | Our notes: the plan, a dated diary of the build, and a log of every time the agent asked us for anything. |
 | `CLAUDE.md`, `.claude/` | Instructions for the Claude Code session that helped us build this setup. The class required using AI, so they stay as the record. |
 
 Photos and run data aren't in git. The data needed to check the accuracy result is on the **[Releases](https://github.com/bdubs784/untagged_study_arm/releases)** page.
 
-## Follow-up: can an agent search smarter? (built; arm runs in progress)
+## Follow-up: can an agent search smarter?
 
 When the arm can't see the block from home, it searches by turning its base. Our original search missed two squares,
 and our patch fixed that by looking every 6°, but it's slow. The follow-up asks a fresh agent to write a better search
