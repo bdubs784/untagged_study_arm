@@ -56,6 +56,21 @@ Sources: `PROGRESS.md` (Nov 17 entries), `report/search_results.md`, the backups
 - where both found it, the same time;
 - the misses: T02 and T10 (the blind corner, predicted), T09, and T03, where the shared home look saw it for patch but not for original.
 
+## Leakage check: did the agents practise on the test spots? (Nov 19)
+
+- **Study 1:** the agent's practice positions were the six table tags it asked for blocks on (123, 128, 117, 474,
+  129, 106) and three positions before its first request (found by running its frozen `find_block` on those photos).
+  - No test spot was a practice spot. Nearest distances: median **57 mm**, closest **32 mm** (A04, A11); the block is
+    51 mm wide. Same table, lighting and blocks throughout, by design.
+- **Study 2:** the agent learnt from **5** known block positions (`study2_search/agent_code/block_at.json`).
+  - The test spots were drawn after it was frozen; by chance 3 of 24 landed within 25 mm of one (T17 9 mm, T13 18 mm,
+    T02 22 mm). None is in the blind corner; the nearest blind-corner spot is 26 mm away.
+  - They don't explain the result: on those spots agent and patch take about the same time, and dropping every test
+    spot within 30 mm of a practice spot raises the mean saving from **5.2 s to 6.5 s** (agent faster by >2 s on 7 of
+    19, slower on none).
+- **The study 2 brief** (`study2_search/agent_template/CLAUDE.md`) never mentions a blind spot, occlusion or the corner:
+  it gives the original and patch look lists and the search area only.
+
 ## Fig. 2 (lid on / lid off)
 
 - **The spot:** F01, both lid-on reads 0.31 mm / 0.30° apart;
