@@ -16,6 +16,8 @@ So we asked: **if we give an AI coding agent the arm's cameras and let it figure
 
 ## The result
 
+**Study 1: tag vs the agent's code, 20 picks each on the same spots.**
+
 | | Picks that held the block |
 | --- | --- |
 | With the tag (our normal arm) | **17 / 20** |
@@ -26,6 +28,44 @@ So we asked: **if we give an AI coding agent the arm's cameras and let it figure
 ![Same photo, two answers: where the tag says the block is, and where the agent's code says it is](report/figures/fig_overlay.png)
 
 Small print: 20 picks per side is a small sample, so "a tie" means no detectable difference, not proof they're equal. We also changed one thing mid-trial (the search fix) and report both numbers. The full list of caveats is in `logs/project_brief.md`.
+
+**Study 2: can a second agent write a faster search?** 24 test spots, each searched from home by all three:
+
+| Search | Found | Mean time where a search was needed (21 spots) |
+| --- | --- | --- |
+| Our original look order | 17 / 24 | (missed the blind corner) |
+| Our patch (a look every 6°) | 24 / 24 | 25.9 s |
+| The agent's strategy | **24 / 24** | **19.9 s** (23% faster) |
+
+All of the difference is in the corner the arm hides from the webcam: there the patch took 45-55 s and the agent's
+strategy 28-35 s. Everywhere else all three made the same stops.
+
+## Quick start
+
+Python 3.11. Everything here runs on a laptop, without the robot.
+
+**1. The tests** (no data needed):
+```
+git clone https://github.com/bdubs784/untagged_study_arm
+cd untagged_study_arm
+pip install -r requirements.txt
+cd arm/pi && python -m pytest -q && cd ../..       # expect: 149 passed
+python -m pytest -q study1_find_block agent_sandbox study2_search/eval     # expect: 16 passed
+```
+
+**2. Re-check the results** with the data on [Releases](https://github.com/bdubs784/untagged_study_arm/releases)
+(unzip both into the repo folder):
+```
+# Study 1: run the agent's frozen find_block on the 24 saved test photos and grade it against the tag
+python study1_find_block/replay/replay.py untagged_replay_bundle
+#   expect: "24 of 24 spots the same" and "this machine's answers match the Pi's"
+
+# Study 2: rebuild the search table and figure from the raw results
+python report/scripts/search_analysis.py --results untagged_study_data/search_final/results.jsonl     --spots study2_search/eval/search_spots.json --out out
+#   expect: original 17/24, patch 24/24, agent 24/24 (out/search_results.md, out/fig_search_results.png)
+```
+
+**3. On the robot:** see [Running it on the arm](#running-it-on-the-arm).
 
 ## See it run
 
@@ -105,8 +145,9 @@ strategy, tested on random spots against both of ours.
 - **Why the original missed S12/S13** (`report/scripts/blind_map.py`, `report/figures/fig_blind_map.png`): the tower cameras turn with the
   arm, and the only camera that could see that corner looked past the arm too closely. The visibility rule behind the
   map matches 39 of 40 real search looks.
-- **`report/scripts/search_sim.py`:** a simulator for search strategies, built on that rule (its clock is within 0.6 s of
-  the real searches).
+- **`report/scripts/search_sim.py`:** a simulator for search strategies, built on that rule. On the final test it called
+  found / not found right on 71 of 72 searches; its times run about 7 s short (it leaves out the climb to the search
+  pose).
 - **The commands:**
   - `arm.py searchtest --search original|patch|<folder>`: one search from home, no grab;
   - `arm.py relocate --to x,y`: moves the block with ordinary grabs.
@@ -116,23 +157,7 @@ strategy, tested on random spots against both of ours.
 - **The results:** `report/scripts/search_analysis.py` writes the table, figure and `report/results/search_results.md`.
 - **Plan and steps:** `logs/search_experiment_plan.md` and `logs/search_runbook.md`.
 
-## Try it
-
-**Re-check the accuracy result on your computer** (no robot needed):
-1. Download `untagged_replay_bundle.zip` from [Releases](https://github.com/bdubs784/untagged_study_arm/releases) and unzip it here.
-2. Run:
-   ```
-   pip install -r study1_find_block/replay/requirements.txt
-   python study1_find_block/replay/replay.py untagged_replay_bundle
-   ```
-   It runs the agent's code on the 24 saved test photos, grades each one, and checks the answers match what the robot's Raspberry Pi got.
-
-**Run the tests:**
-```
-pip install -r requirements.txt
-cd arm/pi && python -m pytest -q                    # the arm code
-cd ../.. && python -m pytest -q study1_find_block agent_sandbox study2_search/eval
-```
+## Running it on the arm
 
 **On the real arm** (Raspberry Pi; you need the hardware from [camera_guided_robot_arm](https://github.com/bdubs784/camera_guided_robot_arm)):
 ```
@@ -146,7 +171,7 @@ python3 arm.py grasp --grab $G --hunt off --no-blind --no-watch --hand-rel --hei
 2. Start lab mode on the Pi (`python3 arm.py lab --data $HOME/untagged_study_data`; add `--lab-motion` only with someone at the power switch).
 3. Start the agent only through `agent_sandbox/lockdown/start_agent.ps1`.
 
-**Redraw the figures:** `python report/scripts/make_figures.py --help`.
+**Redraw the figures:** the scripts are in `report/scripts/`; each one's `--help` says what data it needs.
 
 ## Requirements
 

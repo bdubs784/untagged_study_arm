@@ -57,6 +57,7 @@ def main():
     ap.add_argument("agent_data")
     ap.add_argument("--out", default=os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "figures"))
     a = ap.parse_args()
+    os.makedirs(a.out, exist_ok=True)
     s = os.path.join(a.agent_data, "_agent_untagged_folder", "scratch")
 
     cream = rgb(os.path.join(s, f"cream_{SHOT}.jpg"))           # photo | cream map, side by side

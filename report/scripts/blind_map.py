@@ -131,6 +131,8 @@ def main():
     ap.add_argument("--arm-clear", type=float, default=ARM_CLEAR_MM)
     ap.add_argument("--out", default=FIG)
     a = ap.parse_args()
+    if a.out:
+        os.makedirs(a.out, exist_ok=True)
     w = World(a.world)
     edge = EDGE_PX if a.edge is None else a.edge
     home = json.load(open(a.home))["pose"] if a.home else DEFAULT_HOME

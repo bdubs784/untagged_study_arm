@@ -25,6 +25,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--out", default=FIG)
     a = ap.parse_args()
+    os.makedirs(a.out, exist_ok=True)
     plt.rcParams.update({"font.family": "DejaVu Sans", "savefig.dpi": 300})
     fig, ax = plt.subplots(figsize=(FULL, 2.25))
     ax.set_xlim(-0.8, 100.8)

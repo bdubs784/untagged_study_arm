@@ -28,6 +28,7 @@ def main():
     ap.add_argument("--predictions", required=True)
     ap.add_argument("--out", default=FIG)
     a = ap.parse_args()
+    os.makedirs(a.out, exist_ok=True)
     pred = json.load(open(a.predictions))["predicted"]
     rows = [json.loads(x) for x in open(a.results) if x.strip()]
     fig, ax = plt.subplots(figsize=(COL, 2.6))

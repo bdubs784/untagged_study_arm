@@ -45,6 +45,7 @@ def main():
     ap.add_argument("--transcript", required=True)
     ap.add_argument("--out", default=FIG)
     a = ap.parse_args()
+    os.makedirs(a.out, exist_ok=True)
     calls, commits, rests, t0 = [], [], [], None
     results = {}
     lines = [json.loads(x) for x in open(a.transcript, encoding="utf-8") if x.strip()]

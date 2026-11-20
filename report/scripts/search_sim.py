@@ -131,6 +131,8 @@ def main():
     ap.add_argument("--strategy", action="append", default=None)
     ap.add_argument("--out", default=None)
     a = ap.parse_args()
+    if a.out:
+        os.makedirs(a.out, exist_ok=True)
     w = World(a.world)
     home = json.load(open(a.home))["pose"] if a.home else DEFAULT_HOME
     X = random_spots(w, a.n, np.random.default_rng(a.seed))

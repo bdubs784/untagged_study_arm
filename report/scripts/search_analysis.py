@@ -178,6 +178,8 @@ def main():
     ap.add_argument("--out", default=FIG)
     ap.add_argument("--predictions", default=None, help="search_predict.py's file: adds the agent to the simulator check")
     a = ap.parse_args()
+    if a.out:
+        os.makedirs(a.out, exist_ok=True)
     table, sp, done, strats = load(a.results, a.spots, a.predictions)
     if not done:
         raise SystemExit("no spot has every strategy yet")

@@ -52,6 +52,8 @@ def main():
     ap.add_argument("--n", type=int, default=1500)
     ap.add_argument("--out", default=None)
     a = ap.parse_args()
+    if a.out:
+        os.makedirs(a.out, exist_ok=True)
     w = World(a.world)
     home = json.load(open(a.home))["pose"] if a.home else DEFAULT_HOME
     sim = Sim(w, home)

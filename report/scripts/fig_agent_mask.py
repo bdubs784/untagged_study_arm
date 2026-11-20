@@ -28,6 +28,8 @@ def main():
     ap.add_argument("--out", default=FIG)
     ap.add_argument("--crop-left", type=int, default=200, help="px cut off the left edge (keeps the room out)")
     a = ap.parse_args()
+    if a.out:
+        os.makedirs(a.out, exist_ok=True)
     repo = os.path.join(a.session, "agent_repo")
     mask = cv2.imread(os.path.join(repo, "untagged", "masks", "webcam.png"), cv2.IMREAD_GRAYSCALE)
     photo = a.photo or sorted(glob.glob(os.path.join(repo, "data", "*_webcam.jpg")))[len(glob.glob(os.path.join(

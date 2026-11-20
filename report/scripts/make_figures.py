@@ -360,6 +360,7 @@ def main():
     ap.add_argument("--transcript", required=True, help="the agent session's .jsonl")
     ap.add_argument("--out", default=FIG)
     a = ap.parse_args()
+    os.makedirs(a.out, exist_ok=True)
     from armlab.world import World
     log = pick_log(os.path.join(HERE, "..", "..", "study1_find_block", "trials", "pick_log.md"))
     res = outcomes(log)
