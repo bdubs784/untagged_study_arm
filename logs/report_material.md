@@ -10,7 +10,10 @@ Sources: `PROGRESS.md` (Nov 17 entries), `report/search_results.md`, the backups
   - McNemar vs original: patch p = 0.016, agent p = 0.016; agent vs patch p = 1 (both found everything).
 - **Time:**
   - on the 21 spots the home look missed: agent **19.9 s** vs patch **25.9 s** (−6.0 s, **−23%**);
-  - the agent was faster on 19 of 24; by more than 2 s on 8 spots, slower by more than 2 s on none (sign test p = 0.008; Wilcoxon over all 24 p = 0.0004).
+  - the agent was faster on 19 of 24 (sign test **p = 0.007**, as `search_analysis.py` prints it: every spot where the
+    times differed); by more than 2 s on 8 spots, slower by more than 2 s on none. Wilcoxon over all 24: p = 0.0004.
+  - **Use in the paper (Blaine, Nov 19):** 25.9 vs 19.9 s (the 21 spots that needed a search) and p = 0.007. The
+    all-24 means (22.8 vs 17.6 s) are what Table II shows, so label which is which.
 - **Where the difference is:** all of it is in the blind corner (bearing −37° to −19°):
   - original misses all 7 corner spots;
   - patch takes 45–55 s;
