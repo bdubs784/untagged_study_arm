@@ -1,6 +1,6 @@
 # Scoring
 
-Compares the experiment agent's answers to the hidden cap answers: position error, turn error, detection rate, against the bars in PLAN.md.
+Compares the experiment agent's answers to the hidden cap answers: position error, turn error, detection rate, against the bars in logs/PLAN.md.
 
 ```powershell
 python scoring/run_agent.py <answers folder> <agent's untagged/ folder> <world.json> --out agent_answers.json

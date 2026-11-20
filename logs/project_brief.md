@@ -166,8 +166,8 @@ A spot is kept only if the two lid-on reads agree.
 - Answer spots: `~/untagged_study_data/answers/` on the Pi.
 - Pick log: `trials/pick_log.md`.
 - Protocol: `trials/PROTOCOL.md`.
-- Plan: `PLAN.md`.
-- Progress log: `PROGRESS.md`.
+- Plan: `logs/PLAN.md`.
+- Progress log: `logs/PROGRESS.md`.
 - Help and data-request log: `logs/help_log.md`.
 - Agent transcripts: outside git, in `untagged_study_secrets/agent_transcripts`.
 - Still to do: back up the data to Google Drive; write the report (due Nov 27).

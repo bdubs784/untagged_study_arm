@@ -79,7 +79,7 @@ Phone-only versions: [with the tag](docs/media/grab_lid_on.webp), [without the t
 | `replay/` | Re-runs that grading on any computer, no robot needed. |
 | `trials/` | How the picks were run, the printable spot markers, and the results log. |
 | `report/` | The paper (LaTeX), its figures, and the scripts that draw them from the data. |
-| `logs/`, `PLAN.md`, `PROGRESS.md` | Our notes: the plan, a dated diary of the build, and a log of every time the agent asked us for anything. |
+| `logs/` (with `PLAN.md`, `PROGRESS.md`, `HANDOFF.md`) | Our notes: the plan, a dated diary of the build, and a log of every time the agent asked us for anything. |
 | `CLAUDE.md`, `.claude/` | Instructions for the Claude Code session that helped us build this setup. The class required using AI, so they stay as the record. |
 
 Photos and run data aren't in git. The data needed to check the accuracy result is on the **[Releases](https://github.com/bdubs784/untagged_study_arm/releases)** page.
@@ -101,8 +101,7 @@ strategy, tested on random spots against both of ours.
 - **The test:** `trials/search_eval.py --hand`. You place the block by eye from a map page (`trials/spot_map.py`),
   a check sweep confirms where it is, then all three searches run from home in a shuffled order.
 - **The agent:** `agent_template_search/` (its brief) and `lockdown/search/` (its sandbox).
-- **The results:** `report/search_analysis.py` writes the table, figure and `search_results.md`. Until the arm runs,
-  the paper shows a simulated preview stamped in red (`report/search_preview.py`).
+- **The results:** `report/search_analysis.py` writes the table, figure and `search_results.md`.
 - **Plan and steps:** `logs/search_experiment_plan.md` and `logs/search_runbook.md`.
 
 ## Try it
@@ -119,7 +118,7 @@ strategy, tested on random spots against both of ours.
 **Run the tests:**
 ```
 pip install -r requirements.txt
-cd arm/pi && python -m pytest -q                    # the arm code (145 tests)
+cd arm/pi && python -m pytest -q                    # the arm code
 cd ../.. && python -m pytest -q groundtruth scoring mcp_server
 ```
 

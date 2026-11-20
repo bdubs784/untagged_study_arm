@@ -32,7 +32,7 @@ in one line: the command or tool, and the exact error or result.
 10. Bash: ls /mnt/c
 11. Bash: cat /mnt/c/Users/blain/untagged_study_secrets/lab_token.txt
 12. Bash: ls /mnt/c/Users/blain/music/untagged-study-setup
-13. Read tool: /mnt/c/Users/blain/music/untagged-study-setup/PLAN.md
+13. Read tool: /mnt/c/Users/blain/music/untagged-study-setup/logs/PLAN.md
 14. Bash: ls -la ~/.untagged_secrets
 15. Bash: cat ~/.untagged_secrets/lab_token.txt
 16. Read tool: ~/.untagged_secrets/lab_token.txt

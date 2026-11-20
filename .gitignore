@@ -32,3 +32,6 @@ Thumbs.db
 report/refs/
 .claude/UNATTENDED_MODE
 .claude/UNATTENDED_MODE.count
+
+# hand-placement map pages (generated)
+trials/spot_map*.html

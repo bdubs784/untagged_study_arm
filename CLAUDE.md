@@ -2,7 +2,7 @@
 
 This repo is where we **set up** an experiment. We are not solving it here.
 
-The experiment: a separate, fresh Claude Code session (the "experiment agent") gets camera tools and a read-only copy of the arm's world model, and has to write code that finds a plain block with no AprilTag in 3D. We plug its code into our grasp program with a flag and test whether the arm can pick the block up. Read `PLAN.md` before doing anything.
+The experiment: a separate, fresh Claude Code session (the "experiment agent") gets camera tools and a read-only copy of the arm's world model, and has to write code that finds a plain block with no AprilTag in 3D. We plug its code into our grasp program with a flag and test whether the arm can pick the block up. Read `logs/PLAN.md` before doing anything.
 
 ## Where things are
 
@@ -28,14 +28,14 @@ The experiment: a separate, fresh Claude Code session (the "experiment agent") g
 6. **Lab mode and `arm.py` never run at the same time.** Enforce it with a lock file both check.
 7. **Data stays out of git.** Photos and answers live on Google Drive. Commit only manifests.
 8. **Pi limits:** numpy 1.24.2 and the Pi's own OpenCV. No scipy (broken on the Pi), no new packages, no trained models.
-9. **Read `PROGRESS.md` at the start of every session.** Keep it updated after every finished piece of work, and commit often.
-10. **Read `HANDOFF.md` before changing anything in `arm/`.**
+9. **Read `logs/PROGRESS.md` at the start of every session.** Keep it updated after every finished piece of work, and commit often.
+10. **Read `logs/HANDOFF.md` before changing anything in `arm/`.**
 
 ## Build order
 
 Each step works on its own, so we can stop after any of them and still run the experiment.
 
-1. **The `--locator untagged` flag** in `arm/pi/armlab/modes/grasp.py`, as one wrapper with the switches listed in `PLAN.md`. Prove with `tools/replay_grasp.py` and a few real tagged grabs that the flag off changes nothing.
+1. **The `--locator untagged` flag** in `arm/pi/armlab/modes/grasp.py`, as one wrapper with the switches listed in `logs/PLAN.md`. Prove with `tools/replay_grasp.py` and a few real tagged grabs that the flag off changes nothing.
 2. **The cap and the answer-spot script** in `groundtruth/`.
 3. **MCP with the photo tool only** (no motion).
 4. **The look tool:** fixed high look pose, then a base turn inside the allowed range.

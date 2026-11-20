@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-The agent's answers against the hidden ones, on the bars in PLAN.md.
+The agent's answers against the hidden ones, on the bars in logs/PLAN.md.
 
     python scoring/score.py <answers folder> agent_answers.json
 

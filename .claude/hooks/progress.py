@@ -5,7 +5,7 @@ import subprocess
 import sys
 
 ROOT = os.environ.get("CLAUDE_PROJECT_DIR") or os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-PROGRESS = os.path.join(ROOT, "PROGRESS.md")
+PROGRESS = os.path.join(ROOT, "logs", "PROGRESS.md")
 
 
 def git(*args):
@@ -25,7 +25,7 @@ def changed_files_newer_than(t):
         status, path = e[:2], e[3:]
         if "R" in status or "C" in status:
             i += 1  # skip rename source
-        if path == "PROGRESS.md":
+        if path == "logs/PROGRESS.md":
             continue
         full = os.path.join(ROOT, path)
         # Deleted files have no mtime; the commit check catches them once committed.
@@ -55,7 +55,7 @@ def stop():
         if files:
             reasons.append("files changed after PROGRESS.md: " + ", ".join(files[:10]) + (" ..." if len(files) > 10 else ""))
         head = git("log", "-1", "--format=%ct").strip()
-        last_progress_commit = git("log", "-1", "--format=%ct", "--", "PROGRESS.md").strip()
+        last_progress_commit = git("log", "-1", "--format=%ct", "--", "logs/PROGRESS.md").strip()
         if head and int(head) > max(t, int(last_progress_commit or 0)):
             reasons.append("a commit was made after PROGRESS.md was last updated")
     if reasons:
