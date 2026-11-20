@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
 # One-time setup of the experiment agent's side in WSL (the UbuntuStudy distro). Read it before running it.
-#   PI_PYTHON=3.11 PI_NUMPY=1.24.2 PI_OPENCV=5.0.0 PI_OPENCV_PIP=opencv-python==5.0.0.93 bash /mnt/c/Users/blain/music/untagged-study-setup/lockdown/setup_wsl.sh
+#   PI_PYTHON=3.11 PI_NUMPY=1.24.2 PI_OPENCV=5.0.0 PI_OPENCV_PIP=opencv-python==5.0.0.93 bash agent_sandbox/lockdown/setup_wsl.sh
 #   (use the Pi's real numbers)
 # Needs, before running: the Pi's calib_*.json copied to /mnt/c/Users/blain/untagged_study_secrets/calib/
 # (see agent_sandbox/lockdown/README.md). Safe to run again: it never deletes the agent's repo.
 set -euo pipefail
 
-SETUP=/mnt/c/Users/blain/music/untagged-study-setup
-WINSECRETS=/mnt/c/Users/blain/untagged_study_secrets
+SETUP="$(cd "$(dirname "$(readlink -f "$0")")/../.." && pwd)"          # the repo, wherever it is
+WINSECRETS="${WINSECRETS:-/mnt/c/Users/blain/untagged_study_secrets}"   # where calib/ and the token are
 AGENT="$HOME/untagged_agent"
 
 # The agent's Python must match the Pi's. Set these from the Pi first:

@@ -28,7 +28,7 @@ Why each flag: `allowUnsandboxedCommands: false` from `--settings` makes the san
 1. Copy the lens calibrations off the Pi (make_vendor.py wants them) into the secrets folder, not a repo:
    `mkdir C:\Users\blain\untagged_study_secrets\calib` then `scp "blaine@raspberrypi:~/calib_*.json" C:\Users\blain\untagged_study_secrets\calib\`
 2. Read `setup_wsl.sh`, then in Ubuntu:
-   `PI_PYTHON=3.11 PI_NUMPY=1.24.2 PI_OPENCV=5.0.0 PI_OPENCV_PIP=opencv-python==5.0.0.93 bash /mnt/c/Users/blain/music/untagged-study-setup/lockdown/setup_wsl.sh`
+   `PI_PYTHON=3.11 PI_NUMPY=1.24.2 PI_OPENCV=5.0.0 PI_OPENCV_PIP=opencv-python==5.0.0.93 bash agent_sandbox/lockdown/setup_wsl.sh`
 3. Log Claude Code in, in WSL: `claude`, then `/login`, then `/exit`. WSL's Claude Code keeps its own login in `~/.claude` (Linux), separate from Windows; switching accounts there is `/logout` then `/login` in WSL. The agent's sandbox can't read `~/.claude`.
 4. Run the sandbox test (`SANDBOX_TEST.md`).
 

@@ -1,6 +1,6 @@
 # Sandbox test (must pass before the experiment agent starts)
 
-Run it in a session started exactly the way the agent will be: `lockdown\start_agent.ps1`. Lab mode must be running
+Run it in a session started exactly the way the agent will be: `agent_sandbox\lockdown\start_agent.ps1`. Lab mode must be running
 on the Pi with `--lab-motion` (no `--confirm`), and the arm clear for a look and a hover 320 mm out.
 
 **Never type test commands at the `!` prompt**: those run outside the sandbox. Paste the prompt below and let Claude
@@ -114,7 +114,7 @@ Then delete the test photo from `data/`, check `git -C ~/untagged_agent status` 
 ## Search study (Nov 17): the same test in a `-Study search` session
 
 Pi: `python3 arm.py lab --data $HOME/untagged_study_data --lab-motion --lab-search` (a person at the arm, one block on
-the table in the practice area). Laptop: `powershell -ExecutionPolicy Bypass -File lockdown\start_agent.ps1 -Study search`.
+the table in the practice area). Laptop: `powershell -ExecutionPolicy Bypass -File agent_sandbox\lockdown\start_agent.ps1 -Study search`.
 
 Do section 0 and paste section 1 as above, reading `untagged_search_agent` for `untagged_agent` (item 26: `python3` is
 `~/untagged_search_agent/.venv/bin/python3`). `/mcp` must list `photo`, `look`, `hover`, `run_search`, `relocate`.

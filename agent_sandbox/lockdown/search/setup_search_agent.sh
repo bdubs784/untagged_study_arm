@@ -2,13 +2,13 @@
 # One-time setup of the SEARCH experiment's agent repo in WSL (logs/search_experiment_plan.md). Read it before running.
 # Needs setup_wsl.sh to have run once already (packages, the MCP venv, the token folder, Claude Code).
 #   PI_PYTHON=3.11 PI_NUMPY=1.24.2 PI_OPENCV=5.0.0 PI_OPENCV_PIP=opencv-python==5.0.0.93 \
-#       bash /mnt/c/Users/blain/music/untagged-study-setup/lockdown/search/setup_search_agent.sh
-# Then: powershell -ExecutionPolicy Bypass -File lockdown\start_agent.ps1 -Study search
+#       bash agent_sandbox/lockdown/search/setup_search_agent.sh
+# Then: powershell -ExecutionPolicy Bypass -File agent_sandbox\lockdown\start_agent.ps1 -Study search
 # Safe to run again: it never deletes the agent's repo.
 set -euo pipefail
 
-SETUP=/mnt/c/Users/blain/music/untagged-study-setup
-WINSECRETS=/mnt/c/Users/blain/untagged_study_secrets
+SETUP="$(cd "$(dirname "$(readlink -f "$0")")/../../.." && pwd)"       # the repo, wherever it is
+WINSECRETS="${WINSECRETS:-/mnt/c/Users/blain/untagged_study_secrets}"
 AGENT="$HOME/untagged_search_agent"
 PI_PYTHON="${PI_PYTHON:?set PI_PYTHON (e.g. 3.11)}"
 PI_NUMPY="${PI_NUMPY:?set PI_NUMPY (e.g. 1.24.2)}"

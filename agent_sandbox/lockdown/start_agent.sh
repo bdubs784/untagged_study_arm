@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 # Start the experiment agent's Claude Code session, locked down. The only way it should ever be started.
-# Runs inside WSL (UbuntuStudy, the fresh distro since Nov 17); lockdown\start_agent.ps1 calls it from Windows.
+# Runs inside WSL (UbuntuStudy, the fresh distro since Nov 17); agent_sandbox\lockdown\start_agent.ps1 calls it from Windows.
 # Refuses to start if anything the lockdown depends on is missing or loosened.
 set -euo pipefail
 
-LOCK=/mnt/c/Users/blain/music/untagged-study-setup/lockdown
+LOCK="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")" && pwd)"   # this folder, wherever the repo is
 SECRETS="$HOME/.untagged_secrets"
 fail() { echo "NOT STARTED: $*" >&2; exit 1; }
 # STUDY=find (default): the find_block agent, as run Nov 16. STUDY=search: a fresh agent for the search experiment, in
@@ -18,6 +18,12 @@ esac
 [ -f "$CFG/agent_settings.json" ] || fail "no $CFG/agent_settings.json"
 [ -f "$CFG/mcp.json" ] || fail "no $CFG/mcp.json"
 [ -f "$LOCK/hooks/edit_only_untagged.py" ] || fail "no edit hook"
+# The settings and MCP config name the edit hook and the MCP server by absolute path: they must be this repo's.
+for f in "$CFG/agent_settings.json" "$CFG/mcp.json"; do
+  for p in $(grep -o '"/[^"]*\.py"' "$f" | tr -d '"'); do
+    [ -f "$p" ] || fail "$f points at $p, which doesn't exist: change it to this repo's path ($(dirname "$(dirname "$LOCK")"))"
+  done
+done
 command -v claude >/dev/null || fail "Claude Code is not installed in WSL"
 command -v bwrap >/dev/null || fail "bubblewrap is not installed (the sandbox needs it)"
 command -v socat >/dev/null || fail "socat is not installed (the sandbox needs it)"
