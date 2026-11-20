@@ -114,13 +114,13 @@ study2_search/       study 2 (follow-up): can an agent write a faster search?
 agent_sandbox/       how both agents were locked in, and the tools they got
 report/              the paper, its figures, the scripts that draw them, and the result tables
 docs/                the animations in this README, and the script that filmed them
-logs/                our notes: plan, dated build diary, help log, facts for the report
+logs/                our notes: plan, dated build diary, help log, facts for the report (see logs/README.md)
 CLAUDE.md, .claude/  instructions for the Claude Code session that helped us build this (kept as the AI-use record)
 ```
 
 | Folder | In plain words |
 | --- | --- |
-| `arm/` | Copied from [camera_guided_robot_arm](https://github.com/bdubs784/camera_guided_robot_arm). Our changes: the `--locator untagged` switch, a safe "lab mode" for the agent, `searchtest` and `relocate`, and a lock so two programs never move the arm at once. |
+| `arm/` | Copied from [camera_guided_robot_arm](https://github.com/bdubs784/camera_guided_robot_arm) at commit `70235f0` (MIT, see `arm/LICENSE`); the first commit of `arm/` here is that copy untouched, so `git diff` shows every study change. Our changes: the `--locator untagged` switch, a safe "lab mode" for the agent, `searchtest` and `relocate`, and a lock so two programs never move the arm at once. |
 | `study1_find_block/agent_template/` | What the first agent started with: its task and a read-only copy of the arm's model. |
 | `study1_find_block/agent_code/` | What it wrote (`find_block`), unchanged. |
 | `study1_find_block/groundtruth/` | The answer key. A lid with a tag fits over the plain block: tag on → we know where the block is; lid off → the photo the agent's code gets graded on. |
@@ -139,6 +139,24 @@ Photos and run data aren't in git. The **[Releases](https://github.com/bdubs784/
 - `untagged_study_data.zip`: the search test's raw results and the run file of every pick;
 - `untagged_agent_transcripts.zip`: both agents' full sessions (every message, reasoning step and tool call; photos
   left out), so you can see exactly what each was told and what it did.
+
+## Words we use
+
+| Term | Meaning |
+| --- | --- |
+| `find_block` | The function the first agent wrote: photos + the arm's pose + the world model in, the block's 3D position and turn out. |
+| `--locator untagged` | The one switch that makes our grasp program use `find_block` instead of the AprilTag. |
+| The lid (or cap) | A 3D-printed lid with an AprilTag that fits over the plain block: our answer key for where the block really is. |
+| Answer spots `A01-A12` | Study 1's accuracy check: block positions measured with the lid on, then photographed with it off. |
+| Trial squares `S01-S20` | Study 1's pick trials: 20 paper squares, one tagged and one untagged pick on each. `S20` is `S01`'s spot with the block turned. |
+| Test spots `T01-T24` | Study 2's final search test (the 10-spot baseline before it reused the names `T01-T10` for other positions). |
+| `F01` | The spot used for the lid-on / lid-off figure. |
+| Home | The arm's resting pose; every search starts there. |
+| Look / stop | One still look from one base angle. A **search** is the whole sequence of stops until the block is found or it gives up. |
+| original / patch / agent | Study 2's three search strategies: our original look order, our patch (a look every 6°), and the second agent's. |
+| `torre`, `webcam`, `gripper` | The arm's three cameras: the tower camera (*torre* is Spanish for tower), a webcam beside it, and the camera on the hand. |
+| Lab mode | `arm.py lab`: the Pi side of the agents' arm tools, with its own safety limits and a motion budget. |
+| The two kinds of `CLAUDE.md` | `CLAUDE.md` at the top is what the AI helping *us* worked under; `*/agent_template/CLAUDE.md` is each experiment agent's brief. |
 
 ## Follow-up: can an agent search smarter?
 
