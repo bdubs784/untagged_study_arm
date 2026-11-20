@@ -31,7 +31,7 @@ The experiment: a separate, fresh Claude Code session (the "experiment agent") g
 4. **Stop and ask Blaine before any new code moves the arm for the first time.** He runs every first test with a hand on the power switch.
 5. **Never `move_unchecked`** in new code. All motion goes through the existing checked moves.
 6. **Lab mode and `arm.py` never run at the same time.** Enforce it with a lock file both check.
-7. **Data stays out of git.** Photos and answers live on Google Drive. Commit only manifests.
+7. **Data stays out of git.** Photos and answers live on Google Drive (what we chose to publish is on Releases since Nov 19). Commit only manifests.
 8. **Pi limits:** numpy 1.24.2 and the Pi's own OpenCV. No scipy (broken on the Pi), no new packages, no trained models.
 9. **Read `logs/PROGRESS.md` at the start of every session.** Keep it updated after every finished piece of work, and commit often.
 10. **Read `logs/HANDOFF.md` before changing anything in `arm/`.**

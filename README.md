@@ -1,6 +1,6 @@
 # Can an AI coding agent teach a robot arm to see a plain block?
 
-A CS 440 final project (Group 23, Colorado State University, Fall 2026).
+**Blaine Watkins and Andrew Barnett** · CS 440 final project (Group 23), Colorado State University, Fall 2026 · [MIT license](LICENSE)
 
 ![The study in one picture: the AI agent's session on top, its frozen code running the arm below](report/figures/fig_pipeline.png)
 
@@ -54,19 +54,19 @@ python -m pytest -q study1_find_block agent_sandbox study2_search/eval     # exp
 ```
 
 **2. Re-check the results** with the data on [Releases](https://github.com/bdubs784/untagged_study_arm/releases)
-(unzip both into the repo folder):
+(download the three zips and unzip them into the repo folder):
 ```
 # Study 1: run the agent's frozen find_block on the 24 saved test photos and grade it against the tag
 python study1_find_block/replay/replay.py untagged_replay_bundle
 #   expect: "24 of 24 spots the same" and "this machine's answers match the Pi's"
 
 # Study 2: rebuild the search table and figure from the raw results
-python report/scripts/search_analysis.py --results untagged_study_data/search_final/results.jsonl     --spots study2_search/eval/search_spots.json --out out
+python report/scripts/search_analysis.py --results untagged_study_data/search_final/results.jsonl \
+    --spots study2_search/eval/search_spots.json --out out
 #   expect: original 17/24, patch 24/24, agent 24/24 (out/search_results.md, out/fig_search_results.png)
 ```
 
-**3. Check each number in the paper.** With both zips unzipped (and `untagged_agent_transcripts.zip` for the
-timeline), from the repo root. `-o out` is any output folder.
+**3. Check each number in the paper**, from the repo root with the zips unzipped. `--out out` can be any folder.
 
 | Claim | Command | Expect |
 | --- | --- | --- |
@@ -96,7 +96,7 @@ Demo runs filmed after the study, **sped up** (the grabs 2.5x, the agent's sessi
 
 ![Timelapse of the search agent's session: its terminal and the photos from each of its 50 looks](docs/media/search_agent_timelapse.webp)
 
-*Oops: in the second half, when the agent was running searches and relocating the block, we didn't save any pictures (only its `look` tool does). So the photo panel just dims and shows its last look while the arm carries on.*
+*Note: in the second half, while the agent ran searches and relocated the block, no photos were saved (only its `look` tool saves them), so the photo panel dims and shows its last look while the arm carries on. The replay below shows what those searches looked like.*
 
 **What it was doing in that second half, replayed:** the agent's frozen strategy against our patch, the same block in the blind corner, filmed after the study by the arm's own cameras (2.5x). Patch: 9 looks, 49.7 s. The agent's: 3 looks, 31.8 s.
 
@@ -114,9 +114,31 @@ Phone-only versions: [with the tag](docs/media/grab_lid_on.webp), [without the t
 | --- | --- |
 | The code the AI wrote | [`study1_find_block/agent_code/find_block.py`](study1_find_block/agent_code/find_block.py), plus its own notes in [`study1_find_block/agent_code/NOTES.md`](study1_find_block/agent_code/NOTES.md) |
 | Every pick and how it went | [`study1_find_block/trials/pick_log.md`](study1_find_block/trials/pick_log.md) |
-| All the facts and numbers | [`logs/project_brief.md`](logs/project_brief.md) |
+| All the facts and numbers | Study 1: [`logs/project_brief.md`](logs/project_brief.md); study 2: [`logs/report_material.md`](logs/report_material.md) |
+| What each agent was told and did | Its brief (`*/agent_template/CLAUDE.md`) and its full session in `untagged_agent_transcripts.zip` on Releases |
 | The paper and its figures | [`report/`](report/) |
 | How we kept the AI safe and honest | [`agent_sandbox/lockdown/`](agent_sandbox/lockdown/) and [`agent_sandbox/mcp_server/`](agent_sandbox/mcp_server/) |
+
+## Study 2 in more detail
+
+When the arm can't see the block from home, it searches by turning its base. Our original search missed two squares,
+and our patch fixed that by looking every 6°, but it's slow. The follow-up asks a fresh agent to write a better search
+strategy, tested on random spots against both of ours.
+
+- **Why the original missed S12/S13** (`report/scripts/blind_map.py`, `report/figures/fig_blind_map.png`): the tower cameras turn with the
+  arm, and the only camera that could see that corner looked past the arm too closely. The visibility rule behind the
+  map matches 39 of 40 real search looks.
+- **`report/scripts/search_sim.py`:** a simulator for search strategies, built on that rule. On the final test it called
+  found / not found right on 71 of 72 searches; its times run about 7 s short (it leaves out the climb to the search
+  pose).
+- **The commands:**
+  - `arm.py searchtest --search original|patch|<folder>`: one search from home, no grab;
+  - `arm.py relocate --to x,y`: moves the block with ordinary grabs.
+- **The test:** `study2_search/eval/search_eval.py --hand`. You place the block by eye from a map page (`study2_search/eval/spot_map.py`),
+  a check sweep confirms where it is, then all three searches run from home in a shuffled order.
+- **The agent:** `study2_search/agent_template/` (its brief), `agent_sandbox/lockdown/search/` (its sandbox) and `study2_search/agent_code/` (what it wrote).
+- **The results:** `report/scripts/search_analysis.py` writes the table, figure and `report/results/search_results.md`.
+- **Plan and steps:** `logs/search_experiment_plan.md` and `logs/search_runbook.md`.
 
 ## What's in this repo
 
@@ -170,27 +192,6 @@ Photos and run data aren't in git. The **[Releases](https://github.com/bdubs784/
 | `torre`, `webcam`, `gripper` | The arm's three cameras: the tower camera (*torre* is Spanish for tower), a webcam beside it, and the camera on the hand. |
 | Lab mode | `arm.py lab`: the Pi side of the agents' arm tools, with its own safety limits and a motion budget. |
 | The two kinds of `CLAUDE.md` | `CLAUDE.md` at the top is what the AI helping *us* worked under; `*/agent_template/CLAUDE.md` is each experiment agent's brief. |
-
-## Follow-up: can an agent search smarter?
-
-When the arm can't see the block from home, it searches by turning its base. Our original search missed two squares,
-and our patch fixed that by looking every 6°, but it's slow. The follow-up asks a fresh agent to write a better search
-strategy, tested on random spots against both of ours.
-
-- **Why the original missed S12/S13** (`report/scripts/blind_map.py`, `report/figures/fig_blind_map.png`): the tower cameras turn with the
-  arm, and the only camera that could see that corner looked past the arm too closely. The visibility rule behind the
-  map matches 39 of 40 real search looks.
-- **`report/scripts/search_sim.py`:** a simulator for search strategies, built on that rule. On the final test it called
-  found / not found right on 71 of 72 searches; its times run about 7 s short (it leaves out the climb to the search
-  pose).
-- **The commands:**
-  - `arm.py searchtest --search original|patch|<folder>`: one search from home, no grab;
-  - `arm.py relocate --to x,y`: moves the block with ordinary grabs.
-- **The test:** `study2_search/eval/search_eval.py --hand`. You place the block by eye from a map page (`study2_search/eval/spot_map.py`),
-  a check sweep confirms where it is, then all three searches run from home in a shuffled order.
-- **The agent:** `study2_search/agent_template/` (its brief), `agent_sandbox/lockdown/search/` (its sandbox) and `study2_search/agent_code/` (what it wrote).
-- **The results:** `report/scripts/search_analysis.py` writes the table, figure and `report/results/search_results.md`.
-- **Plan and steps:** `logs/search_experiment_plan.md` and `logs/search_runbook.md`.
 
 ## Running it on the arm
 

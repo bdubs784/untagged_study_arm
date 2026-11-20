@@ -110,8 +110,8 @@ def main():
             right[H1:, W2:] = fit(cams.get("gripper"), W2, H2)
             if now - t0 > dt.timedelta(minutes=3):
                 right = (right * 0.35).astype(np.uint8)
-                text(right, "(no photos saved during searches", (10, H1 + 60), 0.6, (200, 200, 200))
-                text(right, " and relocates: oops)", (10, H1 + 85), 0.6, (200, 200, 200))
+                text(right, "(no photos are saved during", (10, H1 + 60), 0.6, (200, 200, 200))
+                text(right, " searches and relocates)", (10, H1 + 85), 0.6, (200, 200, 200))
             text(right, f"its look {len(past)} of {len(L)}" + (f", base {base:+.0f}" if base is not None else ""),
                  (10, 26))
             for name, org in (("webcam", (10, H1 - 10)), ("torre", (10, H - 10)), ("gripper", (W2 + 10, H - 10))):
