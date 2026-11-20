@@ -2,6 +2,9 @@
 
 This repo is where we **set up** an experiment. We are not solving it here.
 
+**Status (Nov 19):** both studies are done (find_block Nov 16, the search follow-up Nov 17). This file is kept as the
+instructions the setup session worked under; the rules below still apply to any change.
+
 The experiment: a separate, fresh Claude Code session (the "experiment agent") gets camera tools and a read-only copy of the arm's world model, and has to write code that finds a plain block with no AprilTag in 3D. We plug its code into our grasp program with a flag and test whether the arm can pick the block up. Read `logs/PLAN.md` before doing anything.
 
 ## Where things are
@@ -10,7 +13,7 @@ The experiment: a separate, fresh Claude Code session (the "experiment agent") g
 | --- | --- |
 | `arm/` | Copy of github.com/bdubs784/camera_guided_robot_arm at commit `70235f0`. The robot code. All robot changes for the study go here. |
 | `agent_sandbox/mcp_server/` | The laptop MCP server the experiment agent uses (photo, look, hover). Never copied into the agent's repo. |
-| `study1_find_block/agent_template/` | What becomes the experiment agent's repo later. Only things the agent is allowed to see. |
+| `study1_find_block/agent_template/` | What became the experiment agent's repo. Only things the agent is allowed to see. |
 | `agent_sandbox/lockdown/` | The experiment agent's rules: managed settings, hook, sandbox test. Never copied into the agent's repo. |
 | `study1_find_block/groundtruth/` | Cap answer-spot script, cap measurements, answer manifest. |
 | `study1_find_block/scoring/` | Scorer that compares the agent's answers to the hidden answers. |
@@ -45,7 +48,7 @@ Each step works on its own, so we can stop after any of them and still run the e
 6. **Lockdown** in `agent_sandbox/lockdown/`, then the sandbox test.
 7. **The experiment agent's brief** in `study1_find_block/agent_template/CLAUDE.md`, reviewed so it holds no hints.
 
-Survey is cut for now.
+The survey was cut.
 
 ## When we're done
 

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
-A SIMULATED stand-in for search_eval.py's results.jsonl, so the report's search table and figure can be laid out
-before the arm runs. Every row is marked "preview"; search_analysis.py then stamps the table and the figure
+A SIMULATED stand-in for search_eval.py's results.jsonl, used to lay out the report's search table and figure
+before the arm runs (kept for re-running that step). Every row is marked "preview"; search_analysis.py then stamps the table and the figure
 SIMULATED PREVIEW. The real results.jsonl replaces it (same command, no flag).
 
     python report/scripts/search_preview.py --spots study2_search/eval/search_spots_baseline.json --world arm_data/world.json \

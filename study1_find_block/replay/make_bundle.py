@@ -5,7 +5,7 @@ and score it, without the arm.
 
     python study1_find_block/replay/make_bundle.py --data <copy of the Pi's untagged_study_data> --agent <find_block.py> --out <folder>
 
-The bundle (data stays out of git: upload the zip to Google Drive / Zenodo):
+The bundle (data stays out of git: the zip goes on the repo's Releases page):
     answers/            every answer spot: one .jpg per camera, pose.json, answer.json (the truth), manifest.json
     world.json          the world model the agent and the arm used
     agent/find_block.py the agent's frozen code (commit a7a593a; md5 checked)

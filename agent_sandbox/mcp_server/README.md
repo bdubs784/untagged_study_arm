@@ -2,7 +2,7 @@
 
 The laptop MCP server for the experiment agent: photo, then look, then hover. It forwards each call to lab mode on the Pi with the token, saves photos into the agent's data folder, and returns file paths, never image bytes. This code is never copied into the agent's repo.
 
-## Running it (photo tool only so far)
+## Running it
 
 Needs the MCP Python SDK on the laptop (`python -m pip install mcp`; written against mcp 2.3.0, which calls it `MCPServer`).
 

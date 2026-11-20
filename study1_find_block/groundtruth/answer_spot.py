@@ -15,7 +15,7 @@ One answer spot: cap on, cap off, cap on, with the arm standing still. Nothing h
 
 Writes <data>/answers/<spot>_<time>/: one .jpg per camera, pose.json, answer.json (the hidden answer: never copy
 it anywhere the experiment agent can read). Adds a line to <data>/answers/manifest.json with the files and their
-md5s but not the answer; that manifest is what gets committed. Photos and answers go to Google Drive.
+md5s but not the answer; that manifest is what gets committed. Photos and answers stay out of git (published in the replay bundle on Releases).
 
 Why the height prior is moved: cube.locate holds the tag near "table + CUBE_MM" (50.8) unless the cameras clearly
 say otherwise. With the cap the tag sits --block-mm + --offset-mm up, so this script sets that prior for its own

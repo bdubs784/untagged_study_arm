@@ -6,7 +6,7 @@ Reruns the experiment agent's frozen `find_block` (commit `a7a593a`) on the save
 
 - This repo. The replay uses `arm/pi/` (the world model loader and the banned-word scan) and `study1_find_block/scoring/`.
 - Python 3.11 and `pip install -r study1_find_block/replay/requirements.txt`.
-- The data bundle `untagged_replay_bundle.zip` (22.5 MB, link in the report). It holds:
+- The data bundle `untagged_replay_bundle.zip` (22.5 MB, on the repo's [Releases](https://github.com/bdubs784/untagged_study_arm/releases) page). It holds:
   - every answer spot's plain photos, the arm's pose, and the truth (`answer.json`);
   - the world model;
   - the agent's `find_block.py`;
