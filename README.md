@@ -114,6 +114,7 @@ Phone-only versions: [with the tag](docs/media/grab_lid_on.webp), [without the t
 | --- | --- |
 | The code the AI wrote | [`study1_find_block/agent_code/find_block.py`](study1_find_block/agent_code/find_block.py), plus its own notes in [`study1_find_block/agent_code/NOTES.md`](study1_find_block/agent_code/NOTES.md) |
 | Every pick and how it went | [`study1_find_block/trials/pick_log.md`](study1_find_block/trials/pick_log.md) |
+| Exactly what each agent was given | [`docs/agent_starting_repos.md`](docs/agent_starting_repos.md) |
 | All the facts and numbers | Study 1: [`logs/project_brief.md`](logs/project_brief.md); study 2: [`logs/report_material.md`](logs/report_material.md) |
 | What each agent was told and did | Its brief (`*/agent_template/CLAUDE.md`) and its full session in `untagged_agent_transcripts.zip` on Releases |
 | The paper and its figures | [`report/`](report/) |
