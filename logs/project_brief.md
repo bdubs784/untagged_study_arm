@@ -170,9 +170,9 @@ A spot is kept only if the two lid-on reads agree.
 - Progress log: `logs/PROGRESS.md`.
 - Help and data-request log: `logs/help_log.md`.
 - Agent transcripts: outside git, in `untagged_study_secrets/agent_transcripts`.
-- Still to do: back up the data to Google Drive; write the report (due Nov 27).
+- Still to do: see `untagged_study_secrets/final_checklist.md` (report due Nov 27).
 
-## 10. Why the original search missed S12 and S13, and the follow-up search experiment (Nov 17, offline)
+## 10. Why the original search missed S12 and S13, and the follow-up search experiment (Nov 17)
 
 **A blind map** (`report/blind_map.py`, `fig_blind_map.png`):
 - **The visibility rule**, from the world model: a spot counts as seen from a search stop if the block's top is inside a tower camera's picture (torre ≥ 10 px from the edge, webcam ≥ 100 px) and the camera's line of sight passes ≥ 32 mm clear of the arm (upper arm, forearm and hand modelled as capsules).
@@ -205,14 +205,13 @@ A spot is kept only if the two lid-on reads agree.
   | patch | 100% | 21.7 s |
   | model-best fixed order (`report/search_bound.py`, 8 stops) | 100% | 14.3 s |
 
-**The follow-up experiment**, built but not run (`logs/search_experiment_plan.md`, `logs/search_runbook.md`):
+**The follow-up experiment** (run Nov 17; plan `logs/search_experiment_plan.md`, runbook `logs/search_runbook.md`). Full numbers in `logs/report_material.md`.
 - **The question:** can a fresh agent write a search strategy that beats the patch?
-- **New code:**
-  - a strategy plug-in (`--search`);
-  - a search-only test mode (`searchtest`);
-  - a rough block mover (`relocate`; offline planner check 45/45);
-  - lab mode endpoints and MCP tools for the agent;
-  - its brief and lockdown;
-  - a paired evaluation on random spots.
-- **Status:** all tested offline (145 arm tests), not yet on the arm.
-
+- **New code:** a strategy plug-in (`--search`); a search-only test mode (`searchtest`); a rough block mover (`relocate`); lab mode endpoints and MCP tools (run_search, relocate); the agent's brief (`study2_search/agent_template/CLAUDE.md`) and lockdown; a paired evaluation (`study2_search/eval/search_eval.py`).
+- **The agent's task:** one function, `next_look(history, info)`, that returns the next base angle or `None` to give up. The brief gives the original and patch look lists and the search area only, nothing about a blind spot or the corner.
+- **The agent's session (~19:52-20:46, about 55 min):** one message, no help asked. Frozen at agent repo commit `533f090`; code in `study2_search/agent_code/`.
+- **Baseline before the agent (10 spots, seed 1118):** original 6/10, patch 10/10 (McNemar p = 0.125).
+- **Final test (24 spots, seed 20261118, drawn after the freeze):** spots random over the set-down area, about a third (8 of 24) put on purpose in the original's predicted blind zone. Block placed by hand from a map (`spot_map.py`), its position confirmed within 30 mm by a check sweep, then original, patch and agent run on each spot in a seeded shuffled order. No skipped spots, no wrong blocks.
+  - Found: original 17/24, patch 24/24, agent 24/24 (McNemar vs original p = 0.016 for both).
+  - Time on the 21 spots that needed a search: agent 19.9 s vs patch 25.9 s (-23%), faster on 19 of 24 (sign test p = 0.007). All of the difference is in the blind corner (bearing -37 to -19).
+- **Status:** done. Results in `untagged_study_secrets/search_final_nov17/` and `report/results/search_results.md`; data on Releases (`untagged_study_data.zip`).
