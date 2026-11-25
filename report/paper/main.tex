@@ -239,12 +239,16 @@ agent 12.5 s vs patch 18.7 s, both 24/24 (report/results/search\_predictions\_fi
 %\end{figure*}
 
 \begin{table}[t]
-\caption{Search strategies on the same test spots}
+\caption{Search strategies on the same 24 test spots}
 \label{tab:search}
 \centering
-\begin{tabular}{@{}lccc@{}}
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}lcccccc@{}}
 \toprule
-Strategy & Found & 95\% CI\textsuperscript{a} & s / looks\textsuperscript{b} \\
+ & & & \multicolumn{3}{c}{Mean s to find\textsuperscript{b}} & Faster \\
+\cmidrule(lr){4-6}
+Strategy & Found & 95\% CI\textsuperscript{a} & Searched & All found & Corner & than patch\textsuperscript{c} \\
+ & & & (21) & (14) & (7) & \\
 \midrule
 \tablerows{../results/search_table.tex}
 \bottomrule
@@ -252,8 +256,12 @@ Strategy & Found & 95\% CI\textsuperscript{a} & s / looks\textsuperscript{b} \\
 
 \vspace{2pt}
 \begin{minipage}{\columnwidth}\footnotesize
-\textsuperscript{a}Wilson score interval. \note{paired McNemar p values: the comment line in search\_table.tex}\\
-\textsuperscript{b}Mean seconds to find and median still looks, over the spots it found.
+\textsuperscript{a}Wilson score interval. Paired exact McNemar: patch and agent vs original $p = 0.016$; agent vs
+patch $p = 1.00$.\\
+\textsuperscript{b}On 3 of the 24 spots all three saw the block from the home look, before any search; the times
+average the other 21: all of them (Searched), the 14 every strategy found (All found), and the 7 the original
+missed, all in the blind corner (Corner).\\
+\textsuperscript{c}Spots where the agent's strategy was faster; exact sign test, ties dropped, $p = 0.007$.
 \end{minipage}
 \end{table}
 

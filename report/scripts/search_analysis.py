@@ -64,7 +64,8 @@ def load(results, spots, predictions=None):
             continue
         ok = bool(r.get("found")) and r.get("correct") is not False
         table.setdefault(r["spot"], {})[r["what"]] = {"ok": ok, "s": r.get("total_s"), "looks": r.get("n_looks"),
-                                                      "wrong": bool(r.get("found")) and r.get("correct") is False}
+                                                      "wrong": bool(r.get("found")) and r.get("correct") is False,
+                                                      "home": bool(r.get("from_home"))}
     present = [st for st in STRATS if any(st in v for v in table.values())]
     spots_done = [s for s in sp if s in table and all(st in table[s] for st in present)]
     return table, sp, spots_done, tuple(present)
@@ -149,26 +150,46 @@ def figure(table, sp, done, out, strats=STRATS):
 
 
 def tex_table(table, done, strats):
-    """The paper's table body: one row per strategy (found, Wilson CI, mean s when found / median looks), and the
-    paired McNemar p of each against patch as a comment line."""
-    names = {"original": r"Original stops", "patch": r"Patch (every 6\textdegree)", "agent": r"Agent's strategy"}
+    """The paper's table body: one row per strategy: found, Wilson CI, mean seconds over (a) the spots that needed a
+    search (no strategy saw the block from home), (b) the searched spots every strategy found, (c) the searched spots
+    the original missed (the blind corner), and how many spots it beat patch on. Paired p values as comment lines."""
+    names = {"original": "Original", "patch": "Patch", "agent": "Agent"}
     n, L = len(done), []
     if PREVIEW:
-        L.append(r"\multicolumn{4}{@{}l}{\textcolor{red}{SIMULATED PREVIEW: replace with the arm's results}} \\")
+        L.append(r"\multicolumn{7}{@{}l}{\textcolor{red}{SIMULATED PREVIEW: replace with the arm's results}} \\")
+    searched = [s for s in done if not any(table[s][st]["home"] for st in strats)]
+    all_found = [s for s in searched if all(table[s][st]["ok"] for st in strats)]
+    corner = [s for s in searched if "original" in strats and not table[s]["original"]["ok"]]
+
+    def mean_s(st, spots):
+        if not spots:
+            return "--"
+        if not all(table[s][st]["ok"] for s in spots):
+            return "missed" if not any(table[s][st]["ok"] for s in spots) else "--"
+        return f"{np.mean([table[s][st]['s'] for s in spots]):.1f}"
+
+    def faster(st, ref="patch"):
+        both = [s for s in done if table[s][st]["ok"] and table[s][ref]["ok"]]
+        d = [table[s][st]["s"] - table[s][ref]["s"] for s in both]
+        return sum(1 for x in d if x < 0), len(both), sign_test(d)
+
     for st in strats:
         k = sum(table[s][st]["ok"] for s in done)
         lo, hi = wilson(k, n) if n else (0, 0)
-        secs = [table[s][st]["s"] for s in done if table[s][st]["ok"] and table[s][st]["s"] is not None]
-        looks = [table[s][st]["looks"] for s in done if table[s][st]["ok"] and table[s][st]["looks"] is not None]
-        cell = f"{np.mean(secs):.1f} / {np.median(looks):.0f}" if secs else "--"
-        L.append(f"{names[st]} & {k}/{n} & {100 * lo:.0f}--{100 * hi:.0f}\% & {cell} \\\\")
-    ps = []
-    for st in strats:
-        if st != "patch" and "patch" in strats:
-            b = sum(1 for s in done if table[s][st]["ok"] and not table[s]["patch"]["ok"])
-            c = sum(1 for s in done if table[s]["patch"]["ok"] and not table[s][st]["ok"])
-            ps.append(f"{st} vs patch p = {mcnemar_exact(b, c):.2f}")
-    return "\n".join(L) + "\n% paired McNemar: " + "; ".join(ps) + "\n"
+        fast = "--" if st != "agent" or "patch" not in strats else "{}/{}".format(*faster(st)[:2])
+        L.append(f"{names[st]} & {k}/{n} & {100 * lo:.0f}--{100 * hi:.0f}\\% & {mean_s(st, searched)} & "
+                 f"{mean_s(st, all_found)} & {mean_s(st, corner)} & {fast} \\\\")
+    L.append(f"% spots: {n} total, {len(searched)} needed a search, {len(all_found)} all found, "
+             f"{len(corner)} corner ({', '.join(corner)}); home: {', '.join(s for s in done if s not in searched)}")
+    for a_, b_ in (("patch", "original"), ("agent", "original"), ("agent", "patch")):
+        if a_ in strats and b_ in strats:
+            b = sum(1 for s in done if table[s][a_]["ok"] and not table[s][b_]["ok"])
+            c = sum(1 for s in done if table[s][b_]["ok"] and not table[s][a_]["ok"])
+            L.append(f"% McNemar {a_} vs {b_}: p = {mcnemar_exact(b, c):.3f}")
+    if "agent" in strats and "patch" in strats:
+        k, m, p = faster("agent")
+        L.append(f"% agent faster than patch on {k} of {m} (sign test, ties dropped): p = {p:.3f}")
+    return "\n".join(L) + "\n"
 
 
 def main():
