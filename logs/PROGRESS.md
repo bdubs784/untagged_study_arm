@@ -304,3 +304,4 @@ Read at the start of every session. Update after every finished piece of work.
 - **Setup figure panel (a) (Nov 26, Blaine's pick):** side view from the public arm repo's docs/images/arm_round.mp4, frame 0 (cleaner background; older open-frame block, say so in the caption). Script takes --arm-video.
 - **Pipeline figure shorter (Nov 26):** fig_pipeline 7.16 x 2.25 -> 7.16 x 1.67 in (tighter boxes and gaps, same text); redrawn with make_figures.pipeline() alone.
 - **Pipeline figure text bigger (Nov 26):** box titles 7.5 -> 8.2 pt, box text 6.2 -> 6.9 pt; figure 1.67 -> 1.8 in tall (still below the original 2.25).
+- **Pipeline figure padding (Nov 26):** less space between box text and box edges (about 20% top and bottom); figure 1.8 -> 1.7 in.
