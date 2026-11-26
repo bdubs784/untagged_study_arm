@@ -236,7 +236,13 @@ def main():
     cb.ax.set_yticklabels(["1 (home)", "2", "3", "4-6", "7-10", "11-20", "21+"])
     cb.set_label("look that first sees it", fontsize=6.5)
     cb.ax.tick_params(labelsize=6)
-    # legend (orange = never seen from home; o = trial squares; X = S12/S13) goes in the paper's caption
+    from matplotlib.lines import Line2D
+    from matplotlib.patches import Patch
+    handles = [Patch(facecolor=BLIND, label="never seen"),
+               Line2D([], [], marker="o", ls="", ms=3.5, mfc="white", mec=INK, mew=0.8, label="trial square"),
+               Line2D([], [], marker="X", ls="", ms=4.5, mfc="white", mec=INK, mew=0.8, label="S12/S13")]
+    axs[0].legend(handles=handles, loc="lower left", fontsize=5.5, frameon=False, handlelength=1.0,
+                  handletextpad=0.4, borderaxespad=0.0, labelspacing=0.3)
     fig.savefig(os.path.join(a.out, "fig_blind_map.png"), dpi=300, bbox_inches="tight")
     json.dump({k: {"plan": v["plan"], "n_looks": v["n_looks"],
                    "coverage": float(np.mean(v["first"] > 0)),
