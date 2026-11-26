@@ -240,7 +240,7 @@ def main():
     from matplotlib.patches import Patch
     handles = [Patch(facecolor=BLIND, label="never seen"),
                Line2D([], [], marker="o", ls="", ms=3.5, mfc="white", mec=INK, mew=0.8, label="trial square"),
-               Line2D([], [], marker="X", ls="", ms=4.5, mfc="white", mec=INK, mew=0.8, label="S12/S13 (missed by original)")]
+               Line2D([], [], marker="X", ls="", ms=4.5, mfc="white", mec=INK, mew=0.8, label="S12/S13")]
     axs[0].legend(handles=handles, loc="lower left", fontsize=5.5, frameon=False, handlelength=1.0,
                   handletextpad=0.4, borderaxespad=0.0, labelspacing=0.3)
     fig.savefig(os.path.join(a.out, "fig_blind_map.png"), dpi=300, bbox_inches="tight")
