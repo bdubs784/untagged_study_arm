@@ -201,7 +201,8 @@ def main():
               + "; ".join(f"{r} base {b:+.0f}: real {'found' if f else 'missed'}, rule {'sees' if p else 'blind'}"
                           for r, b, f, p in calib if f != p))
 
-    fig, axs = plt.subplots(1, 2, figsize=(7.16, 3.0))
+    fig, axs = plt.subplots(1, 2, figsize=(7.16, 1.95))
+    fig.subplots_adjust(left=0.0, right=0.86, bottom=0.08, top=0.84, wspace=0.02)
     for axp, kind, title in ((axs[0], "original", "Original search (stops only)"),
                              (axs[1], "patch", "Patched search (+ a look every 6°)")):
         first = res[kind]["first"].reshape(R_.shape)
@@ -221,16 +222,21 @@ def main():
             if s in ("S12", "S13"):
                 axp.annotate(s[1:], (r * math.sin(brg), r * math.cos(brg)), xytext=(3, 3), textcoords="offset points",
                              fontsize=6, color=INK)
-        axp.plot([0], [0], marker="o", ms=6, color=INK2)
         cov = 100 * float(np.mean(res[kind]["first"] > 0))
         axp.set_title(f"{title}\n{cov:.0f}% of the area seen, {res[kind]['n_looks']} looks", fontsize=7.5)
         axp.set_aspect("equal")
+        axp.set_xlim(px.min() - 5, px.max() + 5)              # crop to the area: the arm base (0, 0) would add
+        y_lo = py.min()                                        # a band of white below it, so it gets a label instead
+        axp.set_ylim(y_lo - 40, py.max() + 5)
+        axp.annotate("", (0, y_lo - 24), xytext=(0, y_lo - 6),
+                     arrowprops=dict(arrowstyle="-|>", color=INK2, lw=0.6))
+        axp.annotate("to arm base", (0, y_lo - 27), ha="center", va="top", fontsize=6, color=INK2)
         axp.axis("off")
-    cb = fig.colorbar(pc, ax=axs, shrink=0.7, pad=0.02, ticks=[1, 2, 3, 5, 8.5, 15.5, 30.5])
+    cb = fig.colorbar(pc, cax=fig.add_axes([0.875, 0.16, 0.012, 0.64]), ticks=[1, 2, 3, 5, 8.5, 15.5, 30.5])
     cb.ax.set_yticklabels(["1 (home)", "2", "3", "4-6", "7-10", "11-20", "21+"])
     cb.set_label("look that first sees it", fontsize=6.5)
     cb.ax.tick_params(labelsize=6)
-    fig.text(0.01, 0.02, "orange = never seen from home by that search;  o = trial squares, X = S12/S13 "
+    fig.text(0.01, 0.0, "orange = never seen from home by that search;  o = trial squares, X = S12/S13 "
              "(missed by the original search on Nov 16). Visibility rule calibrated on the 40 real search looks of Nov 16.", fontsize=6, color=INK2)
     fig.savefig(os.path.join(a.out, "fig_blind_map.png"), dpi=300, bbox_inches="tight")
     json.dump({k: {"plan": v["plan"], "n_looks": v["n_looks"],

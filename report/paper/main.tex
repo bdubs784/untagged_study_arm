@@ -193,6 +193,13 @@ proposal's ``tactics and where it gets stuck''. the agent timeline figure (switc
 % text), or move the blind map to one column. The table/figure fill themselves from report/scripts/search_analysis.py:
 %   python report/scripts/search_analysis.py --results <results.jsonl> --spots <spots.json>
 \subsection{Why the untagged search missed S12 and S13}
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{fig_search_protocols.png}
+\caption{\note{Caption: the three searches share steps 1--4 and differ only in what they do when those miss.}}
+\label{fig:protocols}
+\end{figure}
+
 \note{1 paragraph: only the webcam could see that corner, from base +70/+76, with its line of sight 8--25 mm
 from the arm; find\_block missed it there; the redos found it where the line of sight was 41--54 mm clear.
 The visibility rule (block top inside the picture by an edge margin, line of sight 32 mm outside the arm)
