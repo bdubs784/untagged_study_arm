@@ -303,3 +303,4 @@ Read at the start of every session. Update after every finished piece of work.
 - **Setup figure webcam crop (Nov 26):** wider, so the second block (three were on the table for the agent's data request) shows in the webcam too; the tower's extra block no longer looks like a mismatch.
 - **Setup figure panel (a) (Nov 26, Blaine's pick):** side view from the public arm repo's docs/images/arm_round.mp4, frame 0 (cleaner background; older open-frame block, say so in the caption). Script takes --arm-video.
 - **Pipeline figure shorter (Nov 26):** fig_pipeline 7.16 x 2.25 -> 7.16 x 1.67 in (tighter boxes and gaps, same text); redrawn with make_figures.pipeline() alone.
+- **Pipeline figure text bigger (Nov 26):** box titles 7.5 -> 8.2 pt, box text 6.2 -> 6.9 pt; figure 1.67 -> 1.8 in tall (still below the original 2.25).
