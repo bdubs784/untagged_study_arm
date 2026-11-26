@@ -114,10 +114,13 @@ Fig.~\ref{fig:overlay} shows one spot.}
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=\columnwidth]{fig_overlay.png}
-\caption{\note{Caption: same plain tower-camera photo (lid removed); left: block from the tag lid read
-just before; right: block from the agent's find\_block; how far apart they are (4.3 mm, 3.1 degrees).}}
-\label{fig:overlay}
+\includegraphics[height=0.93in]{fig_overlay.png}\hfill
+\includegraphics[height=0.93in]{fig_agent_mask.png}
+\caption{\note{Caption: (a) same plain tower-camera photo (lid removed); left: block from the tag lid read just
+before; right: block from the agent's find\_block (4.3 mm, 3.1 degrees apart). (b) the search agent's own mask
+(orange) of where the arm sits in the webcam's picture: it found the arm occlusion from photos alone, the same
+cause our blind map (Fig.~\ref{fig:blindmap}) found from the world model.}}
+\label{fig:overlay}\label{fig:agentmask}
 \end{figure}
 
 \subsection{Pick trials}
@@ -131,18 +134,18 @@ lift (watched live). Brief section 6. Mention the statistics you used: Wilson in
 
 \subsection{Accuracy check}
 \note{1 short paragraph: 9 of 10 spots pass (GO), median error, the one turn failure (A04), and the
-stricter re-score (7/7). Refer to Fig.~\ref{fig:accuracy}. Brief section 5.}
+stricter re-score (7/7). Brief section 5.}
 
-\begin{figure}[t]
-\centering
-\includegraphics[width=\columnwidth]{fig_accuracy.png}
-\caption{\note{Caption: what each dot is, what the dashed bars are, and what filled vs hollow means.}}
-\label{fig:accuracy}
-\end{figure}
+% Cut for space (Nov 25), still in the repo: fig_accuracy.png
+%\begin{figure}[t]
+%\centering
+%\includegraphics[width=\columnwidth]{fig_accuracy.png}
+%\caption{\note{Caption: what each dot is, what the dashed bars are, and what filled vs hollow means.}}
+%\label{fig:accuracy}
+%\end{figure}
 
 \subsection{Pick trials}
-\note{1--2 paragraphs: Table~\ref{tab:results} numbers, then where the misses were
-(Fig.~\ref{fig:squares}): S07 failed the same way in both runs, S11 only tagged, S13 only untagged (as
+\note{1--2 paragraphs: Table~\ref{tab:results} numbers, then where the misses were: S07 failed the same way in both runs, S11 only tagged, S13 only untagged (as
 run). Report 17/20 as the headline and 18/20 as the post-hoc number, and say the difference is not
 significant. Brief sections 5 (Statistics) and 6.}
 
@@ -150,6 +153,7 @@ significant. Brief sections 5 (Statistics) and 6.}
 \caption{Pick results on the same 20 squares}
 \label{tab:results}
 \centering
+\footnotesize
 \begin{tabular}{@{}lccl@{}}
 \toprule
 Run & Held & 95\% CI\textsuperscript{a} & Misses \\
@@ -167,12 +171,13 @@ Untagged, after search fix\textsuperscript{b} & 18/20 & 70--97\% & S07, S12 \\
 \end{minipage}
 \end{table}
 
-\begin{figure}[t]
-\centering
-\includegraphics[width=\columnwidth]{fig_square_map.png}
-\caption{\note{Caption: the squares seen from above, what each marker means, and the dagger on S13.}}
-\label{fig:squares}
-\end{figure}
+% Cut for space (Nov 25), still in the repo: fig_square_map.png
+%\begin{figure}[t]
+%\centering
+%\includegraphics[width=\columnwidth]{fig_square_map.png}
+%\caption{\note{Caption: the squares seen from above, what each marker means, and the dagger on S13.}}
+%\label{fig:squares}
+%\end{figure}
 
 \subsection{How the agent worked}
 \note{1 paragraph: session length, tool counts, how it used the data requests (blocks centred on mat tags
@@ -180,12 +185,13 @@ so it could check itself), its 35 changes to find\_block over 4 attempts, and wh
 (untagged\_study\_secrets/agent\_data/\_agent\_untagged\_folder/NOTES.md). This answers your
 proposal's ``tactics and where it gets stuck''. the agent timeline figure (switched off for space). Brief section 3.}
 
-\begin{figure}[t]
-\centering
-\includegraphics[width=\columnwidth]{fig_agent_timeline.png}
-\caption{\note{Caption: what each row is, what the ticks and dashed lines mean.}}
-\label{fig:timeline}
-\end{figure}
+% Cut for space (Nov 25), still in the repo: fig_agent_timeline.png
+%\begin{figure}[t]
+%\centering
+%\includegraphics[width=\columnwidth]{fig_agent_timeline.png}
+%\caption{\note{Caption: what each row is, what the ticks and dashed lines mean.}}
+%\label{fig:timeline}
+%\end{figure}
 
 % ---------------------------------------------------------------------------------------------------
 % FOLLOW-UP: the search experiment (logs/search_experiment_plan.md, logs/search_build_summary_nov17.md).
@@ -210,7 +216,8 @@ Brief section 10.}
 \centering
 \includegraphics[width=\textwidth]{fig_blind_map.png}
 \caption{\note{Caption: where each search can see the block from home; how the visibility rule was checked
-(39/40 real search looks); what the orange area and the X marks are.}}
+(39/40 real search looks); legend: orange = never seen from home by that
+search; o = trial squares; X = S12/S13, missed by the original search.}}
 \label{fig:blindmap}
 \end{figure*}
 
@@ -249,7 +256,8 @@ agent 12.5 s vs patch 18.7 s, both 24/24 (report/results/search\_predictions\_fi
 \caption{Search strategies on the same 24 test spots}
 \label{tab:search}
 \centering
-\setlength{\tabcolsep}{3.5pt}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
 \begin{tabular}{@{}lcccccc@{}}
 \toprule
  & & & \multicolumn{3}{c}{Mean s to find\textsuperscript{b}} & Faster \\
@@ -263,12 +271,10 @@ Strategy & Found & 95\% CI\textsuperscript{a} & Searched & All found & Corner & 
 
 \vspace{2pt}
 \begin{minipage}{\columnwidth}\footnotesize
-\textsuperscript{a}Wilson score interval. Paired exact McNemar: patch and agent vs original $p = 0.016$; agent vs
-patch $p = 1.00$.\\
-\textsuperscript{b}On 3 of the 24 spots all three saw the block from the home look, before any search; the times
-average the other 21: all of them (Searched), the 14 every strategy found (All found), and the 7 the original
-missed, all in the blind corner (Corner).\\
-\textsuperscript{c}Spots where the agent's strategy was faster; exact sign test, ties dropped, $p = 0.007$.
+\textsuperscript{a}Wilson. McNemar vs original: $p = 0.016$ (patch, agent); agent vs patch $p = 1.00$.\\
+\textsuperscript{b}3 spots were seen from home by all three; times average the other 21, the 14 all
+found, and the 7 the original missed (blind corner).\\
+\textsuperscript{c}Exact sign test, ties dropped: $p = 0.007$.
 \end{minipage}
 \end{table}
 
@@ -280,25 +286,16 @@ x in the top row = not found.}}
 \label{fig:searchres}
 \end{figure}
 
-% New (Nov 17): what the search agent worked out by itself (report/scripts/fig_agent_mask.py). One column.
-\begin{figure}[t]
-\centering
-\includegraphics[width=\columnwidth]{fig_agent_mask.png}
-\caption{\note{Caption: the search agent's own mask (orange) of where the arm sits in the webcam's picture, drawn
-over one of its photos. It found the arm occlusion from photos alone; our blind map (Fig.~\ref{fig:blindmap}) found
-the same cause from the world model.}}
-\label{fig:agentmask}
-\end{figure}
-
 % New (Nov 17): how well our simulator predicted the final test (report/scripts/fig_sim_vs_arm.py). One column.
-\begin{figure}[t]
-\centering
-\includegraphics[width=\columnwidth]{fig_sim_vs_arm.png}
-\caption{\note{Caption: simulator vs arm for the 72 final searches: found/not found right on 71; where both found it,
-the arm took about 7 s longer (the climb to the search pose, which the simulator leaves out), rank correlation 0.82;
-the two dots at the right are one spot the simulator thought hard and a look caught early.}}
-\label{fig:simarm}
-\end{figure}
+% Cut for space (Nov 25), still in the repo: fig_sim_vs_arm.png
+%\begin{figure}[t]
+%\centering
+%\includegraphics[width=\columnwidth]{fig_sim_vs_arm.png}
+%\caption{\note{Caption: simulator vs arm for the 72 final searches: found/not found right on 71; where both found it,
+%the arm took about 7 s longer (the climb to the search pose, which the simulator leaves out), rank correlation 0.82;
+%the two dots at the right are one spot the simulator thought hard and a look caught early.}}
+%\label{fig:simarm}
+%\end{figure}
 
 % Optional figures from the agent's own debug pictures (report/scripts/make_agent_figs.py). Uncomment one if there is room.
 % fig_agent_steps spans both columns; fig_agent_hand is one column.

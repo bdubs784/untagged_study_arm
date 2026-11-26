@@ -201,8 +201,8 @@ def main():
               + "; ".join(f"{r} base {b:+.0f}: real {'found' if f else 'missed'}, rule {'sees' if p else 'blind'}"
                           for r, b, f, p in calib if f != p))
 
-    fig, axs = plt.subplots(1, 2, figsize=(7.16, 1.95))
-    fig.subplots_adjust(left=0.0, right=0.86, bottom=0.08, top=0.84, wspace=0.02)
+    fig, axs = plt.subplots(1, 2, figsize=(7.16, 1.85))
+    fig.subplots_adjust(left=0.0, right=0.86, bottom=0.02, top=0.84, wspace=0.02)
     for axp, kind, title in ((axs[0], "original", "Original search (stops only)"),
                              (axs[1], "patch", "Patched search (+ a look every 6°)")):
         first = res[kind]["first"].reshape(R_.shape)
@@ -236,8 +236,7 @@ def main():
     cb.ax.set_yticklabels(["1 (home)", "2", "3", "4-6", "7-10", "11-20", "21+"])
     cb.set_label("look that first sees it", fontsize=6.5)
     cb.ax.tick_params(labelsize=6)
-    fig.text(0.01, 0.0, "orange = never seen from home by that search;  o = trial squares, X = S12/S13 "
-             "(missed by the original search on Nov 16). Visibility rule calibrated on the 40 real search looks of Nov 16.", fontsize=6, color=INK2)
+    # legend (orange = never seen from home; o = trial squares; X = S12/S13) goes in the paper's caption
     fig.savefig(os.path.join(a.out, "fig_blind_map.png"), dpi=300, bbox_inches="tight")
     json.dump({k: {"plan": v["plan"], "n_looks": v["n_looks"],
                    "coverage": float(np.mean(v["first"] > 0)),

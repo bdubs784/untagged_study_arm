@@ -114,7 +114,7 @@ def analyse(table, sp, done, strats=STRATS):
 
 
 def figure(table, sp, done, out, strats=STRATS):
-    fig, ax = plt.subplots(figsize=(COL, 2.4))
+    fig, ax = plt.subplots(figsize=(COL, 1.9))
     order = sorted(done, key=lambda s: sp[s]["bearing_deg"])
     xs = np.arange(len(order))
     found_s = [table[s][st]["s"] for s in order for st in strats if table[s][st]["ok"] and table[s][st]["s"] is not None]
