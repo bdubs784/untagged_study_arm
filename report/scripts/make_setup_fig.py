@@ -3,7 +3,8 @@
 fig_setup.png: the arm and what its three cameras see, 2 x 2, one IEEE column (3.5 in).
 (a) a frame of the phone clip docs/media/grab_lid_on.webp (label strip cropped off);
 (b)-(d) one hover of the study 1 agent's own session (Nov 16, 12:41:18 local), all three cameras within 5 ms:
-tower, webcam (a person's arm cropped off the top left), gripper over the block.
+tower, webcam (a person's arm cropped off the top left), gripper over the block. This was the agent's first data
+request, so three blocks were on the table (tags 123, 128, 117): the webcam crop keeps the second block in view.
 The agent's photos are in untagged_study_secrets/study1_agent_repo_recovered.tar (untagged_agent/data/).
 
     python report/scripts/make_setup_fig.py --photos <extracted>/untagged_agent/data
@@ -23,7 +24,7 @@ OUT = os.path.join(HERE, "..", "figures", "fig_setup.png")
 CLIP = os.path.join(ROOT, "docs", "media", "grab_lid_on.webp")
 ASPECT = 4 / 3
 STAMP = "20261116_124118"
-CROPS = {"torre": (0, 0, 1280), "webcam": (380, 230, 1133), "gripper": (0, 0, 1152)}   # (left, top, width)
+CROPS = {"torre": (0, 0, 1280), "webcam": (560, 60, 1360), "gripper": (0, 0, 1152)}   # (left, top, width)
 
 plt.rcParams.update({"font.family": "serif", "font.serif": ["Times New Roman", "Times", "DejaVu Serif"],
                      "font.size": 7, "savefig.dpi": 300})
