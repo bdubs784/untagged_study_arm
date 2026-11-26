@@ -307,17 +307,17 @@ def timeline(transcript, out):
 
 # ----------------------------------------------------------------------------------------------------- pipeline
 def pipeline(out):
-    fig, ax = plt.subplots(figsize=(FULL, 2.25))
+    fig, ax = plt.subplots(figsize=(FULL, 1.67))
     ax.set_xlim(-0.8, 100.8)
-    ax.set_ylim(0, 31)
+    ax.set_ylim(0, 23)
     ax.axis("off")
 
     def node(x, y, w, h, title, sub="", color=BLUE, fill="#f3f7fd"):
         ax.add_patch(FancyBboxPatch((x, y), w, h, boxstyle="round,pad=0.25,rounding_size=0.8", fc=fill, ec=color,
                                     lw=1.0))
-        ax.text(x + w / 2, y + h - 1.5, title, ha="center", va="top", fontsize=7.5, color=INK, weight="bold")
+        ax.text(x + w / 2, y + h - 1.1, title, ha="center", va="top", fontsize=7.5, color=INK, weight="bold")
         if sub:
-            ax.text(x + w / 2, y + h - 4.6, sub, ha="center", va="top", fontsize=6.2, color=INK2, linespacing=1.25)
+            ax.text(x + w / 2, y + h - 3.7, sub, ha="center", va="top", fontsize=6.2, color=INK2, linespacing=1.25)
 
     def arrow(x0, y0, x1, y1, txt="", dy=1.0, two=False):
         ax.add_patch(FancyArrowPatch((x0, y0), (x1, y1), arrowstyle="<|-|>" if two else "-|>", mutation_scale=7,
@@ -326,30 +326,30 @@ def pipeline(out):
             ax.text((x0 + x1) / 2, (y0 + y1) / 2 + dy, txt, ha="center", va="bottom", fontsize=5.8, color=INK2)
 
     # band labels
-    ax.text(0, 30.5, "1  Development: one isolated Claude Code session (about 1 h)", fontsize=7.5, color=INK,
+    ax.text(0, 22.8, "1  Development: one isolated Claude Code session (about 1 h)", fontsize=7.5, color=INK,
             va="top", style="italic")
-    ax.text(20, 14.0, "2  Trials: the agent is gone; its frozen code replaces the tag locator", fontsize=7.5,
+    ax.text(20, 10.5, "2  Trials: the agent is gone; its frozen code replaces the tag locator", fontsize=7.5,
             color=INK, va="top", style="italic")
     # row 1
-    node(0, 17.0, 22, 11, "Experiment agent", "Claude Code, sandboxed\nbrief: task + contract only\nno method hints",
+    node(0, 11.5, 22, 9, "Experiment agent", "Claude Code, sandboxed\nbrief: task + contract only\nno method hints",
          ORANGE, "#fdf1ec")
-    node(28, 17.0, 20, 11, "MCP tools", "photo(cam)\nlook(base angle)\nhover(x, y)")
-    node(54, 17.0, 21, 11, "Lab mode on the Pi", "token + lock file\n66 mm table floor\nshoulder temp + 10 min budget")
-    node(81, 17.0, 19, 11, "Arm + 3 cameras", "photos + pose saved\nworld model (read only)", INK2, "#f4f4f2")
-    arrow(22.3, 22.5, 27.7, 22.5, two=True)
-    arrow(48.3, 22.5, 53.7, 22.5)
-    arrow(75.3, 22.5, 80.7, 22.5)
+    node(28, 11.5, 20, 9, "MCP tools", "photo(cam)\nlook(base angle)\nhover(x, y)")
+    node(54, 11.5, 21, 9, "Lab mode on the Pi", "token + lock file\n66 mm table floor\nshoulder temp + 10 min budget")
+    node(81, 11.5, 19, 9, "Arm + 3 cameras", "photos + pose saved\nworld model (read only)", INK2, "#f4f4f2")
+    arrow(22.3, 16.0, 27.7, 16.0, two=True)
+    arrow(48.3, 16.0, 53.7, 16.0)
+    arrow(75.3, 16.0, 80.7, 16.0)
     # row 2
-    node(0, 1.0, 17, 10.5, "find_block.py", "891 lines, frozen at a7a593a\nnumpy + OpenCV only", ORANGE, "#fdf1ec")
-    node(22, 1.0, 17, 10.5, "--locator untagged", "same grasp program\nsame switches as tagged")
-    node(44, 1.0, 34, 10.5, "Grasp program (unchanged safety checks)",
+    node(0, 0.6, 17, 7.4, "find_block.py", "891 lines, frozen at a7a593a\nnumpy + OpenCV only", ORANGE, "#fdf1ec")
+    node(22, 0.6, 17, 7.4, "--locator untagged", "same grasp program\nsame switches as tagged")
+    node(44, 0.6, 34, 7.4, "Grasp program (unchanged safety checks)",
          "search sweep  →  hover  →  close look  →  grab\n(find_block at every look; tag run: AprilTag)")
-    node(83, 1.0, 17, 10.5, "Squeeze check", "held + seen lifted\n20 squares × 2 runs", INK2, "#f4f4f2")
-    arrow(8.5, 16.7, 8.5, 11.8)
-    ax.text(9.3, 14.2, "frozen", fontsize=5.8, color=INK2, va="center")
-    arrow(17.3, 6.2, 21.7, 6.2)
-    arrow(39.3, 6.2, 43.7, 6.2)
-    arrow(78.3, 6.2, 82.7, 6.2)
+    node(83, 0.6, 17, 7.4, "Squeeze check", "held + seen lifted\n20 squares × 2 runs", INK2, "#f4f4f2")
+    arrow(8.5, 11.2, 8.5, 8.3)
+    ax.text(9.3, 9.75, "frozen", fontsize=5.8, color=INK2, va="center")
+    arrow(17.3, 4.3, 21.7, 4.3)
+    arrow(39.3, 4.3, 43.7, 4.3)
+    arrow(78.3, 4.3, 82.7, 4.3)
     fig.subplots_adjust(left=0.01, right=0.99, top=0.98, bottom=0.02)
     fig.savefig(os.path.join(out, "fig_pipeline.png"))
     plt.close(fig)
