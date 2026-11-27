@@ -62,7 +62,7 @@ python study1_find_block/replay/replay.py untagged_replay_bundle
 
 # Study 2: rebuild the search table and figure from the raw results
 python report/scripts/search_analysis.py --results untagged_study_data/search_final/results.jsonl \
-    --spots study2_search/eval/search_spots.json --out out
+    --spots study2_search/eval/search_spots.json --out out --predictions report/results/search_predictions_final.json
 #   expect: original 17/24, patch 24/24, agent 24/24 (out/search_results.md, out/fig_search_results.png)
 ```
 
@@ -74,7 +74,7 @@ python report/scripts/search_analysis.py --results untagged_study_data/search_fi
 | Picks: 17/20 with the tag, 17/20 without (18/20 after the fix), McNemar p = 1 | `python report/scripts/make_figures.py --data untagged_study_data --bundle untagged_replay_bundle --out out` | `out/table_results.md` |
 | The agent's session: 35 changes to `find_block` in about an hour | add `--transcript untagged_agent_transcripts/study1_find_block_agent.jsonl` to the line above | `timeline: ... change find_block 35 ...; 60 min` |
 | Search baseline: original 6/10, patch 10/10 | `python report/scripts/search_analysis.py --results untagged_study_data/search_baseline/results.jsonl --spots study2_search/eval/search_spots_baseline.json --out out` | `out/search_results.md` |
-| Search final: 17/24, 24/24, 24/24; agent faster on 19 of 24 | the same with `search_final/results.jsonl` and `search_spots.json` | `out/search_results.md`, `out/search_table.tex` (Table II) |
+| Search final: 17/24, 24/24, 24/24; agent faster on 19 of 24 | `python report/scripts/search_analysis.py --results untagged_study_data/search_final/results.jsonl --spots study2_search/eval/search_spots.json --predictions report/results/search_predictions_final.json --out out` | `out/search_results.md`, `out/search_table.tex` (Table II) |
 | The visibility rule agrees with 39 of 40 real search looks | `python report/scripts/blind_map.py --world untagged_replay_bundle/world.json --runs untagged_study_data/grasp_runs --out out` | `rule vs the 40 real search looks of Nov 16: 39 agree` |
 | The simulator calls found / not found right on 71 of 72 searches | `python report/scripts/fig_sim_vs_arm.py --results untagged_study_data/search_final/results.jsonl --predictions report/results/search_predictions_final.json --out out` | `found/not found right 71/72` |
 
