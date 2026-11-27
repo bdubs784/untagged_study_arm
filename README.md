@@ -54,7 +54,7 @@ python -m pytest -q study1_find_block agent_sandbox study2_search/eval     # exp
 ```
 
 **2. Re-check the results** with the data on [Releases](https://github.com/bdubs784/untagged_study_arm/releases)
-(download the three zips and unzip them into the repo folder):
+(download the three zips and place the unzipped folders into the repo folder; they should be IN the repo folder):
 ```
 # Study 1: run the agent's frozen find_block on the 24 saved test photos and grade it against the tag
 python study1_find_block/replay/replay.py untagged_replay_bundle
