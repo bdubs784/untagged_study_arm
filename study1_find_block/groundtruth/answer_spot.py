@@ -27,7 +27,6 @@ one cable to the ESP32.
 import argparse
 import hashlib
 import json
-import math
 import os
 import sys
 import time
