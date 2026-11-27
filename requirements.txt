@@ -10,6 +10,7 @@ numba                     # optional: compiled grasp solver, ~15x faster
 flask                     # camera service
 pyserial                  # link to the ESP32
 
+# Python version check [mcp==2.3.0 was diagnosed to require 3.10.x or higher]
 # Laptop: the agent's MCP server (agent_sandbox/mcp_server/), installed in its own venv by agent_sandbox/lockdown/setup_wsl.sh
 mcp==2.3.0
 
