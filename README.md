@@ -42,7 +42,7 @@ strategy 28-35 s. Everywhere else all three made the same stops.
 
 ## Quick start
 
-Python 3.11. Everything here runs on a laptop, without the robot.
+Requires Python 3.11. Everything here runs on a laptop, without the robot.
 
 **1. The tests** (no data needed):
 ```
