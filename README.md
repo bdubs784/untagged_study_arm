@@ -211,4 +211,8 @@ python3 arm.py grasp --grab $G --hunt off --no-blind --no-watch --hand-rel --hei
 
 ## Requirements
 
-Python 3.11, numpy and OpenCV 4.7 or newer (it needs `cv2.aruco`). The full list is in `requirements.txt`. The robot's Pi ran numpy 1.24.2 and its own OpenCV, and the agent's code was held to the same.
+Requires Python 3.11 (check with `python3 --version`), numpy and OpenCV 4.7 or newer (it needs `cv2.aruco`). The full list of Python packages is in `requirements.txt`; install them with `pip install -r requirements.txt`. The robot's Pi ran numpy 1.24.2 and its own OpenCV, and the agent's code was held to the same.
+
+The report scripts, which run on a laptop only, also use Pillow and scipy. They are in `requirements.txt` too, but scipy can't be used on the Pi.
+
+The animation scripts call **ffmpeg**, which pip can't install. Install it separately: `brew install ffmpeg` on macOS, or `sudo apt install ffmpeg` on Ubuntu/WSL. Check with `ffmpeg -version`.
