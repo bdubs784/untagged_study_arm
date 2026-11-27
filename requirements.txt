@@ -13,10 +13,9 @@ pyserial                  # link to the ESP32
 # Laptop: the agent's MCP server (agent_sandbox/mcp_server/), installed in its own venv by agent_sandbox/lockdown/setup_wsl.sh
 mcp==2.3.0
 
-# Laptop: report figures (report/)
+# Laptop: report figures (report/) and the arm tools (arm/tools/). Not for the Pi.
 matplotlib
+Pillow                    # report/scripts/make_agent_replay.py
+scipy                     # arm/tools/; laptop-only, the Pi's numpy can't use it
 
-pillow                    # report/scripts/make_agent_replay.py
-scipy                     # statistics (report/scripts/search_analysis.py); laptop-only, the Pi's numpy can't use it
-
-# Not installable with pip: ffmpeg (used by the animation scripts), see the README's Requirements section.
+# Not installable with pip: ffmpeg (called by report/scripts/make_agent_replay.py and make_search_timelapse.py), see the README's Requirements section.
