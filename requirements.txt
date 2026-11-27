@@ -6,7 +6,6 @@ opencv-python>=4.7        # on the Pi: the system OpenCV; anything with cv2.aruc
 pytest                    # tests
 
 # Raspberry Pi arm code (arm/pi): see arm/requirements.txt for the full list
-numba                     # optional: compiled grasp solver, ~15x faster
 flask                     # camera service
 pyserial                  # link to the ESP32
 
