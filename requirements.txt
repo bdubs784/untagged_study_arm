@@ -15,3 +15,8 @@ mcp==2.3.0
 
 # Laptop: report figures (report/)
 matplotlib
+
+pillow                    # report/scripts/make_agent_replay.py
+scipy                     # statistics (report/scripts/search_analysis.py); laptop-only, the Pi's numpy can't use it
+
+# Not installable with pip: ffmpeg (used by the animation scripts), see the README's Requirements section.
