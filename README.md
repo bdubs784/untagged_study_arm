@@ -42,7 +42,7 @@ strategy 28-35 s. Everywhere else all three made the same stops.
 
 ## Quick start
 
-Python 3.11. Everything here runs on a laptop, without the robot.
+Requires Python 3.11. Everything here runs on a laptop, without the robot.
 
 **1. The tests** (no data needed):
 ```
@@ -54,7 +54,7 @@ python -m pytest -q study1_find_block agent_sandbox study2_search/eval     # exp
 ```
 
 **2. Re-check the results** with the data on [Releases](https://github.com/bdubs784/untagged_study_arm/releases)
-(download the three zips and unzip them into the repo folder):
+(download the three zips and place the unzipped folders into the repo folder; they should be IN the repo folder):
 ```
 # Study 1: run the agent's frozen find_block on the 24 saved test photos and grade it against the tag
 python study1_find_block/replay/replay.py untagged_replay_bundle
@@ -62,7 +62,7 @@ python study1_find_block/replay/replay.py untagged_replay_bundle
 
 # Study 2: rebuild the search table and figure from the raw results
 python report/scripts/search_analysis.py --results untagged_study_data/search_final/results.jsonl \
-    --spots study2_search/eval/search_spots.json --out out
+    --spots study2_search/eval/search_spots.json --out out --predictions report/results/search_predictions_final.json
 #   expect: original 17/24, patch 24/24, agent 24/24 (out/search_results.md, out/fig_search_results.png)
 ```
 
@@ -72,9 +72,9 @@ python report/scripts/search_analysis.py --results untagged_study_data/search_fi
 | --- | --- | --- |
 | `find_block` accuracy: 9 of 10 spots pass, median 3.9 mm | `python study1_find_block/replay/replay.py untagged_replay_bundle` | `far: 9 of 10 pass ... median error 3.9 mm`, then `24 of 24 spots the same` |
 | Picks: 17/20 with the tag, 17/20 without (18/20 after the fix), McNemar p = 1 | `python report/scripts/make_figures.py --data untagged_study_data --bundle untagged_replay_bundle --out out` | `out/table_results.md` |
-| The agent's session: 35 changes to `find_block` in about an hour | add `--transcript untagged_agent_transcripts/study1_find_block_agent.jsonl` to the line above | `timeline: ... change find_block 35 ...; 60 min` |
+| The agent's session: 35 changes to `find_block` in about an hour | add `--transcript untagged_agent_transcripts/study1_find_block_agent.jsonl` to the end of the command above | `timeline: ... change find_block 35 ...; 60 min` |
 | Search baseline: original 6/10, patch 10/10 | `python report/scripts/search_analysis.py --results untagged_study_data/search_baseline/results.jsonl --spots study2_search/eval/search_spots_baseline.json --out out` | `out/search_results.md` |
-| Search final: 17/24, 24/24, 24/24; agent faster on 19 of 24 | the same with `search_final/results.jsonl` and `search_spots.json` | `out/search_results.md`, `out/search_table.tex` (Table II) |
+| Search final: 17/24, 24/24, 24/24; agent faster on 19 of 24 | `python report/scripts/search_analysis.py --results untagged_study_data/search_final/results.jsonl --spots study2_search/eval/search_spots.json --predictions report/results/search_predictions_final.json --out out` | `out/search_results.md`, `out/search_table.tex` (Table II) |
 | The visibility rule agrees with 39 of 40 real search looks | `python report/scripts/blind_map.py --world untagged_replay_bundle/world.json --runs untagged_study_data/grasp_runs --out out` | `rule vs the 40 real search looks of Nov 16: 39 agree` |
 | The simulator calls found / not found right on 71 of 72 searches | `python report/scripts/fig_sim_vs_arm.py --results untagged_study_data/search_final/results.jsonl --predictions report/results/search_predictions_final.json --out out` | `found/not found right 71/72` |
 
@@ -212,4 +212,8 @@ python3 arm.py grasp --grab $G --hunt off --no-blind --no-watch --hand-rel --hei
 
 ## Requirements
 
-Python 3.11, numpy and OpenCV 4.7 or newer (it needs `cv2.aruco`). The full list is in `requirements.txt`. The robot's Pi ran numpy 1.24.2 and its own OpenCV, and the agent's code was held to the same.
+Requires Python 3.11 (check with `python3 --version`), numpy and OpenCV 4.7 or newer (it needs `cv2.aruco`). The full list of Python packages is in `requirements.txt`; install them with `pip install -r requirements.txt`. The robot's Pi ran numpy 1.24.2 and its own OpenCV, and the agent's code was held to the same.
+
+The laptop-only parts need a few more packages, which are also in `requirements.txt`: Pillow for the report scripts, and scipy for the tools in `arm/tools/`. scipy can't be used on the Pi.
+
+`make_agent_replay.py` and `make_search_timelapse.py` (in `report/scripts/`) call **ffmpeg**, which pip can't install. Install it separately: `brew install ffmpeg` on macOS, or `sudo apt install ffmpeg` on Ubuntu/WSL. Check with `ffmpeg -version`.

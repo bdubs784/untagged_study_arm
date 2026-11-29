@@ -6,12 +6,16 @@ opencv-python>=4.7        # on the Pi: the system OpenCV; anything with cv2.aruc
 pytest                    # tests
 
 # Raspberry Pi arm code (arm/pi): see arm/requirements.txt for the full list
-numba                     # optional: compiled grasp solver, ~15x faster
 flask                     # camera service
 pyserial                  # link to the ESP32
 
+# Python version check [mcp==2.3.0 was diagnosed to require 3.10.x or higher]
 # Laptop: the agent's MCP server (agent_sandbox/mcp_server/), installed in its own venv by agent_sandbox/lockdown/setup_wsl.sh
 mcp==2.3.0
 
-# Laptop: report figures (report/)
+# Laptop: report figures (report/) and the arm tools (arm/tools/). Not for the Pi.
 matplotlib
+Pillow                    # report/scripts/make_agent_replay.py
+scipy                     # arm/tools/; laptop-only, the Pi's numpy can't use it
+
+# Not installable with pip: ffmpeg (called by report/scripts/make_agent_replay.py and make_search_timelapse.py), see the README's Requirements section.
