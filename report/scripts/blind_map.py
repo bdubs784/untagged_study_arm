@@ -130,6 +130,7 @@ def main():
                     help="one edge margin for both cameras, px (default: the calibrated torre 10 / webcam 100)")
     ap.add_argument("--arm-clear", type=float, default=ARM_CLEAR_MM)
     ap.add_argument("--out", default=FIG)
+    ap.add_argument("--height", type=float, default=None, help="figure height in inches (shrinks the maps, not the text)")
     a = ap.parse_args()
     if a.out:
         os.makedirs(a.out, exist_ok=True)
@@ -201,10 +202,13 @@ def main():
               + "; ".join(f"{r} base {b:+.0f}: real {'found' if f else 'missed'}, rule {'sees' if p else 'blind'}"
                           for r, b, f, p in calib if f != p))
 
-    fig, axs = plt.subplots(1, 2, figsize=(7.16, 1.85))
-    fig.subplots_adjust(left=0.0, right=0.86, bottom=0.02, top=0.84, wspace=0.02)
-    for axp, kind, title in ((axs[0], "original", "Original search (stops only)"),
-                             (axs[1], "patch", "Patched search (+ a look every 6°)")):
+    # --height shrinks the maps but keeps the figure 7.16 in wide (no tight crop), so the paper's
+    # width=\textwidth keeps the text at its printed size
+    h = a.height or 1.85
+    fig, axs = plt.subplots(1, 2, figsize=(7.16, h))
+    fig.subplots_adjust(left=0.0, right=0.86, bottom=0.02, top=1 - 0.30 / h, wspace=0.02)
+    for axp, kind, title in ((axs[0], "original", "Original untagged search protocol"),
+                             (axs[1], "patch", "Patch search protocol (+ a look every 6°)")):
         first = res[kind]["first"].reshape(R_.shape)
         px, py = R_ * np.sin(np.radians(B_)), R_ * np.cos(np.radians(B_))
         cmap = matplotlib.colors.ListedColormap(RAMP)
@@ -223,7 +227,7 @@ def main():
                 axp.annotate(s[1:], (r * math.sin(brg), r * math.cos(brg)), xytext=(3, 3), textcoords="offset points",
                              fontsize=6, color=INK)
         cov = 100 * float(np.mean(res[kind]["first"] > 0))
-        axp.set_title(f"{title}\n{cov:.0f}% of the area seen, {res[kind]['n_looks']} looks", fontsize=7.5)
+        axp.set_title(f"{title}\n{cov:.0f}% of the search area seen, up to {res[kind]['n_looks']} looks", fontsize=7.5)
         axp.set_aspect("equal")
         axp.set_xlim(px.min() - 5, px.max() + 5)              # crop to the area: the arm base (0, 0) would add
         y_lo = py.min()                                        # a band of white below it, so it gets a label instead
@@ -234,16 +238,16 @@ def main():
         axp.axis("off")
     cb = fig.colorbar(pc, cax=fig.add_axes([0.875, 0.16, 0.012, 0.64]), ticks=[1, 2, 3, 5, 8.5, 15.5, 30.5])
     cb.ax.set_yticklabels(["1 (home)", "2", "3", "4-6", "7-10", "11-20", "21+"])
-    cb.set_label("look that first sees it", fontsize=6.5)
+    cb.set_label("looks to find the block", fontsize=6.5)
     cb.ax.tick_params(labelsize=6)
     from matplotlib.lines import Line2D
     from matplotlib.patches import Patch
     handles = [Patch(facecolor=BLIND, label="never seen"),
-               Line2D([], [], marker="o", ls="", ms=3.5, mfc="white", mec=INK, mew=0.8, label="trial square"),
+               Line2D([], [], marker="o", ls="", ms=3.5, mfc="white", mec=INK, mew=0.8, label="Study 1 square"),
                Line2D([], [], marker="X", ls="", ms=4.5, mfc="white", mec=INK, mew=0.8, label="S12/S13")]
-    axs[0].legend(handles=handles, loc="lower left", fontsize=5.5, frameon=False, handlelength=1.0,
+    axs[0].legend(handles=handles, loc="upper left", fontsize=5.5, frameon=False, handlelength=1.0,
                   handletextpad=0.4, borderaxespad=0.0, labelspacing=0.3)
-    fig.savefig(os.path.join(a.out, "fig_blind_map.png"), dpi=300, bbox_inches="tight")
+    fig.savefig(os.path.join(a.out, "fig_blind_map.png"), dpi=300, bbox_inches=None if a.height else "tight")
     json.dump({k: {"plan": v["plan"], "n_looks": v["n_looks"],
                    "coverage": float(np.mean(v["first"] > 0)),
                    "median_looks": float(np.median(v["first"][v["first"] > 0]))} for k, v in res.items()}

@@ -100,8 +100,8 @@ def main():
     turn = abs((agent["yaw_deg"] - truth["yaw_deg"] + 45) % 90 - 45)
 
     fig, axs = plt.subplots(1, 2, figsize=(3.5, 3.5 * crop.shape[0] / crop.shape[1] / 2 + 0.05), dpi=300)
-    for ax, pic, px, col, lab in ((axs[0], left, pt, TAG, "AprilTag lid"),
-                                  (axs[1], crop, pa, AGENT, "Agent's find_block (no tag)")):
+    for ax, pic, px, col, lab in ((axs[0], left, pt, TAG, "Tagged block locator"),
+                                  (axs[1], crop, pa, AGENT, "Untagged block locator")):
         ax.imshow(pic)
         draw(ax, px - off, col, lab)
         if pic is left and lid is not None and tag_px is not None:   # the tag the detector saw
