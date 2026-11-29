@@ -1,6 +1,6 @@
 {
- "spots": "trials/search_spots.json",
- "agent": "C:\\Users\\blain\\untagged_study_secrets\\search_agent_frozen\\untagged",
+ "spots": "study2_search/eval/search_spots.json",
+ "agent": "study2_search/agent_code",
  "predicted": {
   "T01": {
    "original": {

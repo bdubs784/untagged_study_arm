@@ -4,7 +4,7 @@ Recomputes the numbers the paper quotes from the raw files and prints OK or MISM
 
     python report/scripts/verify_numbers.py
 
-The numbers and where each comes from are in logs/report_material.md; what cannot be checked yet, and why, is in
+The numbers and where each comes from are in logs/facts.md; what cannot be checked yet, and why, is in
 report/scripts/VERIFY_NUMBERS_GAPS.md. Every line is one of:
 
     OK                    the data gives the value the paper quotes (compared at the precision the paper uses)
@@ -395,7 +395,7 @@ GROUPS = [
         ("old", "searches with the patch or the original", "12"), ("own", "searches with its own strategy", "12"),
         ("relocate", "relocates", "13"), ("bash", "shell commands", "56"), ("read", "reads", "17"),
         ("write", "writes or edits", "9"), ("min", "minutes", "55"), ("msgs", "messages from us", "1"),
-        ("commits", "commits", "7"), ("photos", "photos saved (only look saves them: 50 looks x 3 cameras)", "150"),
+        ("commits", "commits", "6"), ("photos", "photos saved (only look saves them: 50 looks x 3 cameras)", "150"),
         ("tokens", "tokens: 78k out, 15.7M cached in, 229k cached written", "78k / 15.7M / 229k"),
         ("model", "model", "Claude Opus 5.5")]),
     ("What the agent worked out", agent_work, [

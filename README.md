@@ -2,6 +2,8 @@
 
 **Blaine Watkins and Andrew Barnett** · CS 440 final project (Group 23), Colorado State University, Fall 2026 · [MIT license](LICENSE)
 
+Repository: https://github.com/bdubs784/untagged_study_arm
+
 ![The study in one picture: the AI agent's session on top, its frozen code running the arm below](report/figures/fig_pipeline.png)
 
 ## The short version
@@ -16,29 +18,29 @@ So we asked: **if we give an AI coding agent the arm's cameras and let it figure
 
 ## The result
 
-**Study 1: tag vs the agent's code, 20 picks each on the same spots.**
+**Study 1: tag vs the agent's code, 20 grabs each on the same squares.**
 
-| | Picks that held the block |
+| | Grabs that held the block |
 | --- | --- |
 | With the tag (our normal arm) | **17 / 20** |
-| Without the tag (the agent's code) | **17 / 20** (18 / 20 after one fix to the search) |
+| Without the tag (the agent's code) | **17 / 20** (18 / 20 with the patch search protocol) |
 
-**A tie.** On this setup the agent's code did as well as the tag. Before the live picks we also measured its accuracy: on 10 test spots it was a median **3.9 mm** off, and 9 of 10 were inside our limits.
+**A tie.** On this setup the agent's code did as well as the tag. Before the live picks we also measured its accuracy: in 10 checks at 8 spots it was a median **3.9 mm** off, and 9 of 10 were inside our limits.
 
 ![Same photo, two answers: where the tag says the block is, and where the agent's code says it is](report/figures/fig_overlay.png)
 
-Small print: 20 picks per side is a small sample, so "a tie" means no detectable difference, not proof they're equal. We also changed one thing mid-trial (the search fix) and report both numbers. The full list of caveats is in `logs/project_brief.md`.
+Small print: 20 picks per side is a small sample, so "a tie" means no detectable difference, not proof they're equal. We also changed one thing mid-trial (the patch search protocol) and report both numbers. The full list of caveats is in `logs/facts.md`.
 
 **Study 2: can a second agent write a faster search?** 24 test spots, each searched from home by all three:
 
 | Search | Found | Mean search time, including misses (the 21 spots that needed a search) |
 | --- | --- | --- |
-| Our original look order | 17 / 24 | 22.0 s (gave up after 7 looks on the 7 it missed) |
-| Our patch (a look every 6°) | 24 / 24 | 25.9 s |
-| The agent's strategy | **24 / 24** | **19.9 s** (23% faster than the patch) |
+| Original untagged search protocol | 17 / 24 | 22.0 s (gave up after 7 looks on the 7 it missed) |
+| Patch search protocol (a look every 6°) | 24 / 24 | 25.9 s |
+| Agent's search protocol | **24 / 24** | **19.9 s** (23% faster than the patch) |
 
 All of the difference is in the corner the arm hides from the webcam: there the patch took 45-55 s and the agent's
-strategy 28-35 s. Everywhere else all three made the same stops.
+protocol 28-35 s. Everywhere else all three made the same stops.
 
 ## Quick start
 
@@ -70,8 +72,8 @@ python report/scripts/search_analysis.py --results untagged_study_data/search_fi
 
 | Claim | Command | Expect |
 | --- | --- | --- |
-| `find_block` accuracy: 9 of 10 spots pass, median 3.9 mm | `python study1_find_block/replay/replay.py untagged_replay_bundle` | `far: 9 of 10 pass ... median error 3.9 mm`, then `24 of 24 spots the same` |
-| Picks: 17/20 with the tag, 17/20 without (18/20 after the fix), McNemar p = 1 | `python report/scripts/make_figures.py --data untagged_study_data --bundle untagged_replay_bundle --out out` | `out/table_results.md` |
+| `find_block` accuracy: 9 of 10 checks pass, median 3.9 mm | `python study1_find_block/replay/replay.py untagged_replay_bundle` | `far: 9 of 10 pass ... median error 3.9 mm`, then `24 of 24 spots the same` |
+| Picks: 17/20 with the tag, 17/20 without (18/20 with the patch), McNemar p = 1 | `python report/scripts/make_figures.py --data untagged_study_data --bundle untagged_replay_bundle --out out` | `out/table_results.md` |
 | The agent's session: 35 changes to `find_block` in about an hour | add `--transcript untagged_agent_transcripts/study1_find_block_agent.jsonl` to the end of the command above | `timeline: ... change find_block 35 ...; 60 min` |
 | Search baseline: original 6/10, patch 10/10 | `python report/scripts/search_analysis.py --results untagged_study_data/search_baseline/results.jsonl --spots study2_search/eval/search_spots_baseline.json --out out` | `out/search_results.md` |
 | Search final: 17/24, 24/24, 24/24; agent faster on 19 of 24 | `python report/scripts/search_analysis.py --results untagged_study_data/search_final/results.jsonl --spots study2_search/eval/search_spots.json --predictions report/results/search_predictions_final.json --out out` | `out/search_results.md`, `out/search_table.tex` (Table II) |
@@ -98,9 +100,9 @@ Demo runs filmed after the study, **sped up** (the grabs 2.5x, the agent's sessi
 
 *Note: in the second half, while the agent ran searches and relocated the block, no photos were saved (only its `look` tool saves them), so the photo panel dims and shows its last look while the arm carries on. The replay below shows what those searches looked like.*
 
-**What it was doing in that second half, replayed:** the agent's frozen strategy against our patch, the same block in the blind corner, filmed after the study by the arm's own cameras (2.5x). Patch: 9 looks, 49.7 s. The agent's: 3 looks, 31.8 s.
+**What it was doing in that second half, replayed:** the agent's frozen search protocol against our patch, the same block in the blind corner, filmed after the study by the arm's own cameras (2.5x). Patch: 9 looks, 49.7 s. The agent's: 3 looks, 31.8 s.
 
-![Replay: patch takes 9 looks and 49.7 s, the agent's strategy 3 looks and 31.8 s, for the same block in the blind corner](docs/media/search_race_replay.webp)
+![Replay: patch takes 9 looks and 49.7 s, the agent's protocol 3 looks and 31.8 s, for the same block in the blind corner](docs/media/search_race_replay.webp)
 
 **The `relocate` tool** the agent used to move the block between its tests: one ordinary grab whose set-down aims at a target spot (`arm.py relocate --to x,y`). This one landed 13 mm from the target. Replay, 2.5x.
 
@@ -115,16 +117,16 @@ Phone-only versions: [with the tag](docs/media/grab_lid_on.webp), [without the t
 | The code the AI wrote | [`study1_find_block/agent_code/find_block.py`](study1_find_block/agent_code/find_block.py), plus its own notes in [`study1_find_block/agent_code/NOTES.md`](study1_find_block/agent_code/NOTES.md) |
 | Every pick and how it went | [`study1_find_block/trials/pick_log.md`](study1_find_block/trials/pick_log.md) |
 | Exactly what each agent was given | [`docs/agent_starting_repos.md`](docs/agent_starting_repos.md) |
-| All the facts and numbers | Study 1: [`logs/project_brief.md`](logs/project_brief.md); study 2: [`logs/report_material.md`](logs/report_material.md) |
+| All the facts and numbers | [`logs/facts.md`](logs/facts.md) |
 | What each agent was told and did | Its brief (`*/agent_template/CLAUDE.md`) and its full session in `untagged_agent_transcripts.zip` on Releases |
-| The paper and its figures | [`report/`](report/) |
+| The paper, its figures and the scripts behind them | [`report/`](report/) |
 | How we kept the AI safe and honest | [`agent_sandbox/lockdown/`](agent_sandbox/lockdown/) and [`agent_sandbox/mcp_server/`](agent_sandbox/mcp_server/) |
 
 ## Study 2 in more detail
 
 When the arm can't see the block from home, it searches by turning its base. Our original search missed two squares,
 and our patch fixed that by looking every 6°, but it's slow. The follow-up asks a fresh agent to write a better search
-strategy, tested on random spots against both of ours.
+protocol, tested on random spots against both of ours.
 
 - **Why the original missed S12/S13** (`report/scripts/blind_map.py`, `report/figures/fig_blind_map.png`): the tower cameras turn with the
   arm, and the only camera that could see that corner looked past the arm too closely. The visibility rule behind the
@@ -164,7 +166,7 @@ CLAUDE.md, .claude/  instructions for the Claude Code session that helped us bui
 | `study1_find_block/replay/` | Re-runs that grading on any computer, no robot needed. |
 | `study1_find_block/trials/` | How the 40 picks were run, the printable spot markers, and the pick log. |
 | `study2_search/agent_template/` | What the second agent started with: its brief. |
-| `study2_search/agent_code/` | What it wrote (its search strategy), frozen. |
+| `study2_search/agent_code/` | What it wrote (its search protocol), frozen. |
 | `study2_search/eval/` | The search test: placing the block from a map, running the three searches, the spots. |
 | `agent_sandbox/lockdown/` | The sandbox: no internet, no reading outside its folder, edits only in its own code folder. |
 | `agent_sandbox/mcp_server/` | The bridge that gave the agents their arm tools (photo, look, hover; search and relocate in study 2). |
@@ -183,13 +185,14 @@ Photos and run data aren't in git. The **[Releases](https://github.com/bdubs784/
 | `find_block` | The function the first agent wrote: photos + the arm's pose + the world model in, the block's 3D position and turn out. |
 | `--locator untagged` | The one switch that makes our grasp program use `find_block` instead of the AprilTag. |
 | The lid (or cap) | A 3D-printed lid with an AprilTag that fits over the plain block: our answer key for where the block really is. |
-| Answer spots `A01-A12` | Study 1's accuracy check: block positions measured with the lid on, then photographed with it off. |
+| Answer spots `A01-A12` | Study 1's accuracy check: block positions measured with the lid on, then photographed with it off (10 kept checks at 8 spots). |
 | Trial squares `S01-S20` | Study 1's pick trials: 20 paper squares, one tagged and one untagged pick on each. `S20` is `S01`'s spot with the block turned. |
+| Pick | One grab trial (the paper calls them grabs). |
 | Test spots `T01-T24` | Study 2's final search test (the 10-spot baseline before it reused the names `T01-T10` for other positions). |
 | `F01` | The spot used for the lid-on / lid-off figure. |
 | Home | The arm's resting pose; every search starts there. |
 | Look / stop | One still look from one base angle. A **search** is the whole sequence of stops until the block is found or it gives up. |
-| original / patch / agent | Study 2's three search strategies: our original look order, our patch (a look every 6°), and the second agent's. |
+| original / patch / agent | Study 2's three search protocols: our original look order, our patch (a look every 6°, written with the AI that helped us set up, after study 1), and the second agent's. |
 | `torre`, `webcam`, `gripper` | The arm's three cameras: the tower camera (*torre* is Spanish for tower), a webcam beside it, and the camera on the hand. |
 | Lab mode | `arm.py lab`: the Pi side of the agents' arm tools, with its own safety limits and a motion budget. |
 | The two kinds of `CLAUDE.md` | `CLAUDE.md` at the top is what the AI helping *us* worked under; `*/agent_template/CLAUDE.md` is each experiment agent's brief. |

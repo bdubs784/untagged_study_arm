@@ -169,15 +169,16 @@ def test_load_preview_flag(tmp_path):
 
 # --------------------------------------------------------------------------- tex_table
 
-def _table(found, n=24, secs=10.0, looks=2):
-    """n spots; strategy st is found on its first found[st] spots."""
+def _table(found, n=24, secs=10.0, looks=2, home=()):
+    """n spots; strategy st is found on its first found[st] spots; spots in `home` were seen from the home look."""
     done = [f"T{i + 1:02d}" for i in range(n)]
     table = {}
     for i, s in enumerate(done):
         table[s] = {}
         for st, k in found.items():
             ok = i < k
-            table[s][st] = {"ok": ok, "s": secs if ok else 37.0, "looks": looks if ok else 7, "wrong": False}
+            table[s][st] = {"ok": ok, "s": secs if ok else 37.0, "looks": looks if ok else 7, "wrong": False,
+                            "home": s in home}
     return table, done
 
 
@@ -185,37 +186,58 @@ def _rows(tex):
     return [l for l in tex.splitlines() if l and not l.startswith("%")]
 
 
+def _cells(row):
+    return [c.strip() for c in row.rstrip("\\").split("&")]
+
+
 def test_tex_table_one_row_per_strategy_with_found_count():
     table, done = _table({"original": 17, "patch": 24, "agent": 24})
-    tex = sa.tex_table(table, done, STRATS)
-    rows = _rows(tex)
+    rows = _rows(sa.tex_table(table, done, STRATS))
     assert len(rows) == 3
-    assert rows[0].startswith("Original stops & 17/24 &")
-    assert rows[1].startswith("Patch (every 6\\textdegree) & 24/24 &")
-    assert rows[2].startswith("Agent's strategy & 24/24 &")
+    assert rows[0].startswith("Original & 17/24 &")
+    assert rows[1].startswith("Patch & 24/24 &")
+    assert rows[2].startswith("Agent & 24/24 &")
     assert all(r.endswith("\\\\") for r in rows)
+    assert all(len(_cells(r)) == 7 for r in rows)
 
 
-def test_tex_table_mean_seconds_and_median_looks_cell():
-    table, done = _table({"original": 17, "patch": 24, "agent": 24}, secs=10.0, looks=2)
-    rows = _rows(sa.tex_table(table, done, STRATS))
-    assert "10.0 / 2" in rows[0]
+def test_tex_table_mean_seconds_on_searched_all_found_and_corner():
+    # original misses the last 7 spots (the corner); the 17 it found are the "all found" spots
+    table, done = _table({"original": 17, "patch": 24, "agent": 24}, secs=10.0)
+    orig, patch, agent = (_cells(r) for r in _rows(sa.tex_table(table, done, STRATS)))
+    assert orig[3:6] == ["--", "10.0", "missed"]
+    assert patch[3:6] == ["10.0", "10.0", "10.0"]
+    assert agent[3:6] == ["10.0", "10.0", "10.0"]
 
 
-def test_tex_table_nothing_found_shows_dashes():
-    table, done = _table({"original": 0, "patch": 24, "agent": 24})
-    rows = _rows(sa.tex_table(table, done, STRATS))
-    assert rows[0].startswith("Original stops & 0/24 &")
-    assert "--" in rows[0].split("&")[-1]
-
-
-def test_tex_table_mcnemar_comment_compares_against_patch():
-    table, done = _table({"original": 17, "patch": 24, "agent": 24})
+def test_tex_table_home_spots_left_out_of_the_means():
+    table, done = _table({"original": 24, "patch": 24, "agent": 24}, home=("T01", "T02", "T03"))
+    for s in ("T01", "T02", "T03"):                     # seen from home: fast, and not part of any mean
+        for st in STRATS:
+            table[s][st]["s"] = 1.0
     tex = sa.tex_table(table, done, STRATS)
-    comment = [l for l in tex.splitlines() if l.startswith("% paired McNemar")]
-    assert len(comment) == 1
-    assert "original vs patch" in comment[0]
-    assert "agent vs patch" in comment[0]
+    assert "% spots: 24 total, 21 needed a search" in tex
+    assert "home: T01, T02, T03" in tex
+    assert all(_cells(r)[3] == "10.0" for r in _rows(tex))
+
+
+def test_tex_table_nothing_found_shows_missed():
+    table, done = _table({"original": 0, "patch": 24, "agent": 24})
+    orig = _cells(_rows(sa.tex_table(table, done, STRATS))[0])
+    assert orig[:2] == ["Original", "0/24"]
+    assert orig[3] == "missed" and orig[5] == "missed"
+
+
+def test_tex_table_faster_than_patch_column_and_comments():
+    table, done = _table({"original": 17, "patch": 24, "agent": 24})
+    for i, s in enumerate(done):                        # agent faster on the first 19 spots
+        table[s]["agent"]["s"] = 8.0 if i < 19 else 12.0
+    tex = sa.tex_table(table, done, STRATS)
+    orig, patch, agent = (_cells(r) for r in _rows(tex))
+    assert orig[6] == "--" and patch[6] == "--" and agent[6] == "19/24"
+    assert "% McNemar patch vs original: p = 0.016" in tex
+    assert "% McNemar agent vs patch: p = 1.000" in tex
+    assert "% agent faster than patch on 19 of 24 (sign test, ties dropped): p = 0.007" in tex
 
 
 def test_tex_table_only_requested_strategies():

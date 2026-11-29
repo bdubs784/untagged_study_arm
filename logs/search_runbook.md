@@ -1,7 +1,7 @@
 # Search experiment: runbook at the arm
 
 Everything below was built and tested offline on Nov 17, then run at the arm the same evening (results in
-`report_material.md`).
+`facts.md`).
 - Every new command makes only the arm's existing checked moves.
 - Each first run happens with a person at the power switch.
 

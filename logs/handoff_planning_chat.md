@@ -12,8 +12,7 @@ their output into copy-paste commands. This chat never touched the code or the a
 
 - **Course:** CS 440 Intro to Artificial Intelligence, Colorado State University, Fall 2026, Prof. Fabio Santos.
   Class topics: agents (PEAS, agent types, learning agents), uninformed and informed search, local search (hill
-  climbing, simulated annealing; Lab 2 was hill climbing/SA on a vacuum grid), CSPs, adversarial search, MDPs, plus a
-  guest lecture on SAT/logic (Prof. Darrell Whitley).
+  climbing, simulated annealing; Lab 2 was hill climbing/SA on a vacuum grid), CSPs, adversarial search, MDPs, and SAT/logic.
 - **Group:** Group 23: Blaine Watkins and Andrew Barnett.
 - **Due: Nov 27, 2026**.
 - **Topic route:** "Propose your topic." The professor was told about it in class and said it's fine. Mandatory use
@@ -242,7 +241,6 @@ request line and log table).
 - `G="..."` only lasts in that terminal; re-run the `cd` and `G=` lines in a new one.
 - The full `~/arm_data` is 3.7 GB / 86,609 files (mostly film frames). Don't `scp -r` it. Tar it on the Pi without
   compression, excluding the big folders, then copy one file.
-- WSL `sudo` password was forgotten once: `wsl -d Ubuntu-24.04 -u root`, then `passwd blaine`.
 - `uv` has no Python 3.11.2 download; any 3.11.x is fine (setup takes `PI_PYTHON=3.11`).
 - `opencv-python 5.0.0.93` declares `numpy>=2`; install it with `--no-deps` after numpy 1.24.2, like the Pi.
 - Claude Code's sandbox does **not** run on native Windows, only macOS/Linux/WSL2. Docker with no network would cut
@@ -252,9 +250,6 @@ request line and log table).
   ignores empty folders.
 - Your claude.ai skills sync into Claude Code (`~/.claude/skills/synced`); `syncClaudeAiSkills: false` keeps them
   out of the agent session.
-- Windows `scp` warned about a Pi file literally named
-  `C:\Users\Blaine\OneDrive\Desktop\Quant\suicandleshehe.csv` in the Pi's home folder (from another project).
-  Harmless.
 - `relax` without `--exact-table --table-margin 15 --data ...` gets refused because the coarse map says home has
   only 9 mm. With the exact check it's 28 mm and passes.
 

@@ -10,7 +10,7 @@ within search_eval's match distance of where relocate saw it land); a found-but-
 Prints and writes search_results.md (found rates with 95% Wilson intervals, paired exact McNemar tests, time to find
 and looks per strategy, a paired sign test on time where both found it, and how well the simulator's predictions
 for original and patch matched the arm), fig_search_results.png (seconds to find per spot, per strategy) and
-search_table.tex (the paper's table rows, \input by paper/main.tex). Rows marked "preview" (search_preview.py) stamp
+search_table.tex (the paper's table rows, read in by paper/main.tex). Rows marked "preview" (search_preview.py) stamp
 both SIMULATED PREVIEW.
 """
 import argparse

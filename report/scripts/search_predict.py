@@ -38,7 +38,7 @@ def main():
     res = {"original": sim.run(X, "original"), "patch": sim.run(X, "patch"), "agent": sim.run(X, agent.next_look)}
     out = {s["spot"]: {st: {"found": bool(r[i][0]), "looks": int(r[i][1]), "s": round(float(r[i][2]), 1)}
                        for st, r in res.items()} for i, s in enumerate(spots)}
-    json.dump({"spots": a.spots, "agent": os.path.abspath(a.agent), "predicted": out}, open(a.out, "w"), indent=1)
+    json.dump({"spots": a.spots, "agent": a.agent, "predicted": out}, open(a.out, "w"), indent=1)
     for st, r in res.items():
         f = np.array([x[0] for x in r])
         print(f"{st:8s} found {int(f.sum())}/{len(r)}, mean {np.mean([x[2] for x in r if x[0]]):.1f} s when found")

@@ -4,8 +4,8 @@ For whoever picks this up next. `report/scripts/verify_numbers.py` recomputes th
 This file lists every line that is **not** `OK`, why, and what would fix it. Several of these need context that was not
 available when the script was written, so each item says where I think the answer lives; treat that as a guess.
 
-Last run on the real data (study data bundle, replay bundle, agent transcripts): **74 OK, 1 MISMATCH, 22 SKIPPED (no data), 0 ERROR.**
-The issue's "done when" (every line OK) is not met yet: one line is a real MISMATCH and the rest are blocked on data.
+Last run on the real data (study data bundle, replay bundle, agent transcripts): **74 OK, 1 MISMATCH, 22 SKIPPED (no data), 0 ERROR.** The one MISMATCH (the commit count) has since been fixed (section 1).
+The issue's "done when" (every line OK) is not met yet: the remaining lines are blocked on data.
 
 ## How to run
 
@@ -26,11 +26,11 @@ elsewhere. `--predictions` (optional) is `search_predict.py`'s output file.
 Exit code is 1 if any line is `MISMATCH` or `ERROR`; `SKIPPED` never fails it. With no data folders at all it still runs
 and prints `SKIPPED (no data)` (CI relies on this; see `test_verify_numbers.py`).
 
-## 1. The one real MISMATCH
+## 1. The one real MISMATCH (resolved)
 
-| Line | Paper | Data | Notes |
-| --- | --- | --- | --- |
-| Search agent's commits | 7 | 6 | The transcript has 6 `git commit` commands. Possibly a 7th commit was made outside the session (an initial commit, or by the harness). The bundle has no `.git`, so it can't be settled from here. **Fix:** run `git log --oneline` in the agent's repo (backup: `untagged_study_secrets/search_agent_session_nov17/agent_repo/`) and either correct the paper or tell the script where the 7th comes from. |
+Search agent's commits: the notes said 7, the transcript has 6. `git log` in the agent's repo (backup:
+`untagged_study_secrets/search_agent_session_nov17/agent_repo/`) shows 9 commits: 6 by the agent and 3 setup commits
+made before it started (start, two brief edits). The notes now say 6, and the script expects 6.
 
 ## 2. SKIPPED: the data exists but a file is missing
 
@@ -86,7 +86,7 @@ Challenge any of these if the paper means something else.
 
 ## 7. Statements the script does not check (qualitative)
 
-From the "Say it plainly" section of `logs/report_material.md`: the test spots being "drawn at random" in the brief while a third were put in the blind zone on purpose, block placement by hand from a map, the home look being a coin flip around −26° to −30°, grip raised from 114 to 115 on Nov 17, relocate defaulting to one grab, S20 being placed at S01's position, the screen recording restarted at 29:56 (173 s missing), and lab mode sending the arm home after 60 s. Also not checked: "everywhere else all three take the same stops and the same time" and the agent's findings (false sighting at (531, −128) from base −11, the arm blocking its own cameras).
+From the Caveats section of `logs/facts.md`: the test spots being "drawn at random" in the brief while a third were put in the blind zone on purpose, block placement by hand from a map, the home look being a coin flip around −26° to −30°, grip raised from 114 to 115 on Nov 17, relocate defaulting to one grab, S20 being placed at S01's position, the screen recording restarted at 29:56 (173 s missing), and lab mode sending the arm home after 60 s. Also not checked: "everywhere else all three take the same stops and the same time" and the agent's findings (false sighting at (531, −128) from base −11, the arm blocking its own cameras).
 
 ## 8. How to turn a skipped line into a live check
 

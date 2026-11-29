@@ -39,4 +39,5 @@ study2_search/eval/spot_map*.html
 # data unzipped from Releases for the quick start, and its output
 untagged_replay_bundle/
 untagged_study_data/
+untagged_agent_transcripts/
 out/
